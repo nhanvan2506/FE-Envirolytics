@@ -1,0 +1,476 @@
+/* Register Page */
+.register {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    width: 100%;
+    padding: 40px 20px;
+    background: url(../../../assets/login/Login_Background_Light.jpg)
+        center/cover no-repeat;
+    background-attachment: fixed;
+}
+
+/* Register Wrapper */
+.register-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 900px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(45, 90, 71, 0.1);
+    overflow: hidden;
+}
+
+/* Header Section */
+.register-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 60px 40px 40px 40px;
+    background: linear-gradient(135deg, #f0f9f6 0%, #e8f6f1 100%);
+    border-bottom: 1px solid #e5e5e5;
+}
+
+/* Logo */
+.register-logo {
+    width: 100%;
+    max-width: 400px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
+    position: relative;
+    z-index: 10;
+}
+
+.register-logo a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.register-logo img {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.register-logo img:hover {
+    transform: scale(1.05);
+}
+
+/* Page Title */
+.register-page-title {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 42px;
+    line-height: 52px;
+    color: #1a1a1a;
+    text-align: center;
+    margin: 0;
+}
+
+/* Content Section */
+.register-content {
+    padding: 50px 60px;
+}
+
+/* Form */
+.register-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+}
+
+/* Form Grid - 2 Columns */
+.register-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin-bottom: 30px;
+}
+
+/* Form Column */
+.register-column {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* Label Styling */
+.register-label {
+    font-family: "Sora", sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 22px;
+    color: #1a1a1a;
+    margin-bottom: 8px;
+    display: block;
+}
+
+/* Text Field */
+.text-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+}
+
+/* Text Field Input */
+.text-field-input {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    border: 1px solid #d4d6dd;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    transition: all 0.3s ease;
+    color: #1a1a1a;
+}
+
+.text-field-input:focus {
+    outline: none;
+    border-color: #38cb6d;
+    box-shadow: 0 0 0 3px rgba(56, 203, 109, 0.1);
+}
+
+.text-field-input::placeholder {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #8fb3a3;
+}
+
+/* Password Field */
+.password-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+}
+
+/* Password Field Input */
+.password-field-input {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    border: 1px solid #d4d6dd;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    transition: all 0.3s ease;
+    color: #1a1a1a;
+}
+
+.password-field-input:focus {
+    outline: none;
+    border-color: #38cb6d;
+    box-shadow: 0 0 0 3px rgba(56, 203, 109, 0.1);
+}
+
+.password-field-input::placeholder {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #8fb3a3;
+}
+
+/* Confirm Password Field */
+.confirm-password-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    width: 100%;
+}
+
+/* Confirm Password Input */
+.confirm-password-input {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    border: 1px solid #d4d6dd;
+    border-radius: 8px;
+    background: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    transition: all 0.3s ease;
+    color: #1a1a1a;
+}
+
+.confirm-password-input:focus {
+    outline: none;
+    border-color: #38cb6d;
+    box-shadow: 0 0 0 3px rgba(56, 203, 109, 0.1);
+}
+
+.confirm-password-input::placeholder {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 20px;
+    color: #8fb3a3;
+}
+
+/* Terms and Conditions Wrapper */
+.register-terms-wrapper {
+    margin-bottom: 30px;
+}
+
+/* Terms and Conditions Checkbox Container */
+.register-terms-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+/* Terms Checkbox Input */
+.terms-checkbox-input {
+    width: 20px;
+    height: 20px;
+    min-width: 20px;
+    min-height: 20px;
+    margin-top: 2px;
+    cursor: pointer;
+    accent-color: #00704c;
+    border: 1px solid #d4d6dd;
+    border-radius: 4px;
+    transition: all 0.3s ease;
+}
+
+.terms-checkbox-input:hover {
+    border-color: #00704c;
+    box-shadow: 0 0 0 2px rgba(0, 112, 76, 0.1);
+}
+
+.terms-checkbox-input:checked {
+    background-color: #00704c;
+    border-color: #00704c;
+}
+
+.terms-checkbox-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 112, 76, 0.2);
+}
+
+/* Terms Checkbox Label */
+.terms-checkbox-label {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 20px;
+    color: #5a7a6f;
+    cursor: pointer;
+    user-select: none;
+    flex: 1;
+}
+
+/* Button Primary */
+.btn-primary {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 16px;
+    gap: 8px;
+    width: 100%;
+    height: 50px;
+    background: #00704c;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 19px;
+    color: #ffffff;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0, 112, 76, 0.2);
+}
+
+.btn-primary:hover {
+    background: #005a3f;
+    box-shadow: 0 4px 12px rgba(0, 112, 76, 0.3);
+    transform: translateY(-2px);
+}
+
+.btn-primary:active {
+    background: #004830;
+    transform: translateY(0);
+}
+
+.btn-primary:disabled {
+    background: #d4d6dd;
+    color: #8fb3a3;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
+
+.btn-primary:disabled:hover {
+    background: #d4d6dd;
+    box-shadow: none;
+    transform: none;
+}
+
+/* Already a member? Sign in */
+.register-login-link {
+    font-family: "Inter", sans-serif;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 17px;
+    text-align: center;
+    color: #5a7a6f;
+}
+
+.register-login-link a {
+    color: #00704c;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.register-login-link a:hover {
+    color: #005a3f;
+    text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .register-content {
+        padding: 40px 30px;
+    }
+
+    .register-form-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .register-header {
+        padding: 40px 30px 30px 30px;
+    }
+
+    .register-page-title {
+        font-size: 36px;
+        line-height: 44px;
+    }
+
+    .register-column {
+        gap: 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .register {
+        padding: 20px 15px;
+    }
+
+    .register-wrapper {
+        border-radius: 12px;
+    }
+
+    .register-header {
+        padding: 30px 20px 25px 20px;
+    }
+
+    .register-logo {
+        max-width: 150px;
+        margin-bottom: 20px;
+    }
+
+    .register-page-title {
+        font-size: 28px;
+        line-height: 36px;
+    }
+
+    .register-content {
+        padding: 30px 20px;
+    }
+
+    .register-form-grid {
+        gap: 20px;
+    }
+
+    .register-column {
+        gap: 18px;
+    }
+
+    .register-label {
+        font-size: 13px;
+        line-height: 20px;
+        margin-bottom: 6px;
+    }
+
+    .text-field-input,
+    .password-field-input,
+    .confirm-password-input {
+        height: 44px;
+        font-size: 14px;
+        padding: 10px 14px;
+    }
+
+    .btn-primary {
+        height: 44px;
+        font-size: 15px;
+        margin-bottom: 15px;
+    }
+
+    .register-terms {
+        font-size: 12px;
+        line-height: 18px;
+        margin-bottom: 20px;
+        padding: 15px;
+    }
+
+    .register-login-link {
+        font-size: 13px;
+        line-height: 16px;
+    }
+}
