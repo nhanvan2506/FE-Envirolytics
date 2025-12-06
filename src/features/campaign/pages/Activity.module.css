@@ -46,7 +46,7 @@
 }
 
 .campaignInfoTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 20px;
     font-weight: 600;
     color: #000000;
@@ -59,7 +59,7 @@
     gap: 8px;
     font-size: 13px;
     color: #505050;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
 }
 
 .campaignInfoTags {
@@ -76,7 +76,7 @@
 }
 
 .sectionTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #000000;
@@ -84,7 +84,7 @@
 }
 
 .campaignDescriptionText {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 13px;
     line-height: 1.6;
     color: #505050;
@@ -108,7 +108,7 @@
 }
 
 .statLabel {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 11px;
     font-weight: 600;
     color: #0f6045;
@@ -120,7 +120,7 @@
 }
 
 .statValue {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #000000;
@@ -167,14 +167,14 @@
 }
 
 .attachmentName {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 13px;
     font-weight: 600;
     color: #000000;
 }
 
 .attachmentMeta {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 11px;
     color: #909090;
 }
@@ -194,7 +194,7 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
     flex-shrink: 0;
@@ -232,7 +232,7 @@
     font-weight: 600;
     cursor: pointer;
     transition: background 0.3s ease;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
 }
 
 .backBtn:hover {
@@ -240,7 +240,7 @@
 }
 
 .headerTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 32px;
     font-weight: 600;
     color: #000000;
@@ -280,7 +280,7 @@
     border: none;
     outline: none;
     flex: 1;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     color: #333333;
     background: transparent;
@@ -304,7 +304,7 @@
     transition: background 0.3s ease;
     font-weight: 600;
     font-size: 12px;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     flex-shrink: 0;
 }
 
@@ -350,7 +350,7 @@
 }
 
 .filterLabel {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 13px;
     font-weight: 500;
     color: #505050;
@@ -364,7 +364,7 @@
     border: 1px solid #d0d0d0;
     border-radius: 12px;
     font-size: 12px;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     cursor: pointer;
     color: #333333;
     font-weight: 500;
@@ -396,7 +396,7 @@
     border-radius: 12px;
     font-size: 12px;
     font-weight: 500;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     border: 1px solid #e0e0e0;
     cursor: pointer;
     transition: all 0.3s ease;
@@ -457,7 +457,7 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -500,7 +500,7 @@
 }
 
 .campaignTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 500;
     color: #333333;
@@ -520,7 +520,7 @@
 }
 
 .activityTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 15px;
     font-weight: 600;
     color: #000000;
@@ -533,7 +533,7 @@
     gap: 8px;
     font-size: 12px;
     color: #505050;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
 }
 
 .creatorAvatar {
@@ -574,7 +574,7 @@
 }
 
 .detailLabel {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #0f6045;
@@ -587,7 +587,7 @@
 }
 
 .detailValue {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 13px;
     font-weight: 500;
     color: #333333;
@@ -602,7 +602,7 @@
 }
 
 .activityDescription {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 13px;
     line-height: 1.5;
     color: #505050;
@@ -625,7 +625,7 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }

@@ -36,7 +36,7 @@
     font-weight: 600;
     cursor: pointer;
     transition: background 0.3s ease;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
 }
 
 .backBtn:hover {
@@ -44,7 +44,7 @@
 }
 
 .headerTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 32px;
     font-weight: 600;
     color: #000000;
@@ -71,7 +71,7 @@
 }
 
 .sectionTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 18px;
     font-weight: 600;
     color: #000000;
@@ -88,7 +88,7 @@
 }
 
 .formLabel {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #000000;
@@ -109,7 +109,7 @@
     padding: 12px 16px;
     border: 1px solid #d0d0d0;
     border-radius: 8px;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     color: #333333;
     background: #ffffff;
@@ -141,7 +141,7 @@
     padding: 12px 16px;
     border: 1px solid #d0d0d0;
     border-radius: 8px;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     color: #333333;
     background: #ffffff;
@@ -166,7 +166,7 @@
 
 /* Error Message */
 .errorMessage {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 12px;
     color: #e74c3c;
     margin-top: 4px;
@@ -192,7 +192,7 @@
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -217,7 +217,7 @@
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     cursor: pointer;
     transition: all 0.3s ease;
 }
@@ -251,7 +251,7 @@
     background: #fafafa;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
 }
 
 .fileUploadLabel:hover {
@@ -282,7 +282,7 @@
 }
 
 .previewTitle {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #000000;
@@ -343,7 +343,7 @@
 }
 
 .fileName {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #333333;
@@ -354,7 +354,7 @@
 }
 
 .fileSize {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 11px;
     color: #909090;
     margin: 0;
@@ -397,7 +397,7 @@
 }
 
 .submitError span {
-    font-family: "Inter", sans-serif;
+    font-family: "Poppins", sans-serif;
     font-size: 13px;
     color: #e74c3c;
     margin: 0;
