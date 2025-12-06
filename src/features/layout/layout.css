@@ -1,0 +1,224 @@
+/* layout.css */
+
+/* Reset CSS */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+:root {
+  /* Màu nền Sidebar xanh nhạt */
+  --sidebar-bg: #EFFFEC; 
+  /* Màu chữ chính: Xanh đen đậm (để nổi trên nền sáng) */
+  --sidebar-fg: #064E3B; 
+  /* Màu chữ phụ (cho các mục Section): Xanh rêu nhạt hơn */
+  --sidebar-text-muted: #64748B; 
+  /* Màu xanh điểm nhấn (Active state) */
+  --accent: #10B981; 
+  --header-bg: #ffffff;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+  background: #f8fafc; /* Màu nền tổng thể web xám rất nhạt cho sạch */
+}
+
+/* --- SIDEBAR --- */
+.sidebar {
+  width: 250px; /* Tăng nhẹ độ rộng cho thoáng */
+  background: var(--sidebar-bg);
+  color: var(--sidebar-fg); /* SỬA: Dùng màu chữ đậm */
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  padding: 1  1rem;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(0,0,0,0.05); /* Thêm đường viền nhẹ ngăn cách */
+}
+
+.sidebar__brand {
+  padding: 0.5rem 0.5rem 0.5rem 0.5rem; /* spacing under brand */
+  display: flex;
+  align-items: center;
+  height: 70px;
+  justify-content: center;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.sidebar__brand img {
+  display: block;
+  max-width: 180px;
+  width: 100%;
+  height: auto;
+}
+
+.sidebar__nav {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+
+/* Tiêu đề section (MENU, OTHERS) */
+.sidebar__section {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--sidebar-text-muted); /* SỬA: Màu xám đậm để đọc được trên nền sáng */
+  padding: 0.5rem 0.75rem;
+  margin-top: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.sidebar__nav ul {
+
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0; /* ensure no gap between items */
+}
+
+.sidebar__nav li {
+  margin-bottom: 0; /* remove vertical spacing */
+  width: 100%;
+}
+
+/* Link mặc định */
+.sidebar__nav a {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.75rem;
+  color: #909090; /* SỬA: Màu chữ đậm */
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 500; /* lighter weight as requested */
+  font-size: 12px; /* requested size */
+  transition: all 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Hover State: Nền đậm hơn chút xíu */
+.sidebar__nav a:hover {
+  background-color: rgba(16, 185, 129, 0.1); /* Màu xanh lá nhạt mờ */
+  color: var(--accent);
+}
+
+/* Active State: Đang được chọn */
+.sidebar__nav a.active {
+  background-color: #D8FFDD; /* SỬA: Nền trắng để nổi bật trên nền xanh nhạt */
+  color: #00724C;
+  font-weight: 600;
+}
+
+.sidebar__nav a .icon {
+  font-size: 1.2rem;
+  width: 24px;
+  display: flex;
+  justify-content: center;
+}
+
+/* Ensure svg/img icons fit and can be colorized */
+.sidebar__nav a .icon img {
+  width: 18px;
+  height: 18px;
+  display: block;
+  object-fit: contain;
+  filter: none; /* default */
+}
+
+/* Active: tint icon to desired green (#00724C) using a colorizing filter */
+.sidebar__nav a.active .icon img {
+  /* This filter approximates tinting the icon to #00724C */
+  filter: invert(34%) sepia(40%) saturate(500%) hue-rotate(95deg) brightness(95%) contrast(90%);
+}
+/* --- MAIN CONTENT & HEADER --- */
+.main-column {
+  margin-left: 250px; /* Phải khớp với width của sidebar */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% - 250px);
+}
+
+.header {
+  height: 70px;
+  background: var(--header-bg);
+  display: flex;
+  align-items: center;
+  padding: 0 2rem;
+  justify-content: space-between; /* Đẩy 2 bên ra xa */
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.header__search input {
+  width: 600px;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  border: none;
+  background: #F5F5F5;
+  outline: none;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+
+.header__search input:focus {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+.header__user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.header__notification-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.header__notification-btn:hover {
+  background-color: #f1f5f9;
+  border-radius: 6px;
+}
+
+.header__notification-btn img {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.content {
+  padding: 2rem;
+  background: #f8fafc;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
+  .main-column { margin-left: 0; width: 100%; }
+}
