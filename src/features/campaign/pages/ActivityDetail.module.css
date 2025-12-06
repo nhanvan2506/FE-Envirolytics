@@ -1,0 +1,649 @@
+/* Activity Detail Container */
+.activityDetailContainer {
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    background: #f9f9f9;
+}
+
+/* Detail Main Content */
+.detailMain {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 32px;
+    background: #ffffff;
+    gap: 24px;
+}
+
+/* Header Section */
+.headerTop {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.backBtn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 16px;
+    background: transparent;
+    color: #1b7b4f;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    font-family: "Inter", sans-serif;
+}
+
+.backBtn:hover {
+    background: #f0f0f0;
+}
+
+.headerTitle {
+    font-family: "Inter", sans-serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: #000000;
+    margin: 0;
+}
+
+/* Campaign Section */
+.campaignSection {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px;
+    background: #f9f9f9;
+    border-radius: 16px;
+    border: 1px solid #e8e8e8;
+}
+
+.campaignHeaderDetail {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.campaignTitleDetail {
+    font-family: "Inter", sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    color: #000000;
+    margin: 0;
+}
+
+.campaignMeta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Activity Title Section */
+.activityTitleSection {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.titleWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.activityTitleDetail {
+    font-family: "Inter", sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #000000;
+    margin: 0;
+}
+
+.activityMetaDetail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.metaItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #505050;
+    font-family: "Inter", sans-serif;
+}
+
+.creatorAvatarDetail {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #d0d0d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 12px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.divider {
+    color: #909090;
+}
+
+/* Tags Section */
+.tagsSection {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filterTag {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    background: #e8f5e9;
+    color: #1b7b4f;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: "Inter", sans-serif;
+    border: 1px solid transparent;
+}
+
+.filterTag.orange {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.filterTag.pink {
+    background: #fce4ec;
+    color: #c2185b;
+}
+
+.filterTag.green {
+    background: #e8f5e9;
+    color: #1b7b4f;
+}
+
+.filterTag.lightBlue {
+    background: #d9e9fe;
+    color: #1f32a0;
+}
+
+/* Stats Grid */
+.statsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.statCard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    transition: box-shadow 0.3s ease;
+}
+
+.statCard:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.statIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    color: #1b7b4f;
+    flex-shrink: 0;
+}
+
+.statContent {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.statLabel {
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #909090;
+}
+
+.statValue {
+    font-family: "Inter", sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: #000000;
+}
+
+.statMax {
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    color: #909090;
+}
+
+/* Tabs Navigation */
+.tabsNavigation {
+    display: flex;
+    gap: 24px;
+    border-bottom: 2px solid #e8e8e8;
+    padding-bottom: 0;
+}
+
+.tabBtn {
+    padding: 16px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #505050;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.tabBtn:hover {
+    color: #1b7b4f;
+}
+
+.tabBtn.active {
+    color: #1b7b4f;
+    border-bottom-color: #1b7b4f;
+}
+
+/* Tab Content */
+.tabContent {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-top: 16px;
+}
+
+/* Overview Content */
+.overviewContent {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.descriptionSection {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.sectionTitle {
+    font-family: "Inter", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000000;
+    margin: 0;
+}
+
+.descriptionText {
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #505050;
+    margin: 0;
+}
+
+.detailsSection {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.detailsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.detailItemBox {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+    background: #f9f9f9;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+}
+
+.detailLabel {
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: #909090;
+    text-transform: uppercase;
+}
+
+.detailValue {
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #000000;
+}
+
+/* Participants Content */
+.participantsContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.participantsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.participantsList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.participantCard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #f9f9f9;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    transition: box-shadow 0.3s ease;
+}
+
+.participantCard:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.participantAvatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #d0d0d0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 14px;
+    color: #ffffff;
+    flex-shrink: 0;
+}
+
+.participantInfo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.participantName {
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000000;
+}
+
+.participantEmail {
+    font-family: "Inter", sans-serif;
+    font-size: 12px;
+    color: #909090;
+}
+
+.participantMeta {
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    color: #909090;
+}
+
+.participantStatus {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.participantActionBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: #f0f0f0;
+    color: #e74c3c;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    flex-shrink: 0;
+}
+
+.participantActionBtn:hover {
+    background: #e8e8e8;
+}
+
+/* Status Badges */
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: "Inter", sans-serif;
+    white-space: nowrap;
+}
+
+.statusBadge.active {
+    background: #d8ffdd;
+    color: #0f6045;
+}
+
+.statusBadge.completed {
+    background: #d8f5f0;
+    color: #0f6045;
+}
+
+.statusBadge.inactive {
+    background: #ffe8e8;
+    color: #c2185b;
+}
+
+.statusBadge.ongoing {
+    background: #fff3e0;
+    color: #e65100;
+}
+
+.statusBadge.upcoming {
+    background: #d9e9fe;
+    color: #1f32a0;
+}
+
+/* Attachments Content */
+.attachmentsContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.attachmentsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.attachmentsList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.attachmentCard {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    background: #f9f9f9;
+    border: 1px solid #e8e8e8;
+    border-radius: 12px;
+    transition: box-shadow 0.3s ease;
+}
+
+.attachmentCard:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.attachmentIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #f0f0f0;
+    border-radius: 8px;
+    color: #909090;
+    flex-shrink: 0;
+}
+
+.attachmentInfo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.attachmentName {
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000000;
+}
+
+.attachmentMeta {
+    font-family: "Inter", sans-serif;
+    font-size: 11px;
+    color: #909090;
+}
+
+.attachmentMeta .divider {
+    margin: 0 6px;
+}
+
+.downloadBtn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #1b7b4f;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: "Inter", sans-serif;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.downloadBtn:hover {
+    background: #155a3a;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .detailMain {
+        padding: 24px;
+    }
+
+    .statsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .detailsGrid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .tabsNavigation {
+        gap: 16px;
+    }
+
+    .tabBtn {
+        padding: 12px 0;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .detailMain {
+        padding: 16px;
+    }
+
+    .activityTitleDetail {
+        font-size: 20px;
+    }
+
+    .statsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .detailsGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .campaignHeaderDetail {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .participantCard {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .participantStatus {
+        width: 100%;
+    }
+
+    .attachmentCard {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .downloadBtn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .tabsNavigation {
+        gap: 12px;
+        overflow-x: auto;
+    }
+
+    .tabBtn {
+        padding: 12px 12px;
+        font-size: 12px;
+    }
+}
