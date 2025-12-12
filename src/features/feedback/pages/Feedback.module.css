@@ -1,0 +1,191 @@
+.page {
+  display: flex;
+  gap: 24px;
+  padding: 32px;
+  background: #ffffff; /* page background */
+  font-family: "Poppins", sans-serif;
+  flex-direction: column;
+}
+
+.pageTitle {
+  font-weight: 600;
+  font-size: 32px;
+  color: #000;
+  margin-bottom: 12px;
+}
+
+.pageContent {
+  display: flex;
+  gap: 24px;
+}
+
+.left {
+  flex: 0 0 65%;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.filterLabel {
+  font-size: 20px;
+  font-weight: 600;
+}
+.createFull { width: 100%; }
+
+.feed { display: flex; flex-direction: column; gap: 16px; }
+
+.postRow { display: flex; gap: 16px; align-items: flex-start; }
+.postMain { flex: 1 1 auto; }
+.postComments { flex: 0 0 360px; }
+
+.card {
+  background: #fff;
+  border-radius: 24px;
+  padding: 20px;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+
+.createRow {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.inputBox {
+  flex: 1;
+}
+
+.inputBox input {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #e6e6e6;
+  font-family: inherit;
+}
+
+.createFooter {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:12px;
+}
+
+.pillRow {
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+
+.pill {
+  padding:6px 10px;
+  border-radius:999px;
+  background: #f1f1f1;
+  font-size:12px;
+  cursor:pointer;
+}
+
+.pill.active {
+  background:#D8FFDD;
+  color:#1b7b4f;
+  font-weight:600;
+}
+
+.postBtn {
+  background:#1b7b4f;
+  color:#fff;
+  border:none;
+  padding:8px 14px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.postCard {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.postCardFull { padding: 16px; width: 100%; }
+
+.postInner { display:flex; gap:16px; align-items:stretch; width: 100%; }
+
+.verticalDivider { width:1px; background:#e8e8e8; border-radius:10px; align-self:stretch; /* extend past inner padding to touch card edges */
+  margin: -16px 0; }
+
+.postComments { flex: 0 0 360px; display: flex; flex-direction: column; }
+.commentsInner { display:flex; flex-direction:column; gap:12px; flex:1; overflow:hidden; }
+.commentsTitle { text-align:center; font-weight:600; font-size:16px; padding-bottom:8px; border-bottom:1px solid #eee;  /* make underline span full comments column by negating card padding */
+  width: calc(100% + 32px); margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+
+.filterRow { display:flex; gap:8px; align-items:center; }
+.filterTag { padding:6px 10px; border-radius:8px; background:#f1f1f1; cursor:pointer; border:none; }
+.active { background:#D8FFDD; color:#1b7b4f; font-weight:600; }
+
+.postHeader {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.userMeta {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.userName { font-weight:700; }
+.userRole { font-size:12px; background:#eef6ff; color:#1b4f8a; padding:4px 8px; border-radius:999px; }
+.time { color:#888; font-size:12px; }
+
+.categoryTag {
+  padding:6px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:600;
+}
+.cat-Hazard { background:#ffecec; color:#c0392b; }
+.cat-System { background:#fff8e6; color:#b08900; }
+.cat-Forecast { background:#f3e8ff; color:#6b21a8; }
+
+.postImage {
+  width:100%;
+  border-radius:12px;
+  max-height:420px;
+  object-fit:cover;
+}
+
+.postFooter {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.btnInline { display:flex; align-items:center; gap:6px; cursor:pointer; color:#666; }
+.btnInline.active { color:#1b7b4f; font-weight:600; }
+
+.commentsBox { display:flex; flex-direction:column; gap:12px; flex:1; overflow-y:auto; min-height:200px; }
+.commentRow { display:flex; gap:10px; align-items:flex-start; padding-bottom:12px; }
+.commentRow:not(:last-child) { border-bottom:1px solid #f0f0f0; }
+.commentBubble { background:#fff; padding:10px 12px; border-radius:8px; }
+
+.commentInput { background:#fff; padding:12px; display:flex; gap:8px; align-items:center; border-radius:12px; border-top:1px solid #f0f0f0; margin-top:auto; flex-shrink:0; }
+.commentInput input { flex:1; padding:8px 10px; border-radius:8px; border:1px solid #e6e6e6; }
+
+/* hover effects */
+.btnInline:hover { color:#1b7b4f; }
+
+@media (max-width: 900px) {
+  .page { flex-direction:column; }
+  .left, .right { flex: 1 1 100%; }
+  .right { position: static; height: auto; }
+  .postInner { flex-direction: column; }
+  .verticalDivider { display: none; }
+  .postComments { width: 100%; }
+}

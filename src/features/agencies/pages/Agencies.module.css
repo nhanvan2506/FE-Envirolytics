@@ -1,0 +1,236 @@
+:root{
+  --primary-green: #1b7b4f;
+  --bg: #f9f9f9;
+  --light-badge: #D8FFDD;
+  --text-dark: #064E3B;
+  --text-regular: #333;
+}
+
+.container{
+  font-family: 'Poppins', sans-serif;
+  padding: 32px;
+  background: #ffffff;
+  min-height: 100%;
+}
+
+.topBar{
+  display:flex;
+  gap:16px;
+  align-items:center;
+  margin-bottom:30px;
+}
+
+.title{
+  font-weight:600;
+  font-size:32px;
+  color:var(--text-regular);
+  min-width:160px;
+}
+
+.searchWrapper{
+  flex:1;
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+
+.searchInput{
+  width:100%;
+  background:#F5F5F5;
+  border-radius:12px;
+  border:1px solid #eee;
+  padding:12px 44px 12px 16px;
+  font-size:14px;
+  color:var(--text-regular);
+}
+
+.searchInput:focus{
+  outline:none;
+  box-shadow:0 0 0 3px rgba(27,123,79,0.06);
+}
+
+.searchIcon{
+  position:absolute;
+  right:12px;
+  color:#888;
+  display:flex;
+  align-items:center;
+}
+
+.iconImg{
+  width:16px;
+  height:16px;
+  display:inline-block;
+}
+
+.addButton{
+  background:#00724C;
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:10px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  font-weight:600;
+}
+
+.addButton:hover{
+  filter:brightness(0.95);
+}
+
+.grid{
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  width:100%;
+}
+
+.card{
+  background:white;
+  border-radius:16px;
+  border:1px solid #e8e8e8;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  transition:box-shadow 180ms ease, transform 180ms ease;
+  width:100%;
+  box-sizing:border-box;
+}
+
+.card:hover{
+  box-shadow:0 8px 20px rgba(10,10,10,0.06);
+  transform:translateY(-4px);
+}
+
+/* Increase gap between description row and contact row */
+.card > .row:nth-child(2){
+  margin-bottom:4px;
+}
+
+/* Decrease gap between contact row and action row */
+.card > .rowSplit:nth-child(3){
+  margin-bottom:-10px;
+}
+
+.cardHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.leftHeader{
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.avatar{
+  width:56px;
+  height:56px;
+  border-radius:999px;
+  object-fit:cover;
+  border:1px solid #eee;
+}
+
+.agencyName{
+  font-weight:600;
+  font-size:22px;
+  color:var(--text-regular);
+}
+
+.badge{
+  background:#D1FAE5;
+  color:#069669;
+  padding:6px 12px;
+  border-radius:999px;
+  font-weight:500;
+  font-size:13px;
+}
+
+.row{
+  display:flex;
+  gap:16px;
+  align-items:flex-start;
+}
+
+.labelPill{
+  background:var(--light-badge);
+  color:var(--text-dark);
+  font-weight:600;
+  font-size:12px;
+  padding:6px 8px;
+  border-radius:999px;
+  width:100px;
+  text-align:center;
+  flex:0 0 100px;
+}
+
+.content{
+  color:var(--text-regular);
+  font-size:14px;
+  padding:6px 0px;
+  line-height:1.4;
+}
+
+.rowSplit{
+  display:flex;
+  justify-content:space-between;
+  gap:24px;
+  align-items:flex-start;
+}
+
+.leftGroup, .rightGroup{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  flex:1;
+}
+
+.meta{
+  display:flex;
+  flex-direction:column;
+  padding: 6px 0px;
+  gap:6px;
+  color:var(--text-regular);
+  font-size:14px;
+}
+
+.metaEmail{
+  color:#666;
+  font-size:13px;
+}
+
+.actionRow{
+  display:flex;
+  justify-content:flex-end;
+}
+
+.sendButton{
+  background: #00724C;
+  color:white;
+  border:none;
+  padding:10px 14px;
+  border-radius:10px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+  font-weight:500;
+  letter-spacing:0.5px;
+}
+
+.sendButton:hover{
+  filter:brightness(0.95);
+}
+
+/* small screens tweaks */
+@media (max-width:600px){
+  .topBar{flex-direction:column;align-items:stretch}
+  .title{min-width:auto}
+  .rowSplit{flex-direction:column}
+  .leftGroup,.rightGroup{width:100%}
+  .labelPill{flex:0 0 90px;width:90px}
+}

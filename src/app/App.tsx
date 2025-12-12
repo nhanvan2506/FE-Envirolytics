@@ -8,6 +8,9 @@ import Campaign_Activity from "../features/campaign/pages/Activity.tsx";
 import Campaign_Activity_Create from "../features/campaign/pages/ActivityCreate.tsx";
 import Campaign_Activity_Detail from "../features/campaign/pages/ActivityDetail.tsx";
 import Campaign_Create from "../features/campaign/pages/CampaignCreate.tsx";
+import Agencies from "../features/agencies/pages/Agencies";
+import AgencyCreate from "../features/agencies/pages/AgencyCreate";
+import Feedback from "../features/feedback/pages/Feedback";
 
 function App() {
   return (
@@ -28,6 +31,7 @@ function App() {
             path="moderate"
             element={<SimplePage title="Moderate Feedback" />}
           />
+          <Route path="feedback" element={<Feedback />} />
           <Route path="logs" element={<SimplePage title="View System Log" />} />
           <Route
             path="services"
@@ -38,6 +42,8 @@ function App() {
             path="account"
             element={<SimplePage title="Account Settings" />}
           />
+          <Route path="agencies/create" element={<AgencyCreate />} />
+          <Route path="agencies" element={<Agencies />} />
         </Route>
 
         {/* Campaign pages */}
