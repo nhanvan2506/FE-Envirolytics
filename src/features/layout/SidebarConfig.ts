@@ -34,7 +34,7 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
       items: [
         {
           label: "Dashboard",
-          path: "/",
+          path: "/dashboard/local-government",
           icon: home,
         },
         {
