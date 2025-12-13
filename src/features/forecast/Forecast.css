@@ -1,0 +1,264 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background-color: #f8f9fa;
+  color: #1a1a2e;
+}
+
+.weather-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+/* Header Tabs */
+.header-tabs {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-bottom: 24px;
+}
+
+.tab-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.tab {
+  font-size: 14px;
+  color: #888;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.tab:hover {
+  color: #4CAF50;
+}
+
+.tab.active {
+  color: #4CAF50;
+  font-weight: 500;
+}
+
+/* Rain Header */
+.rain-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.section-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.city-dropdown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #E8F5E9;
+  border-radius: 20px;
+  font-size: 13px;
+  color: #2E7D32;
+  cursor: pointer;
+}
+
+/* Forecast Cards */
+.forecast-cards {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.today-card {
+  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+  border-radius: 16px;
+  padding: 16px;
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+}
+
+.today-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #666;
+  margin-bottom: 8px;
+}
+
+.today-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.today-percentage {
+  font-size: 48px;
+  font-weight: 300;
+  color: #1a1a2e;
+  line-height: 1;
+}
+
+.today-icon {
+  width: 80px;
+  height: 80px;
+  align-self: flex-end;
+  margin-top: -20px;
+}
+
+.weather-icon-large {
+  width: 100%;
+  height: 100%;
+}
+
+.day-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  min-width: 70px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.day-name {
+  font-size: 13px;
+  color: #666;
+}
+
+.weather-icon {
+  width: 40px;
+  height: 35px;
+}
+
+.weather-icon-small {
+  width: 36px;
+  height: 30px;
+}
+
+.day-percentage {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+/* Bottom Section */
+.bottom-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* Rainfall Section */
+.rainfall-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.rainfall-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 16px;
+}
+
+.rainfall-chart {
+  width: 100%;
+}
+
+.rainfall-tooltip {
+  background: #333;
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Nearby Cities */
+.nearby-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.nearby-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.nearby-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.city-card {
+  background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+  border-radius: 12px;
+  padding: 12px 16px;
+}
+
+.city-name {
+  font-size: 12px;
+  color: #666;
+}
+
+.city-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.city-percentage {
+  font-size: 28px;
+  font-weight: 500;
+  color: #2E7D32;
+}
+
+.city-weather-icon {
+  width: 60px;
+  height: 60px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .weather-container {
+    padding: 16px;
+  }
+
+  .header-tabs {
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .forecast-cards {
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .bottom-section {
+    grid-template-columns: 1fr;
+  }
+}

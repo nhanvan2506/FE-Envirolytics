@@ -11,6 +11,8 @@ import Campaign_Create from "../features/campaign/pages/CampaignCreate.tsx";
 import Agencies from "../features/agencies/pages/Agencies";
 import AgencyCreate from "../features/agencies/pages/AgencyCreate";
 import Feedback from "../features/feedback/pages/Feedback";
+import Settings from "../features/settings/Settings";
+import Forecast from "../features/forecast/Forecast.tsx";
 
 function App() {
   return (
@@ -32,16 +34,15 @@ function App() {
             element={<SimplePage title="Moderate Feedback" />}
           />
           <Route path="feedback" element={<Feedback />} />
+          <Route path="forecast" element={<Forecast />} />
+
           <Route path="logs" element={<SimplePage title="View System Log" />} />
           <Route
             path="services"
             element={<SimplePage title="Manage System Service" />}
           />
           <Route path="users" element={<SimplePage title="Manage User" />} />
-          <Route
-            path="account"
-            element={<SimplePage title="Account Settings" />}
-          />
+          <Route path="account" element={<Settings />} />
           <Route path="agencies/create" element={<AgencyCreate />} />
           <Route path="agencies" element={<Agencies />} />
         </Route>
