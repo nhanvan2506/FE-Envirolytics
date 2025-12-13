@@ -1,0 +1,343 @@
+/* Dashboard Container */
+.dashboardContainer {
+  font-family: 'Poppins', sans-serif;
+  padding: 32px;
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+/* Dashboard Header */
+.dashboardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.dashboardTitle {
+  font-size: 32px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0;
+}
+
+.locationSelector {
+  display: flex;
+  align-items: center;
+}
+
+.locationSelector select {
+  padding: 10px 16px;
+  background: #1B7B4F;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  min-width: 180px;
+}
+
+.locationSelector select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.2);
+}
+
+/* Dashboard Grid */
+.dashboardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+
+/* Card Styles */
+.card {
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+  transition: box-shadow 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.cardLarge {
+  grid-column: span 1;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.cardHeader h2 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0;
+}
+
+.periodSelect {
+  padding: 6px 12px;
+  background: #1B7B4F;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+}
+
+.periodSelect:focus {
+  outline: none;
+}
+
+/* Wind Speed Card */
+.windContent {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+
+.windGauge {
+  flex: 1;
+  max-width: 200px;
+}
+
+.gaugeSvg {
+  width: 100%;
+  height: auto;
+}
+
+.gaugeLabel {
+  font-size: 28px;
+  font-weight: 600;
+  fill: #000000;
+}
+
+.gaugeUnit {
+  font-size: 14px;
+  fill: #666666;
+}
+
+.gaugeMark {
+  font-size: 12px;
+  fill: #999999;
+}
+
+.windDetails {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.windRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.windRow:last-child {
+  border-bottom: none;
+}
+
+.windLabel {
+  font-size: 13px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.windValue {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 600;
+}
+
+/* Current Value Display */
+.currentValue {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: #F9FAFB;
+  border-radius: 8px;
+}
+
+.currentLabel {
+  font-size: 13px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.currentNumber {
+  font-size: 24px;
+  color: #1B7B4F;
+  font-weight: 700;
+}
+
+/* UV Index Card */
+.uvContent {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.uvInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.uvCurrent {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+}
+
+.uvWarning {
+  font-size: 12px;
+  color: #DC2626;
+  font-weight: 500;
+}
+
+.uvSlider {
+  position: relative;
+  height: 40px;
+  display: flex;
+  align-items: center;
+}
+
+.uvGradient {
+  position: absolute;
+  width: 100%;
+  height: 12px;
+  background: linear-gradient(
+    to right,
+    #48BB78 0%,
+    #ECC94B 20%,
+    #F6AD55 40%,
+    #FC8181 60%,
+    #F687B3 80%,
+    #D53F8C 100%
+  );
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.uvRange {
+  position: absolute;
+  width: 100%;
+  height: 12px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  outline: none;
+  z-index: 1;
+  cursor: default;
+}
+
+.uvRange::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  background: #ffffff;
+  border: 3px solid #DC2626;
+  border-radius: 50%;
+  cursor: default;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.uvRange::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  background: #ffffff;
+  border: 3px solid #DC2626;
+  border-radius: 50%;
+  cursor: default;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* Recharts Customization */
+.rechartsCartesianAxisTickValue {
+  font-family: 'Poppins', sans-serif;
+}
+
+.rechartsLegendWrapper {
+  font-family: 'Poppins', sans-serif;
+  font-size: 12px;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .dashboardGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .cardLarge {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboardContainer {
+    padding: 16px;
+  }
+
+  .dashboardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .dashboardTitle {
+    font-size: 24px;
+  }
+
+  .locationSelector select {
+    width: 100%;
+  }
+
+  .dashboardGrid {
+    gap: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .windContent {
+    flex-direction: column;
+  }
+
+  .windGauge {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboardContainer {
+    padding: 12px;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .periodSelect {
+    width: 100%;
+  }
+}

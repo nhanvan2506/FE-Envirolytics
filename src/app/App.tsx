@@ -4,6 +4,7 @@ import Login from "../features/account/pages/Login.tsx";
 import Register from "../features/account/pages/Register.tsx";
 import MainLayout from "../features/layout/MainLayout";
 import Campaign_Dashboard from "../features/campaign/pages/Dashboard.tsx";
+import LocalGovDashboard from "../features/dashboard/dashboard.tsx";
 import Campaign_Activity from "../features/campaign/pages/Activity.tsx";
 import Campaign_Activity_Create from "../features/campaign/pages/ActivityCreate.tsx";
 import Campaign_Activity_Detail from "../features/campaign/pages/ActivityDetail.tsx";
@@ -23,6 +24,7 @@ function App() {
         {/* Protected / app pages inside MainLayout */}
         <Route path="/" element={<MainLayout />}>
           <Route index element={<Home />} />
+          <Route path="dashboard/local-government" element={<LocalGovDashboard />} />
           <Route
             path="monitor"
             element={<SimplePage title="Monitor Pipeline" />}
