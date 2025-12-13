@@ -1,5 +1,7 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import "./Forecast.css"
+import { VIETNAM_PROVINCES } from '../../config/vietnam-province';
+import { useState } from 'react';
 
 const rainfallData = [
   { time: '0:00', value: 2 },
@@ -18,6 +20,16 @@ const weeklyForecast = [
   { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
   { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
   { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
+];
+
+const weeklyTemperature = [
+  { day: 'Mon', high: 32, low: 25 },
+  { day: 'Tue', high: 31, low: 24 },
+  { day: 'Wed', high: 30, low: 23 },
+  { day: 'Thu', high: 29, low: 24 },
+  { day: 'Fri', high: 31, low: 25 },
+  { day: 'Sat', high: 32, low: 24 },
+  { day: 'Sun', high: 33, low: 25 },
 ];
 
 const nearbyCities = [
@@ -150,6 +162,13 @@ const CustomTooltip = ({ active, payload }: any) => {
 };
 
 const Forecast = () => {
+  // Use state to manage selected province. Defaulting to '79' for Ho Chi Minh City.
+  const [selectedProvince, setSelectedProvince] = useState('79');
+
+  const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setSelectedProvince(e.target.value);
+  };
+
   return (
     <div className="weather-container">
       {/* Header Tabs */}
@@ -164,7 +183,20 @@ const Forecast = () => {
       <div className="rain-header">
         <h2 className="section-title">Rain Possibilities</h2>
         <div className="city-dropdown">
-          <span>Ho Chi Minh City</span>
+          <select
+            name="region_id"
+            className="province-select"
+            value={selectedProvince}
+            onChange={handleProvinceChange}
+          >
+            <option value="">Select a province</option>
+            {VIETNAM_PROVINCES.map((province) => (
+              <option key={province.code} value={province.code}>
+                {province.name}
+              </option>
+            ))}
+          </select>
+          {/* Custom Arrow Icon */}
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M6 9l6 6 6-6" />
           </svg>
@@ -196,7 +228,40 @@ const Forecast = () => {
           </div>
         ))}
       </div>
+      <div className="temperature-section">
+        <h2 className="temperature-title">Temperature Forecast</h2>
+        <div className="temperature-cards">
+          {/* Today Temperature Card */}
+          <div className="today-temp-card">
+            <div className="today-temp-header">
+              <span>Hôm nay</span>
+              <span>Mon 13/12</span>
+            </div>
+            <div className="today-temp-main">
+              <div>
+                <div className="today-current-temp">32°</div>
+                <div className="today-low-temp">Thấp nhất 25°</div>
+              </div>
+              <div className="today-temp-icon">
+                <SunIcon />
+              </div>
+            </div>
+          </div>
 
+          {/* Next 6 days temperature */}
+          {weeklyTemperature.slice(1).map((item, idx) => (
+            <div key={idx} className="day-temp-card">
+              <div className="day-temp-name">{item.day}</div>
+              <div className="day-temp-values">
+                {item.high}° <span className="day-temp-low">/ {item.low}°</span>
+              </div>
+              <div className="day-temp-icon">
+                <SunIcon />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
       {/* Bottom Section */}
       <div className="bottom-section">
         {/* Rainfall Chart */}
