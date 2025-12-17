@@ -301,6 +301,12 @@
     margin: 20px 0;
 }
 
+.error-message {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
 /* Responsive Design */
 @media (max-width: 1024px) {
     .login {

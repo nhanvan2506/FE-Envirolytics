@@ -1,491 +1,612 @@
 /* Dashboard Container */
 .dashboardContainer {
-    display: flex;
-    width: 100%;
-    min-height: 100vh;
-    background: #f9f9f9;
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+  background: #f9f9f9;
 }
 
 /* Main Content Area */
 .dashboardMain {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: 32px;
-    background: #ffffff;
-    gap: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 32px;
+  background: #ffffff;
+  gap: 16px;
 }
 
 /* Header Section */
 .dashboardHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 
 .headerTitle {
-    font-family: "Poppins", sans-serif;
-    font-size: 32px;
-    font-weight: 600;
-    color: #000000;
-    margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0;
 }
 
 .createBtn {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 20px;
-    background: #1b7b4f;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    font-family: "Poppins", sans-serif;
-    cursor: pointer;
-    transition: background 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  transition: background 0.3s ease;
 }
 
 .createBtn:hover {
-    background: #155a3a;
+  background: #155a3a;
 }
 
-/* Search and Filters Container */
-.searchFiltersContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 24px;
-    margin-bottom: 8px;
+/* Add this new class for the Parent Container */
+.controlsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+  
+  /* The Outline Border */
+  border: 1px solid #e0e0e0;
+  border-radius: 24px;
+  padding: 16px;
+  background-color: #ffffff;
 }
+
 
 /* Search Bar */
 .searchBar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    background: #f5f5f5;
-    border: none;
-    border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 8px;
+  margin-bottom: 8px;
 }
 
 .searchIcon {
-    color: #909090;
-    font-size: 16px;
-    flex-shrink: 0;
+  color: #909090;
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .searchBar input {
-    border: none;
-    outline: none;
-    flex: 1;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    color: #333333;
-    background: transparent;
+  border: none;
+  outline: none;
+  flex: 1;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  color: #333333;
+  background: transparent;
 }
 
 .searchBar input::placeholder {
-    color: #909090;
+  color: #909090;
 }
 
 .searchBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 16px;
-    background: #1b7b4f;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-    font-weight: 600;
-    font-size: 12px;
-    font-family: "Poppins", sans-serif;
-    flex-shrink: 0;
-}
-
-.searchBtn svg {
-    font-size: 16px !important;
-    color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  font-weight: 600;
+  font-size: 12px;
+  font-family: "Poppins", sans-serif;
+  flex-shrink: 0;
 }
 
 .searchBtn:hover {
-    background: #155a3a;
+  background: #155a3a;
 }
 
-/* Filters Row */
+/* Filters Row - BORDER IS HERE NOW */
 .filtersRow {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
-    align-items: center;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 8px;
+
+  /* Outline styles applied to the parent container */
+  /*border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  background-color: #ffffff;*/
 }
 
+/* Filter Group - Removed border/padding, kept layout only */
 .filterGroup {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Date Input Groups */
+.dateInputGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Style for the hyphen separator */
+.dateInputGroup span {
+  color: #909090;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  user-select: none;
 }
 
 .filterIconMui {
-    color: #909090 !important;
-    font-size: 20px !important;
-    flex-shrink: 0;
+  color: #909090 !important;
+  font-size: 18px !important;
+  flex-shrink: 0;
 }
 
 .filterLabel {
-    font-family: "Poppins", sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #505050;
-    white-space: nowrap;
-    margin-left: 4px;
-    margin-bottom: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #505050;
+  white-space: nowrap;
+  margin: 0;
 }
 
 .filterDropdown {
-    padding: 8px 12px;
-    background: #ffffff;
-    border: 1px solid #d0d0d0;
-    border-radius: 12px;
-    font-size: 12px;
-    font-family: "Poppins", sans-serif;
-    cursor: pointer;
-    color: #333333;
-    font-weight: 500;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  color: #333333;
+  font-weight: 500;
 }
 
-.filterGroup:nth-child(1) .filterDropdown {
-    background: #d9e9fe;
-    color: #1f32a0;
-    border-color: #d9e9fe;
-    border-radius: 12px;
-    font-weight: 600;
+.filterDropdown:first-of-type {
+  background: #d9e9fe;
+  color: #1f32a0;
+  border-color: #d9e9fe;
+  font-weight: 600;
 }
 
-.filterDropdown:hover {
-    border-color: #b0b0b0;
+.filterInputDate {
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  color: #333333;
+  font-weight: 500;
 }
 
+.filterDropdown:hover,
+.filterInputDate:hover {
+  border-color: #b0b0b0;
+}
+
+/* TAG STYLES */
 .filterTag {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    background: #ffffff;
-    color: #505050;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
-    font-family: "Poppins", sans-serif;
-    border: 1px solid #e0e0e0;
-    cursor: pointer;
-    transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #ffffff;
+  color: #505050;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .filterTag:hover {
-    background: #f5f5f5;
+  background: #f5f5f5;
 }
 
-.filterTag.orange {
-    background: #fff3e0;
-    color: #e65100;
+/* Base colors for tags */
+.orange {
+  background: #fff3e0;
+  color: #e65100;
+  border-color: transparent;
 }
 
-.filterTag.pink {
-    background: #fce4ec;
-    color: #c2185b;
+.pink {
+  background: #fce4ec;
+  color: #c2185b;
+  border-color: transparent;
 }
 
-.filterTag.green {
-    background: #e8f5e9;
-    color: #1b7b4f;
+.green {
+  background: #e8f5e9;
+  color: #1b7b4f;
+  border-color: transparent;
 }
 
-.filterTag.lightBlue {
-    background: #d9e9fe;
-    color: #1f32a0;
+.lightBlue {
+  background: #d9e9fe;
+  color: #1f32a0;
+  border-color: transparent;
 }
 
-.filterTag.active {
-    background: #e8f5e9;
-    color: #1b7b4f;
-    border: 1px solid #1b7b4f;
+/* Active state for filter buttons */
+.active {
+  background: #ffffff;
+  color: #1b7b4f;
+  border: 1.5px solid #1b7b4f;
+  box-shadow: 0 0 0 1px rgba(27, 123, 79, 0.1);
 }
 
-/* Date Picker Styling */
-.datePickerInput {
-    width: 140px !important;
-    max-width: 140px !important;
+/* Sort Section */
+.sortSection {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
 }
 
-/* Filter Section with Button */
-.filterSection {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 0;
-}
-
-.filterBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 10px 24px;
-    background: #1b7b4f;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: "Poppins", sans-serif;
-    cursor: pointer;
-    transition: background 0.3s ease;
-}
-
-.filterBtn:hover {
-    background: #155a3a;
+.sortLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #505050;
+  font-family: "Poppins", sans-serif;
+  white-space: nowrap;
 }
 
 /* Campaigns List */
 .campaignsList {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    flex: 1;
-    overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 /* Campaign Card */
 .campaignCard {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 20px;
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
-    border-radius: 24px;
-    transition: box-shadow 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  transition: box-shadow 0.3s ease;
 }
 
 .campaignCard:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 /* Campaign Card Header */
 .campaignCardHeader {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
 }
 
-.campaignTitleSection {
-    flex: 1;
+.campaignCardHeader > div:first-child {
+  flex: 1;
 }
 
 .campaignTitle {
-    font-family: "Poppins", sans-serif;
-    font-size: 15px;
-    font-weight: 600;
-    color: #000000;
-    margin: 0 0 8px 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0 0 6px 0;
 }
 
 .campaignMeta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: #505050;
-    font-family: "Poppins", sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #505050;
+  font-family: "Poppins", sans-serif;
 }
 
 .creatorAvatar {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #d0d0d0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 600;
-    font-size: 12px;
-    color: #ffffff;
-    flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #d0d0d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 10px;
+  color: #ffffff;
+  flex-shrink: 0;
 }
+
+.creatorName {
+  font-weight: 600;
+  color: #333333;
+}
+
+
+.metaTimeRange {
+  color: #333;             /* Đổi từ xám nhạt sang đen/xám đậm */
+  font-family: "Poppins", sans-serif;
+  font-size: 1.2 rem;
+  font-weight: 700;        /* Rất đậm */
+  white-space: nowrap;
+  
+
+}
+
 
 .campaignTags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
-/* Campaign Details */
-.campaignDetails {
-    display: flex;
-    flex-direction: row;
-    gap: 16px;
-    flex-wrap: wrap;
-    align-items: center;
+.locationTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #d9e9fe;
+  color: #1f32a0;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  border: none;
+}
+
+/* Campaign Details Row */
+.campaignDetailsRow {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
 }
 
 .detailItem {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 8px;
+  display: flex;
+  flex-direction: row; /* Forces children into a row */
+  align-items: center; /* Vertically centers the text */
+  gap: 8px;            /* Adds space between the label and the number */
 }
 
 .detailLabel {
-    font-family: "Poppins", sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    color: #0f6045;
-    background: #d8ffdd;
-    padding: 6px 12px;
-    border-radius: 12px;
-    width: fit-content;
-    display: inline-block;
-    white-space: nowrap;
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f6045;
+  background: #d8ffdd;
+  padding: 4px 8px;
+  border-radius: 8px;
+  width: fit-content;
+  white-space: nowrap;
 }
 
 .detailValue {
-    font-family: "Poppins", sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #333333;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #333333;
 }
 
-.detailValue.dateValue {
-    font-weight: 600;
-    color: #000000;
-    background: #f0f0f0;
-    padding: 4px 8px;
-    border-radius: 6px;
+/* Campaign Description Row */
+.campaignDescriptionRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .campaignDescription {
-    font-family: "Poppins", sans-serif;
-    font-size: 13px;
-    line-height: 1.5;
-    color: #505050;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #505050;
+  margin: 0;
 }
 
 .campaignActions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
 }
 
-.viewCampaignBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 8px 18px;
-    background: #1b7b4f;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    font-size: 12px;
-    font-weight: 600;
-    font-family: "Poppins", sans-serif;
-    cursor: pointer;
-    transition: background 0.3s ease;
+.viewActivityBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 16px;
+  background: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  transition: background 0.3s ease;
 }
 
-.viewCampaignBtn:hover {
-    background: #155a3a;
+.viewActivityBtn:hover {
+  background: #155a3a;
+}
+
+/* Error Message */
+.errorMessage {
+  background: #fee;
+  border: 1px solid #fcc;
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 20px;
+  text-align: center;
+  color: #c33;
+}
+
+.errorMessage p {
+  margin: 0 0 12px 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+}
+
+.retryBtn {
+  background: #c33;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: "Poppins", sans-serif;
+}
+
+.retryBtn:hover {
+  background: #a00;
+}
+
+/* No Results */
+.noResults {
+  text-align: center;
+  padding: 40px;
+  color: #909090;
+}
+
+.noResults p {
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* Loading Message */
+.loadingMessage {
+  text-align: center;
+  padding: 20px;
+  color: #909090;
+}
+
+.loadingMessage p {
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  margin: 0;
 }
 
 /* Scrollbar Styling */
 .campaignsList::-webkit-scrollbar {
-    width: 8px;
+  width: 8px;
 }
 
 .campaignsList::-webkit-scrollbar-track {
-    background: #f5f5f5;
-    border-radius: 4px;
+  background: #f5f5f5;
+  border-radius: 4px;
 }
 
 .campaignsList::-webkit-scrollbar-thumb {
-    background: #d0d0d0;
-    border-radius: 4px;
+  background: #d0d0d0;
+  border-radius: 4px;
 }
 
 .campaignsList::-webkit-scrollbar-thumb:hover {
-    background: #b0b0b0;
+  background: #b0b0b0;
 }
 
 /* Responsive Design */
 @media (max-width: 1024px) {
-    .dashboardMain {
-        padding: 24px;
-    }
+  .dashboardMain {
+    padding: 24px;
+  }
 
-    .filtersRow {
-        flex-wrap: wrap;
-    }
+  .filtersRow {
+    gap: 12px;
+  }
 
-    .campaignDetails {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 16px;
-    }
+  .campaignCardHeader {
+    flex-direction: column;
+  }
 
-    .filterSection {
-        width: 100%;
-        justify-content: flex-start;
-    }
+  .campaignTags {
+    justify-content: flex-start;
+  }
 }
 
 @media (max-width: 768px) {
-    .dashboardMain {
-        padding: 16px;
-    }
+  .dashboardMain {
+    padding: 16px;
+    gap: 12px;
+  }
 
-    .headerTitle {
-        font-size: 24px;
-    }
+  .headerTitle {
+    font-size: 20px;
+  }
 
-    .dashboardHeader {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+  .dashboardHeader {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-    .campaignCard {
-        padding: 16px;
-    }
+  .campaignCard {
+    padding: 16px;
+  }
 
-    .campaignCardHeader {
-        flex-direction: column;
-    }
+  .campaignCardHeader {
+    flex-direction: column;
+  }
 
-    .campaignTags {
-        justify-content: flex-start;
-    }
+  .campaignTags {
+    justify-content: flex-start;
+  }
 
-    .filtersRow {
-        flex-direction: column;
-        align-items: flex-start;
-    }
+  .filtersRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
 
-    .searchFiltersContainer {
-        padding: 16px;
-    }
+  /* Updated for date inputs on mobile */
+  .dateInputGroup {
+    width: 100%;
+  }
 
-    .filterSection {
-        justify-content: flex-start;
-    }
+  .filterInputDate {
+    flex: 1;
+  }
+
+  .campaignDetailsRow {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .sortSection {
+    gap: 8px;
+  }
 }
