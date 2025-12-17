@@ -1,24 +1,32 @@
 import "./Register.css";
 import full_logo from "../../../assets/full_logo.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import apiClient from "../../../services/apiClient";
+import { VIETNAM_PROVINCES } from "../../../config/vietnam-province";
 
 export default function Register() {
+  const navigate = useNavigate();
+  
   const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
+    username: "",
+    first_name: "",
+    last_name: "",
     email: "",
     password: "",
     confirmPassword: "",
-    phoneNumber: "",
-    location: "",
+    phone: "",
+    region_id: "",
   });
 
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const { name, value, type } = e.target;
     if (type === "checkbox") {
+      const checked = (e.target as HTMLInputElement).checked;
       setTermsAccepted(checked);
     } else {
       setFormData((prev) => ({
@@ -28,10 +36,49 @@ export default function Register() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    console.log("Register form submitted:", formData);
-    // Add registration logic here
+    setError("");
+    setLoading(true);
+    
+    // Validate passwords match
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
+      setLoading(false);
+      return;
+    }
+
+    // Validate required fields
+    if (!formData.username || !formData.email || !formData.password || !formData.first_name || !formData.last_name) {
+      setError("Username, email, password, first name, and last name are required.");
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const response = await apiClient.post("/auth/users/", {
+        username: formData.username,
+        email: formData.email,
+        password: formData.password,
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        phone: formData.phone,
+        region_id: formData.region_id,
+      });
+      
+      console.log("Registration successful:", response.data);
+      
+      // Navigate to login page after successful registration
+      navigate("/login");
+    } catch (error: any) {
+      console.error("Registration failed:", error);
+      setError(
+        error.response?.data?.message || 
+        error.response?.data?.detail ||
+        "Registration failed. Please try again."
+      );
+      setLoading(false);
+    }
   };
 
   return (
@@ -44,7 +91,6 @@ export default function Register() {
               <img src={full_logo} alt="Envirolytics Logo" />
             </Link>
           </div>
-          {/*<h1 className="register-page-title">Welcome</h1>*/}
         </div>
 
         {/* Main Content */}
@@ -54,16 +100,45 @@ export default function Register() {
             <div className="register-form-grid">
               {/* Column 1 */}
               <div className="register-column">
-                {/* First Name / Username Field */}
+                {/* Username Field */}
                 <div className="text-field">
                   <label className="register-label">Username</label>
                   <input
                     type="text"
-                    name="firstName"
+                    name="username"
                     className="text-field-input"
                     placeholder="Enter your username"
-                    value={formData.firstName}
+                    value={formData.username}
                     onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* First Name Field */}
+                <div className="text-field">
+                  <label className="register-label">First Name</label>
+                  <input
+                    type="text"
+                    name="first_name"
+                    className="text-field-input"
+                    placeholder="Enter your first name"
+                    value={formData.first_name}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Last Name Field */}
+                <div className="text-field">
+                  <label className="register-label">Last Name</label>
+                  <input
+                    type="text"
+                    name="last_name"
+                    className="text-field-input"
+                    placeholder="Enter your last name"
+                    value={formData.last_name}
+                    onChange={handleChange}
+                    required
                   />
                 </div>
 
@@ -77,6 +152,7 @@ export default function Register() {
                     placeholder="Enter your password"
                     value={formData.password}
                     onChange={handleChange}
+                    required
                   />
                 </div>
 
@@ -90,6 +166,7 @@ export default function Register() {
                     placeholder="Rewrite your password"
                     value={formData.confirmPassword}
                     onChange={handleChange}
+                    required
                   />
                 </div>
               </div>
@@ -106,33 +183,39 @@ export default function Register() {
                     placeholder="Enter your email"
                     value={formData.email}
                     onChange={handleChange}
+                    required
                   />
                 </div>
 
-                {/* Phone Number Field */}
+                {/* Phone Field */}
                 <div className="text-field">
                   <label className="register-label">Phone Number</label>
                   <input
                     type="tel"
-                    name="phoneNumber"
+                    name="phone"
                     className="text-field-input"
                     placeholder="Enter your phone number"
-                    value={formData.phoneNumber}
+                    value={formData.phone}
                     onChange={handleChange}
                   />
                 </div>
 
-                {/* Location Field */}
+                {/* Location (Province) Dropdown */}
                 <div className="text-field">
                   <label className="register-label">Location</label>
-                  <input
-                    type="text"
-                    name="location"
+                  <select
+                    name="region_id"
                     className="text-field-input"
-                    placeholder="Enter your location"
-                    value={formData.location}
+                    value={formData.region_id}
                     onChange={handleChange}
-                  />
+                  >
+                    <option value="">Select a province/city</option>
+                    {VIETNAM_PROVINCES.map((province) => (
+                      <option key={province.code} value={province.code}>
+                        {province.name}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
             </div>
@@ -154,14 +237,17 @@ export default function Register() {
                 </label>
               </div>
             </div>
+            
+            {/* Error Message */}
+            {error && <div className="error-message">{error}</div>}
 
             {/* Submit Button */}
             <button
               type="submit"
               className="btn-primary"
-              disabled={!termsAccepted}
+              disabled={!termsAccepted || loading}
             >
-              Sign up
+              {loading ? "Signing up..." : "Sign up"}
             </button>
           </form>
 

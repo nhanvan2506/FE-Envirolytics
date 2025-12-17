@@ -107,7 +107,7 @@
     border: 1px solid #e8e8e8;
 }
 
-.statLabel {
+/*.statLabel {
     font-family: "Poppins", sans-serif;
     font-size: 11px;
     font-weight: 600;
@@ -117,7 +117,19 @@
     border-radius: 4px;
     width: fit-content;
     white-space: nowrap;
+}*/
+.statLabel {
+  font-family: "Poppins", sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280; /* Màu xám trung tính, dễ nhìn */
+  background: transparent; /* Bỏ nền xanh cũ đi */
+  padding: 0;
+  margin-bottom: 4px; /* Tạo khoảng cách với badge */
+  text-transform: uppercase; /* Viết hoa cho ra dáng tiêu đề */
+  letter-spacing: 0.5px;
 }
+
 
 .statValue {
     font-family: "Poppins", sans-serif;
@@ -125,6 +137,100 @@
     font-weight: 600;
     color: #000000;
 }
+
+/* Base Badge Style */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px; /* Khoảng cách giữa chấm tròn và chữ */
+  padding: 6px 12px;
+  border-radius: 20px; /* Bo tròn kiểu viên thuốc (Pill) */
+  font-size: 13px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  border: 1px solid transparent;
+  width: fit-content;
+  transition: all 0.2s ease;
+}
+
+/* Status Badge (non-interactive) */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  border: 1px solid transparent;
+  width: fit-content;
+
+  cursor: default;
+  user-select: none;
+  pointer-events: none;
+}
+
+.statusBadge::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: currentColor;
+  opacity: 0.8;
+}
+
+/* Activity statuses */
+.status_planned {
+  background: #f3f4f6;
+  color: #4b5563;
+  border-color: #e5e7eb;
+}
+
+.status_open {
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #d1fae5;
+}
+
+.status_in_progress {
+  background: #fff7ed;
+  color: #ea580c;
+  border-color: #ffedd5;
+}
+
+.status_completed {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #dbeafe;
+}
+
+.status_cancelled {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fee2e2;
+}
+
+/* Campaign statuses (draft/published/archived) */
+.status_draft {
+  background: #f3f4f6;
+  color: #4b5563;
+  border-color: #e5e7eb;
+}
+
+.status_published {
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #d1fae5;
+}
+
+.status_archived {
+  background: #f3e8ff;
+  color: #7c3aed;
+  border-color: #e9d5ff;
+}
+
 
 .campaignAttachmentsSection {
     display: flex;
@@ -248,42 +354,76 @@
 }
 
 /* Search and Filters Container */
+
+/* Match Dashboard layout */
+.controlsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+
+  border: 1px solid #e0e0e0;
+  border-radius: 24px;
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+/* Backward compatibility (older name in some components) */
 .searchFiltersContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 24px;
-    background: #ffffff;
-    border: 1px solid #e0e0e0;
-    border-radius: 24px;
-    margin-bottom: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+
+  border: 1px solid #e0e0e0;
+  border-radius: 24px;
+  padding: 16px;
+  background-color: #ffffff;
+}
+
+/* Date Input Groups */
+.dateInputGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Style for the hyphen separator */
+.dateInputGroup span {
+  color: #909090;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  user-select: none;
 }
 
 /* Search Bar */
 .searchBar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 12px;
-    background: #f5f5f5;
-    border: none;
-    border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 8px;
+  margin-bottom: 8px;
 }
 
 .searchIcon {
-    color: #909090;
-    font-size: 16px;
-    flex-shrink: 0;
+  color: #909090;
+  font-size: 18px;
+  flex-shrink: 0;
 }
 
 .searchBar input {
-    border: none;
-    outline: none;
-    flex: 1;
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
-    color: #333333;
-    background: transparent;
+  border: none;
+  outline: none;
+  flex: 1;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  color: #333333;
+  background: transparent;
 }
 
 .searchBar input::placeholder {
@@ -291,26 +431,21 @@
 }
 
 .searchBtn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 8px 16px;
-    background: #1b7b4f;
-    color: #ffffff;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background 0.3s ease;
-    font-weight: 600;
-    font-size: 12px;
-    font-family: "Poppins", sans-serif;
-    flex-shrink: 0;
-}
-
-.searchBtn svg {
-    font-size: 16px !important;
-    color: #ffffff !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  font-weight: 600;
+  font-size: 12px;
+  font-family: "Poppins", sans-serif;
+  flex-shrink: 0;
 }
 
 .searchBtn:hover {
@@ -319,117 +454,151 @@
 
 /* Filters Row */
 .filtersRow {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-bottom: 8px;
 }
 
 .filterGroup {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.filterIcon {
-    color: #909090;
-    font-size: 16px;
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .filterIconMui {
-    color: #909090 !important;
-    font-size: 20px !important;
-    flex-shrink: 0;
-}
-
-.searchIconMui {
-    color: #909090 !important;
-    font-size: 20px !important;
-    flex-shrink: 0;
+  color: #909090 !important;
+  font-size: 18px !important;
+  flex-shrink: 0;
 }
 
 .filterLabel {
-    font-family: "Poppins", sans-serif;
-    font-size: 13px;
-    font-weight: 500;
-    color: #505050;
-    white-space: nowrap;
-    margin-left: 4px;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #505050;
+  white-space: nowrap;
+  margin: 0;
 }
 
 .filterDropdown {
-    padding: 8px 12px;
-    background: #ffffff;
-    border: 1px solid #d0d0d0;
-    border-radius: 12px;
-    font-size: 12px;
-    font-family: "Poppins", sans-serif;
-    cursor: pointer;
-    color: #333333;
-    font-weight: 500;
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  color: #333333;
+  font-weight: 500;
 }
 
-.filterGroup:nth-child(1) .filterDropdown {
-    background: #d9e9fe;
-    color: #1f32a0;
-    border-color: #d9e9fe;
-    border-radius: 12px;
-    font-weight: 600;
+.filterDropdown:first-of-type {
+  background: #d9e9fe;
+  color: #1f32a0;
+  border-color: #d9e9fe;
+  font-weight: 600;
 }
 
 .filterDropdown:hover {
     border-color: #b0b0b0;
 }
 
-.filterSeparator {
-    color: #909090;
-    font-size: 13px;
+
+/* Date inputs */
+.filterInputDate {
+  padding: 6px 10px;
+  background: #ffffff;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  font-size: 12px;
+  font-family: "Poppins", sans-serif;
+  cursor: pointer;
+  color: #333333;
+  font-weight: 500;
+}
+
+.filterDropdown:hover,
+.filterInputDate:hover {
+  border-color: #b0b0b0;
 }
 
 .filterTag {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    background: #ffffff;
-    color: #505050;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
-    font-family: "Poppins", sans-serif;
-    border: 1px solid #e0e0e0;
-    cursor: pointer;
-    transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  background: #ffffff;
+  color: #505050;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: "Poppins", sans-serif;
+  border: 1px solid #e0e0e0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .filterTag:hover {
     background: #f5f5f5;
 }
 
-.filterTag.orange {
-    background: #fff3e0;
-    color: #e65100;
+/* Tag colors */
+.orange {
+  background: #fff3e0;
+  color: #e65100;
+  border-color: transparent;
 }
 
-.filterTag.pink {
-    background: #fce4ec;
-    color: #c2185b;
+.pink {
+  background: #fce4ec;
+  color: #c2185b;
+  border-color: transparent;
 }
 
-.filterTag.green {
-    background: #e8f5e9;
-    color: #1b7b4f;
+.green {
+  background: #e8f5e9;
+  color: #1b7b4f;
+  border-color: transparent;
 }
 
-.filterTag.lightBlue {
-    background: #d9e9fe;
-    color: #1f32a0;
+.lightBlue {
+  background: #d9e9fe;
+  color: #1f32a0;
+  border-color: transparent;
 }
 
-.filterTag.active {
-    background: #e8f5e9;
-    color: #1b7b4f;
-    border: 1px solid #1b7b4f;
+.purple {
+  background: #f3e8ff;
+  color: #7c3aed;
+  border-color: transparent;
+}
+
+/* Active state (same as Dashboard) */
+.active {
+  background: #ffffff;
+  color: #1b7b4f;
+  border: 1.5px solid #1b7b4f;
+  box-shadow: 0 0 0 1px rgba(27, 123, 79, 0.1);
+}
+
+/* Sort Section (same as Dashboard) */
+.sortSection {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.sortLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: #505050;
+  font-family: "Poppins", sans-serif;
+  white-space: nowrap;
 }
 
 /* Date Picker Styling */
@@ -660,6 +829,7 @@
     }
 
     .filtersRow {
+        gap: 12px;
         flex-wrap: wrap;
     }
 
@@ -704,10 +874,22 @@
     .filtersRow {
         flex-direction: column;
         align-items: flex-start;
+        gap: 12px;
     }
 
+    .controlsContainer,
     .searchFiltersContainer {
         padding: 16px;
+        gap: 12px;
+    }
+
+    /* Match Dashboard mobile behavior for date inputs */
+    .dateInputGroup {
+      width: 100%;
+    }
+
+    .filterInputDate {
+      flex: 1;
     }
 
     .filterSection {

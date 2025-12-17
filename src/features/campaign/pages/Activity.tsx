@@ -1,651 +1,820 @@
-import React, { useMemo, useState } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./Activity.module.css";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+
+import { FiSearch, FiPlus } from "react-icons/fi";
+import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
-import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import AttachFileIcon from "@mui/icons-material/AttachFile";
-import DownloadIcon from "@mui/icons-material/Download";
-import { DatePicker } from "@mui/x-date-pickers/DatePicker";
-import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
-import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
+
+import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
-import type { Dayjs } from "dayjs";
+
+import apiClient from "../../../services/apiClient";
+import { getProvinceName } from "../../../config/vietnam-province";
 
 dayjs.extend(customParseFormat);
 
-interface ActivityItem {
-  id: number;
-  name: string;
-  activityId: string;
-  createdBy: {
-    name: string;
-    avatar: string;
-  };
+// =====================
+// Backend types
+// =====================
+interface BackendCampaign {
+  id: string;
+  creator_gov_id: string;
+  creator_name: string;
+  title: string;
+  description: string;
+  start_at: string;
+  end_at: string;
+  region_id: number;
+  categories: "community" | "charity" | "environment";
+  status: "draft" | "published" | "in_progress" | "completed" | "cancelled" | "archived";
+  created_at: string;
+  updated_at: string;
+  activities_count?: number;
+}
+
+type ActivityCategory =
+  | "community_support"
+  | "charity"
+  | "environment"
+  | "education"
+  | "healthcare";
+
+type ActivityStatus = "planned" | "open" | "in_progress" | "completed" | "cancelled";
+
+interface BackendActivity {
+  id: string;
+  title: string;
+  description: string;
+  category: ActivityCategory;
+  status: ActivityStatus;
+  start_at: string;
+  end_at: string;
+  creator_name: string;
+  max_participants: number;
+  current_participants?: number;
+  participants_count?: number;
+  created_at: string;
+}
+
+interface ApiListResponse<T> {
+  results: T[];
+  count: number;
+  next: string | null;
+  previous: string | null;
+}
+
+// =====================
+// UI types
+// =====================
+interface CampaignDetail {
+  id: string;
+  title: string;
+  createdBy: { name: string; avatar: string };
   location: string;
-  category: string;
+  category: BackendCampaign["categories"];
+  status: BackendCampaign["status"];
+  timeRange: string;
+  description: string;
+  tags: { name: string; className: string }[]; // Category first, then Location
+}
+
+interface ActivityItem {
+  id: string;
+  title: string;
+  createdBy: { name: string; avatar: string };
+  category: ActivityCategory;
+  status: ActivityStatus;
   maxParticipants: number;
   currentParticipants: number;
   timeRange: string;
   description: string;
-  tags: {
-    name: string;
-    className: string;
-  }[];
 }
 
-interface Attachment {
-  id: number;
-  name: string;
-  size: string;
-  uploadDate: string;
-  uploadedBy: string;
-  type: string;
-}
+// =====================
+// Helpers
+// =====================
+const formatDateToDisplay = (dateStr?: string): string => {
+  if (!dateStr) return "N/A";
+  return dayjs(dateStr).format("DD/MM/YYYY");
+};
 
-interface CampaignDetail {
-  id: number;
-  title: string;
-  createdBy: {
-    name: string;
-    avatar: string;
+// ---- Campaign category helpers (community/charity/environment) ----
+const getCampaignCategoryDisplay = (cat: BackendCampaign["categories"]) => {
+  const m: Record<BackendCampaign["categories"], string> = {
+    community: "Community Support",
+    charity: "Charity",
+    environment: "Environment",
   };
-  location: string;
-  category: string;
-  timeRange: string;
-  description: string;
-  tags: {
-    name: string;
-    className: string;
-  }[];
-  attachments: Attachment[];
-  activities: ActivityItem[];
-}
+  return m[cat];
+};
 
-const parseActivityRange = (range: string) => {
-  const [startStr, endStr] = range.split(" - ");
-  const [sd, sm, sy] = startStr.split("/").map(Number);
-  const [ed, em, ey] = endStr.split("/").map(Number);
+const getCampaignCategoryClassName = (cat: BackendCampaign["categories"]) => {
+  if (cat === "environment") return "green";
+  if (cat === "charity") return "pink";
+  return "orange";
+};
 
-  const start = new Date(sy, sm - 1, sd);
-  const end = new Date(ey, em - 1, ed);
+// ---- Campaign status helpers (draft/published/...) ----
+const getCampaignStatusDisplay = (status: BackendCampaign["status"]) => {
+  const m: Record<BackendCampaign["status"], string> = {
+    draft: "Draft",
+    published: "Published",
+    in_progress: "In Progress",
+    completed: "Completed",
+    cancelled: "Cancelled",
+    archived: "Archived",
+  };
+  return m[status];
+};
 
-  return { start, end };
+// ---- Activity category helpers (community_support/...) ----
+const getActivityCategoryDisplay = (cat: ActivityCategory) => {
+  const m: Record<ActivityCategory, string> = {
+    community_support: "Community Support",
+    charity: "Charity",
+    environment: "Environment",
+    education: "Education",
+    healthcare: "Healthcare",
+  };
+  return m[cat];
+};
+
+const getActivityCategoryClassName = (cat: ActivityCategory) => {
+  switch (cat) {
+    case "community_support":
+      return "orange";
+    case "charity":
+      return "pink";
+    case "environment":
+      return "green";
+    case "education":
+      return "lightBlue";
+    case "healthcare":
+      return "purple";
+    default:
+      return "lightBlue";
+  }
+};
+
+// ---- Activity status helpers (planned/open/...) ----
+const getActivityStatusDisplay = (status: ActivityStatus) => {
+  const m: Record<ActivityStatus, string> = {
+    planned: "Planned",
+    open: "Open",
+    in_progress: "In Progress",
+    completed: "Completed",
+    cancelled: "Cancelled",
+  };
+  return m[status];
 };
 
 const Activity: React.FC = () => {
   const navigate = useNavigate();
   const { campaignId } = useParams<{ campaignId: string }>();
-  const [sortBy, setSortBy] = useState<"newest" | "hottest" | "your">("newest");
+
+  // ===== Campaign detail =====
+  const [campaignData, setCampaignData] = useState<CampaignDetail | null>(null);
+  const [campaignLoading, setCampaignLoading] = useState(true);
+  const [campaignError, setCampaignError] = useState<string | null>(null);
+
+  // ===== Activities list (lazy loading) =====
+  const [activities, setActivities] = useState<ActivityItem[]>([]);
+  const [activitiesCount, setActivitiesCount] = useState(0);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const [error, setError] = useState<string | null>(null);
+  const [fetchAttempts, setFetchAttempts] = useState(0);
+  const MAX_FETCH_ATTEMPTS = 3;
+  const [pageSize] = useState(10);
+
+  // ===== Filters (same layout as Dashboard) =====
   const [searchQuery, setSearchQuery] = useState("");
-  const [locationFilter, setLocationFilter] = useState("City");
   const [fromFilter, setFromFilter] = useState<Dayjs | undefined>(undefined);
   const [toFilter, setToFilter] = useState<Dayjs | undefined>(undefined);
-  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
-  // Mock campaign data - in production, fetch from API using campaignId
-  const campaignData: CampaignDetail = {
-    id: 1,
-    title:
-      "Campaign for serving free rice meals to the needy in HCM City (Campaign ID:1)",
-    createdBy: {
-      name: "Admin 123",
-      avatar: "A",
-    },
-    location: "Ho Chi Minh City",
-    category: "Community Support",
-    timeRange: "12/02/2024 - 28/02/2024",
-    description:
-      "A community-driven effort to provide free, nutritious rice meals to vulnerable individuals, promoting care and solidarity across the city.",
-    tags: [
-      { name: "Community Support", className: "orange" },
-      { name: "Ho Chi Minh City", className: "lightBlue" },
-    ],
-    attachments: [
-      {
-        id: 1,
-        name: "Campaign_Plan.pdf",
-        size: "2.5 MB",
-        uploadDate: "01/02/2024",
-        uploadedBy: "Admin 123",
-        type: "PDF",
-      },
-      {
-        id: 2,
-        name: "Budget_Report.xlsx",
-        size: "1.2 MB",
-        uploadDate: "05/02/2024",
-        uploadedBy: "Admin 123",
-        type: "EXCEL",
-      },
-    ],
-    activities: [
-      {
-        id: 1,
-        name: "Activity for cooking the rice",
-        activityId: "Activity ID:1",
-        createdBy: {
-          name: "Admin 123",
-          avatar: "A",
-        },
-        location: "Ho Chi Minh City",
-        category: "Community Support",
-        maxParticipants: 50,
-        currentParticipants: 35,
-        timeRange: "12/02/2024 - 28/02/2024",
-        description:
-          "An activity focused on preparing and cooking rice meals to provide nutritious food for vulnerable individuals in the community.",
-        tags: [
-          { name: "Community Support", className: "orange" },
-          { name: "Ho Chi Minh City", className: "lightBlue" },
-        ],
-      },
-      {
-        id: 2,
-        name: "Activity for distributing meals",
-        activityId: "Activity ID:2",
-        createdBy: {
-          name: "Admin 123",
-          avatar: "A",
-        },
-        location: "Ho Chi Minh City",
-        category: "Community Support",
-        maxParticipants: 30,
-        currentParticipants: 25,
-        timeRange: "15/02/2024 - 25/02/2024",
-        description:
-          "Distribution of prepared meals to community members in need across various locations in Ho Chi Minh City.",
-        tags: [
-          { name: "Community Support", className: "orange" },
-          { name: "Ho Chi Minh City", className: "lightBlue" },
-        ],
-      },
-      {
-        id: 3,
-        name: "Activity for feedback collection",
-        activityId: "Activity ID:3",
-        createdBy: {
-          name: "Admin 123",
-          avatar: "A",
-        },
-        location: "Ho Chi Minh City",
-        category: "Community Support",
-        maxParticipants: 20,
-        currentParticipants: 18,
-        timeRange: "28/02/2024 - 28/02/2024",
-        description:
-          "Gathering feedback from participants and beneficiaries to improve future campaigns and community initiatives.",
-        tags: [
-          { name: "Community Support", className: "orange" },
-          { name: "Ho Chi Minh City", className: "lightBlue" },
-        ],
-      },
-    ],
+  const [selectedCategories, setSelectedCategories] = useState<ActivityCategory[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"All" | ActivityStatus>("All");
+
+  const [myActivities, setMyActivities] = useState(false);
+  const [sortBy, setSortBy] = useState<"newest" | "hottest" | "your">("newest");
+
+  // ===== Infinite scroll refs =====
+  const observerTarget = useRef<HTMLDivElement>(null);
+  const listContainerRef = useRef<HTMLDivElement>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+
+  const inFlightRef = useRef(false);
+  const authBlockedRef = useRef(false);
+
+  const attemptsRef = useRef(0);
+  useEffect(() => {
+    attemptsRef.current = fetchAttempts;
+  }, [fetchAttempts]);
+
+  // ===== Endpoints =====
+  const ACTIVITY_LIST_URL = campaignId ? `/campaign/${campaignId}/activity/` : "";
+
+  // =====================
+  // Fetch campaign detail
+  // =====================
+  useEffect(() => {
+    const run = async () => {
+      if (!campaignId) return;
+
+      try {
+        setCampaignLoading(true);
+        setCampaignError(null);
+
+        const res = await apiClient.get<BackendCampaign>(`/campaign/${campaignId}/`);
+        const c = res.data;
+
+        const locationName = getProvinceName(String(c.region_id));
+        const startDate = formatDateToDisplay(c.start_at);
+        const endDate = formatDateToDisplay(c.end_at);
+
+        const creatorName = c.creator_name || "Unknown";
+        const creatorAvatar = creatorName.charAt(0).toUpperCase();
+
+        // Category tag should be before Location tag
+        const categoryDisplay = getCampaignCategoryDisplay(c.categories);
+
+        setCampaignData({
+          id: c.id,
+          title: c.title,
+          createdBy: { name: creatorName, avatar: creatorAvatar },
+          location: locationName,
+          category: c.categories,
+          status: c.status,
+          timeRange: `${startDate} - ${endDate}`,
+          description: c.description,
+          tags: [
+            { name: categoryDisplay, className: getCampaignCategoryClassName(c.categories) },
+            { name: locationName, className: "lightBlue" },
+          ],
+        });
+      } catch (e) {
+        console.error(e);
+        setCampaignError("Failed to load campaign details.");
+      } finally {
+        setCampaignLoading(false);
+      }
+    };
+
+    run();
+  }, [campaignId]);
+
+  // =====================
+  // Transform activity
+  // =====================
+  const transformActivity = (a: BackendActivity): ActivityItem => {
+    const creatorName = a.creator_name || "Unknown";
+    const avatar = creatorName.charAt(0).toUpperCase();
+
+    const start = formatDateToDisplay(a.start_at);
+    const end = formatDateToDisplay(a.end_at);
+
+    const currentParticipants = a.current_participants ?? a.participants_count ?? 0;
+
+    return {
+      id: a.id,
+      title: a.title || "Untitled Activity",
+      createdBy: { name: creatorName, avatar },
+      category: a.category,
+      status: a.status,
+      maxParticipants: a.max_participants ?? 0,
+      currentParticipants,
+      timeRange: `${start} - ${end}`,
+      description: a.description || "",
+    };
   };
 
-  const filteredActivities = useMemo(() => {
-    const fromDate = fromFilter ? fromFilter.toDate() : null;
-    const toDate = toFilter ? toFilter.toDate() : null;
-    const query = searchQuery.trim().toLowerCase();
+  // =====================
+  // Build query params
+  // =====================
+  const buildQueryParams = useCallback(
+    (page: number) => {
+      const params: Record<string, any> = {
+        page,
+        page_size: pageSize,
+      };
 
-    const result = campaignData.activities
-      .filter((activity) => {
-        // Search filter
-        if (query) {
-          const inName = activity.name.toLowerCase().includes(query);
-          const inDesc = activity.description.toLowerCase().includes(query);
-          if (!inName && !inDesc) return false;
-        }
+      if (searchQuery.trim()) params.search = searchQuery.trim();
 
-        // Location filter
-        if (locationFilter !== "City" && activity.location !== locationFilter) {
-          return false;
-        }
+      // Backend field is "category" (comma-separated)
+      if (selectedCategories.length > 0) params.category = selectedCategories.join(",");
 
-        // Category filter
-        if (
-          selectedCategories.length > 0 &&
-          !selectedCategories.includes(activity.category)
-        ) {
-          return false;
-        }
+      if (statusFilter !== "All") params.status = statusFilter;
 
-        // Time range filter (check overlap)
-        if (fromDate || toDate) {
-          const { start, end } = parseActivityRange(activity.timeRange);
+      if (fromFilter) params.min_start_date = fromFilter.format("YYYY-MM-DD");
+      if (toFilter) params.max_end_date = toFilter.format("YYYY-MM-DD");
 
-          if (fromDate && end < fromDate) return false;
-          if (toDate && start > toDate) return false;
-        }
+      if (myActivities) params.my_activities = "true";
 
-        return true;
-      })
-      .sort((a, b) => {
-        if (sortBy === "newest") {
-          const aDate = parseActivityRange(a.timeRange).start;
-          const bDate = parseActivityRange(b.timeRange).start;
-          return bDate.getTime() - aDate.getTime();
-        }
+      let ordering = "-created_at";
+      if (sortBy === "hottest") ordering = "-current_participants";
+      params.ordering = ordering;
 
-        if (sortBy === "hottest") {
-          return b.currentParticipants - a.currentParticipants;
-        }
-
-        if (sortBy === "your") {
-          const yourName = "Admin 123";
-          const aIsYours = a.createdBy.name === yourName;
-          const bIsYours = b.createdBy.name === yourName;
-
-          if (aIsYours !== bIsYours) {
-            return aIsYours ? -1 : 1;
-          }
-        }
-
-        return 0;
-      });
-
-    return result;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    sortBy,
-    searchQuery,
-    locationFilter,
-    fromFilter,
-    toFilter,
-    selectedCategories,
-  ]);
-
-  const totalParticipants = campaignData.activities.reduce(
-    (sum, activity) => sum + activity.currentParticipants,
-    0,
+      return params;
+    },
+    [pageSize, searchQuery, selectedCategories, statusFilter, fromFilter, toFilter, myActivities, sortBy]
   );
 
-  const handleBack = () => {
-    navigate("/campaign");
-  };
+  const stopInfiniteScroll = useCallback(() => {
+    setHasMore(false);
+    observerRef.current?.disconnect();
+  }, []);
 
-  const handleViewActivity = (activityId: number) => {
+  // =====================
+  // Fetch activities (lazy + retry)
+  // =====================
+  const fetchActivities = useCallback(
+    async (page: number = 1, append: boolean = false) => {
+      if (!ACTIVITY_LIST_URL) return;
+      if (authBlockedRef.current) return;
+
+      if (attemptsRef.current >= MAX_FETCH_ATTEMPTS) {
+        stopInfiniteScroll();
+        return;
+      }
+
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
+
+      try {
+        setIsLoading(true);
+        setError(null);
+
+        const params = buildQueryParams(page);
+        const res = await apiClient.get<ApiListResponse<BackendActivity>>(ACTIVITY_LIST_URL, { params });
+
+        const data = res.data;
+        const mapped = data.results.map(transformActivity);
+
+        setActivities((prev) => (append ? [...prev, ...mapped] : mapped));
+        setActivitiesCount(data.count);
+
+        setHasMore(data.next !== null);
+        setCurrentPage(page);
+
+        attemptsRef.current = 0;
+        setFetchAttempts(0);
+      } catch (e: any) {
+        console.error(e);
+
+        // If auth fails, apiClient may redirect; stop scroll to avoid spam.
+        if (e?.response?.status === 401 || e?.response?.status === 403) {
+          authBlockedRef.current = true;
+          stopInfiniteScroll();
+          return;
+        }
+
+        const nextAttempt = attemptsRef.current + 1;
+        attemptsRef.current = nextAttempt;
+        setFetchAttempts(nextAttempt);
+
+        setError(e instanceof Error ? e.message : "Failed to load activities.");
+        if (nextAttempt >= MAX_FETCH_ATTEMPTS) stopInfiniteScroll();
+      } finally {
+        inFlightRef.current = false;
+        setIsLoading(false);
+      }
+    },
+    [ACTIVITY_LIST_URL, buildQueryParams, stopInfiniteScroll]
+  );
+
+  // Reset & load page 1 when filters change
+  useEffect(() => {
+    if (!campaignId) return;
+
+    authBlockedRef.current = false;
+    attemptsRef.current = 0;
+
+    setActivities([]);
+    setActivitiesCount(0);
+    setCurrentPage(1);
+    setFetchAttempts(0);
+    setError(null);
+    setHasMore(true);
+
+    fetchActivities(1, false);
+  }, [campaignId, searchQuery, selectedCategories, statusFilter, fromFilter, toFilter, myActivities, sortBy, fetchActivities]);
+
+  // Retry delay (like Dashboard)
+  useEffect(() => {
+    if (authBlockedRef.current) return;
+    if (!error) return;
+    if (isLoading) return;
+    if (fetchAttempts <= 0) return;
+    if (fetchAttempts >= MAX_FETCH_ATTEMPTS) return;
+
+    const t = setTimeout(() => {
+      const isAppend = currentPage > 1;
+      fetchActivities(currentPage, isAppend);
+    }, 1000);
+
+    return () => clearTimeout(t);
+  }, [error, isLoading, fetchAttempts, currentPage, fetchActivities]);
+
+  // Infinite scroll observer
+  useEffect(() => {
+    if (authBlockedRef.current) return;
+
+    const root = listContainerRef.current ?? null;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (authBlockedRef.current) return;
+
+        if (entries[0].isIntersecting && hasMore && !isLoading && !error && attemptsRef.current < MAX_FETCH_ATTEMPTS) {
+          fetchActivities(currentPage + 1, true);
+        }
+      },
+      { threshold: 0.1, root }
+    );
+
+    observerRef.current = observer;
+
+    if (observerTarget.current) observer.observe(observerTarget.current);
+
+    return () => observer.disconnect();
+  }, [currentPage, hasMore, isLoading, error, fetchActivities]);
+
+  // =====================
+  // UI actions
+  // =====================
+  const handleBack = () => navigate("/campaign");
+
+  const handleViewActivity = (activityId: string) =>
     navigate(`/campaign/${campaignId}/activity/${activityId}`);
+
+  const handleCreateActivity = () =>
+    navigate(`/campaign/${campaignId}/activity/create`);
+
+  const handleRetry = () => {
+    authBlockedRef.current = false;
+    attemptsRef.current = 0;
+
+    setFetchAttempts(0);
+    setError(null);
+    setHasMore(true);
+
+    fetchActivities(1, false);
   };
 
-  const handleCreateActivity = () => {
-    navigate(`/campaign/${campaignId}/activity/create`);
+  const toggleCategory = (cat: ActivityCategory) => {
+    setSelectedCategories((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+    );
   };
+
+  const totalParticipants = activities.reduce((sum, a) => sum + a.currentParticipants, 0) || 0;
+
+  if (campaignLoading) {
+    return (
+      <div style={{ padding: "32px", textAlign: "center", color: "#909090" }}>
+        <p>Loading campaign details...</p>
+      </div>
+    );
+  }
+
+  if (campaignError || !campaignData) {
+    return (
+      <div style={{ padding: "32px", textAlign: "center", color: "#909090" }}>
+        <p>{campaignError ?? "Campaign not found."}</p>
+        <button onClick={handleBack} style={{ marginTop: "16px", padding: "8px 16px", cursor: "pointer" }}>
+          Back to Campaigns
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDayjs}>
-      <div className={styles["activityContainer"]}>
-        <div className={styles["activityMain"]}>
-          {/* Header */}
-          <div className={styles["headerTop"]}>
-            <button className={styles["backBtn"]} onClick={handleBack}>
-              <ArrowBackIcon sx={{ fontSize: 20 }} />
-              <span>Back</span>
+    <div className={styles.activityContainer}>
+      <div className={styles.activityMain}>
+        {/* Header */}
+        <div className={styles.activityHeader}>
+          <div className={styles.headerTop}>
+            <button className={styles.backBtn} onClick={handleBack} type="button">
+              ← Back
             </button>
-            <h1 className={styles["headerTitle"]}>Campaign Details</h1>
-          </div>
-
-          {/* Campaign Info Section */}
-          <div className={styles["campaignInfoSection"]}>
-            <div className={styles["campaignInfoHeader"]}>
-              <div className={styles["campaignInfoTitleSection"]}>
-                <h2 className={styles["campaignInfoTitle"]}>
-                  {campaignData.title}
-                </h2>
-                <div className={styles["campaignInfoMeta"]}>
-                  <div className={styles["creatorAvatar"]}>
-                    {campaignData.createdBy.avatar}
-                  </div>
-                  <span>Created by: {campaignData.createdBy.name}</span>
-                  <span>•</span>
-                  <span>{campaignData.timeRange}</span>
-                </div>
-              </div>
-              <div className={styles["campaignInfoTags"]}>
-                {campaignData.tags.map((tag, idx) => (
-                  <div
-                    key={idx}
-                    className={`${styles["filterTag"]} ${styles[tag.className]}`}
-                  >
-                    {tag.name}
-                  </div>
-                ))}
+            <div>
+              <h1 className={styles.headerTitle}>{campaignData.title}</h1>
+              <div className={styles.campaignInfoMeta}>
+                <span>{campaignData.location}</span>
+                <span>•</span>
+                <span>{campaignData.timeRange}</span>
               </div>
             </div>
+          </div>
+        </div>
 
-            <div className={styles["campaignDescriptionSection"]}>
-              <h3 className={styles["sectionTitle"]}>Description</h3>
-              <p className={styles["campaignDescriptionText"]}>
-                {campaignData.description}
+        {/* Campaign Info */}
+        <div className={styles.campaignInfoSection}>
+          <div className={styles.campaignInfoHeader}>
+            <div className={styles.campaignInfoTitleSection}>
+              <h2 className={styles.sectionTitle}>Campaign Details</h2>
+            </div>
+
+            {/* Tags: Category FIRST then Location */}
+            <div className={styles.campaignInfoTags}>
+              {campaignData.tags.map((tag, idx) => (
+                <div key={idx} className={`${styles.filterTag} ${styles[tag.className]}`}>
+                  {tag.name}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.campaignDescriptionSection}>
+            <p className={styles.campaignDescriptionText}>{campaignData.description}</p>
+          </div>
+
+          <div className={styles.campaignStats}>
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>Status</span>
+              <span className={`${styles.statusBadge} ${styles[`status_${campaignData.status}`]}`}>
+                {getCampaignStatusDisplay(campaignData.status)}
+              </span>
+            </div>
+
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>Category</span>
+              <span className={styles.statValue}>
+                {getCampaignCategoryDisplay(campaignData.category)}
+              </span>
+            </div>
+
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>Location</span>
+              <span className={styles.statValue}>{campaignData.location}</span>
+            </div>
+
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>Activities</span>
+              <span className={styles.statValue}>{activitiesCount}</span>
+            </div>
+
+            <div className={styles.statItem}>
+              <span className={styles.statLabel}>Participants</span>
+              <span className={styles.statValue}>{totalParticipants}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Activities Section */}
+        <div>
+          <div className={styles.activitiesSectionHeader}>
+            <div>
+              <h2 className={styles.sectionTitle}>Activities</h2>
+              <p className={styles.campaignDescriptionText} style={{ marginTop: "4px" }}>
+                {activities.length} loaded • {activitiesCount} total • {totalParticipants} participants
               </p>
             </div>
 
-            <div className={styles["campaignStats"]}>
-              <div className={styles["statItem"]}>
-                <span className={styles["statLabel"]}>Total Activities</span>
-                <span className={styles["statValue"]}>
-                  {campaignData.activities.length}
-                </span>
-              </div>
-              <div className={styles["statItem"]}>
-                <span className={styles["statLabel"]}>Total Participants</span>
-                <span className={styles["statValue"]}>{totalParticipants}</span>
-              </div>
-              <div className={styles["statItem"]}>
-                <span className={styles["statLabel"]}>Location</span>
-                <span className={styles["statValue"]}>
-                  {campaignData.location}
-                </span>
-              </div>
-              <div className={styles["statItem"]}>
-                <span className={styles["statLabel"]}>Category</span>
-                <span className={styles["statValue"]}>
-                  {campaignData.category}
-                </span>
-              </div>
-            </div>
-
-            {campaignData.attachments.length > 0 && (
-              <div className={styles["campaignAttachmentsSection"]}>
-                <h3 className={styles["sectionTitle"]}>Attachments</h3>
-                {campaignData.attachments.map((attachment) => (
-                  <div key={attachment.id} className={styles["attachmentCard"]}>
-                    <div className={styles["attachmentIcon"]}>
-                      <AttachFileIcon />
-                    </div>
-                    <div className={styles["attachmentInfo"]}>
-                      <div className={styles["attachmentName"]}>
-                        {attachment.name}
-                      </div>
-                      <div className={styles["attachmentMeta"]}>
-                        <span>{attachment.type}</span>
-                        <span className={styles["divider"]}>•</span>
-                        <span>{attachment.size}</span>
-                        <span className={styles["divider"]}>•</span>
-                        <span>{attachment.uploadDate}</span>
-                        <span className={styles["divider"]}>•</span>
-                        <span>by {attachment.uploadedBy}</span>
-                      </div>
-                    </div>
-                    <button className={styles["downloadBtn"]}>
-                      <DownloadIcon sx={{ fontSize: 20 }} />
-                      Download
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Activities Section Header */}
-          <div className={styles["activitiesSectionHeader"]}>
-            <h2 className={styles["headerTitle"]}>Activities List</h2>
-            <button
-              className={styles["viewActivityBtn"]}
-              onClick={handleCreateActivity}
-            >
-              + Create Activity
+            <button className={styles.downloadBtn} onClick={handleCreateActivity} style={{ marginLeft: "auto" }} type="button">
+              <FiPlus size={16} />
+              Create Activity
             </button>
           </div>
 
-          {/* Search and Filters Container */}
-          <div className={styles["searchFiltersContainer"]}>
-            <div className={styles["searchBar"]}>
-              <SearchOutlinedIcon className={styles["searchIcon"]} />
+          {/* Search + Filters (Dashboard layout) */}
+          <div className={styles.controlsContainer}>
+            {/* Search Bar */}
+            <div className={styles.searchBar}>
+              <FiSearch className={styles.searchIcon} />
               <input
                 type="text"
-                placeholder="Search activities by keyword"
+                placeholder="Search Activity by keyword"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-              <button className={styles["searchBtn"]}>
-                <SearchOutlinedIcon sx={{ fontSize: 16 }} />
+              <button className={styles.searchBtn} type="button">
+                <FiSearch size={16} />
                 Search
               </button>
             </div>
 
-            <div className={styles["filtersRow"]}>
-              <div className={styles["filterGroup"]}>
-                <LocationOnOutlinedIcon className={styles["filterIconMui"]} />
-                <span className={styles["filterLabel"]}>Location:</span>
+            {/* Filters Row */}
+            <div className={styles.filtersRow}>
+              {/* Status Filter */}
+              <div className={styles.filterGroup}>
+                <FilterAltOutlinedIcon className={styles.filterIconMui} />
+                <label className={styles.filterLabel}>Status</label>
                 <select
-                  className={styles["filterDropdown"]}
-                  value={locationFilter}
-                  onChange={(e) => setLocationFilter(e.target.value)}
+                  className={styles.filterDropdown}
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as any)}
                 >
-                  <option>City</option>
-                  <option>Ho Chi Minh City</option>
-                  <option>Da Nang</option>
-                  <option>Ha Noi</option>
+                  <option value="All">All</option>
+                  <option value="planned">Planned</option>
+                  <option value="open">Open</option>
+                  <option value="in_progress">In Progress</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
                 </select>
               </div>
 
-              <span
-                className={styles["filterLabel"]}
-                style={{ marginLeft: "16px", marginBottom: "0" }}
-              >
-                Time Range
-              </span>
+              {/* Time Range */}
+              <div className={styles.filterGroup}>
+                <label className={styles.filterLabel}>Time Range</label>
 
-              <div
-                className={styles["filterGroup"]}
-                style={{ marginLeft: "0" }}
-              >
-                <span
-                  className={styles["filterLabel"]}
-                  style={{ marginLeft: "0", marginRight: "8px" }}
-                >
-                  From
-                </span>
-                <DatePicker
-                  value={fromFilter}
-                  onChange={(date) => setFromFilter(date ?? undefined)}
-                  slotProps={{
-                    textField: {
-                      size: "small",
-                      placeholder: "DD/MM/YYYY",
-                      className: styles["datePickerInput"],
-                    },
-                  }}
-                />
-              </div>
-
-              <span
-                className={styles["filterLabel"]}
-                style={{
-                  marginLeft: "8px",
-                  marginRight: "8px",
-                  marginBottom: "0",
-                }}
-              >
-                To
-              </span>
-
-              <div
-                className={styles["filterGroup"]}
-                style={{ marginLeft: "0" }}
-              >
-                <DatePicker
-                  value={toFilter}
-                  onChange={(date) => setToFilter(date ?? undefined)}
-                  slotProps={{
-                    textField: {
-                      size: "small",
-                      placeholder: "DD/MM/YYYY",
-                      className: styles["datePickerInput"],
-                    },
-                  }}
-                />
-              </div>
-
-              <div
-                className={styles["filterGroup"]}
-                style={{ marginLeft: "auto" }}
-              >
-                <CategoryOutlinedIcon className={styles["filterIconMui"]} />
-                <span className={styles["filterLabel"]}>Category</span>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  {["Community Support", "Charity", "Environment"].map(
-                    (category) => (
-                      <button
-                        key={category}
-                        className={`${styles["filterTag"]} ${
-                          selectedCategories.includes(category)
-                            ? styles["active"]
-                            : ""
-                        }`}
-                        onClick={() => {
-                          setSelectedCategories((prev) =>
-                            prev.includes(category)
-                              ? prev.filter((c) => c !== category)
-                              : [...prev, category],
-                          );
-                        }}
-                      >
-                        {category}
-                      </button>
-                    ),
-                  )}
+                <div className={styles.dateInputGroup}>
+                  <input
+                    type="date"
+                    className={styles.filterInputDate}
+                    value={fromFilter ? fromFilter.format("YYYY-MM-DD") : ""}
+                    onChange={(e) => setFromFilter(e.target.value ? dayjs(e.target.value) : undefined)}
+                  />
                 </div>
+
+                <div className={styles.dateInputGroup}>
+                  <span>-</span>
+                  <input
+                    type="date"
+                    className={styles.filterInputDate}
+                    value={toFilter ? toFilter.format("YYYY-MM-DD") : ""}
+                    onChange={(e) => setToFilter(e.target.value ? dayjs(e.target.value) : undefined)}
+                  />
+                </div>
+              </div>
+
+              {/* Category Filter */}
+              <div className={styles.filterGroup}>
+                <CategoryOutlinedIcon className={styles.filterIconMui} />
+                <label className={styles.filterLabel}>Category</label>
+
+                <button
+                  type="button"
+                  className={`${styles.filterTag} ${styles.orange} ${
+                    selectedCategories.includes("community_support") ? styles.active : ""
+                  }`}
+                  onClick={() => toggleCategory("community_support")}
+                >
+                  Community Support
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.filterTag} ${styles.pink} ${
+                    selectedCategories.includes("charity") ? styles.active : ""
+                  }`}
+                  onClick={() => toggleCategory("charity")}
+                >
+                  Charity
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.filterTag} ${styles.green} ${
+                    selectedCategories.includes("environment") ? styles.active : ""
+                  }`}
+                  onClick={() => toggleCategory("environment")}
+                >
+                  Environment
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.filterTag} ${styles.lightBlue} ${
+                    selectedCategories.includes("education") ? styles.active : ""
+                  }`}
+                  onClick={() => toggleCategory("education")}
+                >
+                  Education
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.filterTag} ${styles.purple} ${
+                    selectedCategories.includes("healthcare") ? styles.active : ""
+                  }`}
+                  onClick={() => toggleCategory("healthcare")}
+                >
+                  Healthcare
+                </button>
               </div>
             </div>
           </div>
 
-          {/* Sort By Section */}
-          <div
-            style={{
-              display: "flex",
-              gap: "12px",
-              alignItems: "center",
-              marginBottom: "8px",
-            }}
-          >
-            <span
-              style={{
-                fontSize: "13px",
-                fontWeight: "600",
-                color: "#505050",
-                fontFamily: '"Inter", sans-serif',
-              }}
-            >
-              Sort by
-            </span>
+          {/* Sort section (like Dashboard) */}
+          <div className={styles.sortSection}>
+            <span className={styles.sortLabel}>Sort by</span>
+
             <button
-              className={
-                sortBy === "newest"
-                  ? `${styles["filterTag"]} ${styles["active"]}`
-                  : styles["filterTag"]
-              }
-              onClick={() => setSortBy("newest")}
+              className={`${styles.filterTag} ${sortBy === "newest" ? styles.active : ""}`}
+              onClick={() => {
+                setMyActivities(false);
+                setSortBy("newest");
+              }}
+              type="button"
             >
               Newest
             </button>
+
             <button
-              className={
-                sortBy === "hottest"
-                  ? `${styles["filterTag"]} ${styles["active"]}`
-                  : styles["filterTag"]
-              }
-              onClick={() => setSortBy("hottest")}
+              className={`${styles.filterTag} ${sortBy === "hottest" ? styles.active : ""}`}
+              onClick={() => {
+                setMyActivities(false);
+                setSortBy("hottest");
+              }}
+              type="button"
             >
-              Most Active
+              Hottest
             </button>
+
             <button
-              className={
-                sortBy === "your"
-                  ? `${styles["filterTag"]} ${styles["active"]}`
-                  : styles["filterTag"]
-              }
-              onClick={() => setSortBy("your")}
+              className={`${styles.filterTag} ${sortBy === "your" ? styles.active : ""}`}
+              onClick={() => {
+                setMyActivities(true);
+                setSortBy("your");
+              }}
+              type="button"
             >
               Your Activities
             </button>
           </div>
 
-          {/* Activities List */}
-          <div className={styles["activitiesList"]}>
-            {filteredActivities.length > 0 ? (
-              filteredActivities.map((activity) => (
-                <div key={activity.id} className={styles["activityCard"]}>
-                  <div className={styles["campaignTitleRow"]}>
-                    <h3 className={styles["campaignTitle"]}>
-                      {campaignData.title}
-                    </h3>
-                  </div>
+          {/* Error */}
+          {error && (
+            <div className={styles.campaignInfoSection}>
+              <p className={styles.campaignDescriptionText}>{error}</p>
+              <button className={styles.downloadBtn} onClick={handleRetry} type="button">
+                Try Again
+              </button>
+            </div>
+          )}
 
-                  <div className={styles["activityCardHeader"]}>
-                    <div className={styles["activityTitleSection"]}>
-                      <h3 className={styles["activityTitle"]}>
-                        {activity.name} ({activity.activityId})
-                      </h3>
-                      <div className={styles["activityMeta"]}>
-                        <div className={styles["creatorAvatar"]}>
-                          {activity.createdBy.avatar}
-                        </div>
-                        <span>Created by: {activity.createdBy.name}</span>
-                        <span>•</span>
-                        <div className={styles["detailItem"]}>
-                          <span
-                            className={`${styles["detailValue"]} ${styles["dateValue"]}`}
-                          >
-                            {activity.timeRange}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+          {/* Activities list */}
+          <div className={styles.activitiesList} ref={listContainerRef}>
+            {activities.map((a) => (
+              <div key={a.id} className={styles.activityCard}>
+                <div className={styles.activityCardHeader}>
+                  <div className={styles.activityTitleSection}>
+                    <h3 className={styles.activityTitle}>{a.title}</h3>
 
-                    <div className={styles["activityTags"]}>
-                      {activity.tags.map((tag, idx) => (
-                        <div
-                          key={idx}
-                          className={`${styles["filterTag"]} ${styles[tag.className]}`}
-                        >
-                          {tag.name}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className={styles["activityDetails"]}>
-                    <div className={styles["detailItem"]}>
-                      <span className={styles["detailLabel"]}>
-                        {activity.currentParticipants}/
-                        {activity.maxParticipants} Participants
+                    <div className={styles.activityMeta}>
+                      {/*<div className={styles.creatorAvatar}>{a.createdBy.avatar}</div>
+                      <span>Created by: {a.createdBy.name}</span>
+                      <span>•</span>*/}
+                      <span className={styles.detailValue}>
+                        {a.currentParticipants}/{a.maxParticipants} Participants
                       </span>
                     </div>
                   </div>
 
-                  <p className={styles["activityDescription"]}>
-                    {activity.description}
-                  </p>
+                  {/* Tags: Category + Status (Status replaces old Location tag) */}
+                  <div className={styles.activityTags}>
+                    <span className={`${styles.filterTag} ${styles[getActivityCategoryClassName(a.category)]}`}>
+                      {getActivityCategoryDisplay(a.category)}
+                    </span>
 
-                  <div className={styles["activityActions"]}>
-                    <button
-                      className={styles["viewActivityBtn"]}
-                      onClick={() => handleViewActivity(activity.id)}
-                    >
-                      View Details
-                    </button>
+                    <span className={`${styles.statusBadge} ${styles[`status_${a.status}`]}`}>
+                      {getActivityStatusDisplay(a.status)}
+                    </span>
                   </div>
                 </div>
-              ))
-            ) : (
-              <div
-                style={{
-                  textAlign: "center",
-                  padding: "32px",
-                  color: "#909090",
-                }}
-              >
-                <p>No activities found matching your criteria.</p>
+
+                <div className={styles.activityDetails}>
+                  <div className={styles.detailItem}>
+                    <span className={`${styles.detailValue} ${styles.dateValue}`}>{a.timeRange}</span>
+                  </div>
+                </div>
+
+                <p className={styles.activityDescription}>{a.description}</p>
+
+                <div className={styles.activityActions}>
+                  <button className={styles.viewActivityBtn} onClick={() => handleViewActivity(a.id)} type="button">
+                    View Details
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {/* Sentinel */}
+            <div ref={observerTarget} style={{ height: 20, marginTop: 20 }} />
+
+            {/* Loading */}
+            {isLoading && !error && (
+              <div style={{ padding: 16, textAlign: "center", color: "#909090" }}>
+                <p>Loading more activities...</p>
+              </div>
+            )}
+
+            {/* Empty */}
+            {!isLoading && !error && activities.length === 0 && (
+              <div style={{ padding: 32, textAlign: "center", color: "#909090" }}>
+                <p>No activities found.</p>
               </div>
             )}
           </div>
         </div>
       </div>
-    </LocalizationProvider>
+    </div>
   );
 };
 

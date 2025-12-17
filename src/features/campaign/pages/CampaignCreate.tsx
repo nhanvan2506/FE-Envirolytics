@@ -1,3 +1,16 @@
+/**
+ * FUTURE IMPROVEMENTS:
+ * =====================
+ * 1. STATUS FIELD: Currently defaulting to 'draft'
+ *    - Add UI option to set status (draft, published, etc.) if needed
+ *    - For now, all new campaigns are created as drafts
+ * 
+ * 2. FILE UPLOADS: Currently accepting file uploads but not processing them
+ *    - Need to implement file upload to backend
+ *    - Handle multiple file types and validation
+ *    - Show upload progress
+ */
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./CampaignCreate.module.css";
@@ -8,19 +21,18 @@ import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs";
 import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import type { Dayjs } from "dayjs";
+import apiClient from "../../../services/apiClient";
+import { VIETNAM_PROVINCES } from "../../../config/vietnam-province";
 
 dayjs.extend(customParseFormat);
 
 interface CampaignFormData {
   title: string;
   description: string;
-  location: string;
-  category: string;
-  startDate: Dayjs | null;
-  endDate: Dayjs | null;
-  objective: string;
-  targetAudience: string;
-  files: File[];
+  region_id: string;
+  categories: string;
+  start_at: Dayjs | null;
+  end_at: Dayjs | null;
 }
 
 interface FilePreview {
@@ -35,18 +47,15 @@ const CampaignCreate: React.FC = () => {
   const [formData, setFormData] = useState<CampaignFormData>({
     title: "",
     description: "",
-    location: "Ho Chi Minh City",
-    category: "Community Support",
-    startDate: null,
-    endDate: null,
-    objective: "",
-    targetAudience: "",
-    files: [],
+    region_id: "",
+    categories: "",
+    start_at: null,
+    end_at: null,
   });
 
+  const [attachments, setAttachments] = useState<FilePreview[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [filePreviews, setFilePreviews] = useState<FilePreview[]>([]);
 
   const handleInputChange = (
     field: keyof CampaignFormData,
@@ -66,7 +75,7 @@ const CampaignCreate: React.FC = () => {
   };
 
   const handleDateChange = (
-    field: "startDate" | "endDate",
+    field: "start_at" | "end_at",
     date: Dayjs | null,
   ) => {
     setFormData((prev) => ({
@@ -81,99 +90,27 @@ const CampaignCreate: React.FC = () => {
     }
   };
 
-  const formatFileSize = (bytes: number): string => {
-    if (bytes === 0) return "0 Bytes";
-    const k = 1024;
-    const sizes = ["Bytes", "KB", "MB", "GB"];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + " " + sizes[i];
-  };
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFiles = Array.from(e.target.files || []);
-    const maxFileSize = 50 * 1024 * 1024; // 50MB
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/gif",
-      "application/pdf",
-      "application/msword",
-      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "application/vnd.ms-excel",
-      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    ];
+    const newFiles: FilePreview[] = [];
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const size = (file.size / (1024 * 1024)).toFixed(2); // Convert to MB
 
-    const newPreviews: FilePreview[] = [];
-    const validFiles: File[] = [];
-
-    selectedFiles.forEach((file) => {
-      if (file.size > maxFileSize) {
-        setErrors((prev) => ({
-          ...prev,
-          files: `File "${file.name}" is too large. Maximum size is 50MB.`,
-        }));
-        return;
-      }
-
-      if (!allowedTypes.includes(file.type)) {
-        setErrors((prev) => ({
-          ...prev,
-          files: `File type "${file.type}" is not allowed. Please use images, PDF, or document files.`,
-        }));
-        return;
-      }
-
-      validFiles.push(file);
-
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          setFilePreviews((prev) => [
-            ...prev,
-            {
-              file,
-              preview: (event.target?.result as string) || "",
-              size: formatFileSize(file.size),
-            },
-          ]);
-        };
-        reader.readAsDataURL(file);
-      } else {
-        newPreviews.push({
-          file,
-          preview: "",
-          size: formatFileSize(file.size),
-        });
-      }
-    });
-
-    if (validFiles.length > 0) {
-      setFormData((prev) => ({
-        ...prev,
-        files: [...prev.files, ...validFiles],
-      }));
-      if (newPreviews.length > 0) {
-        setFilePreviews((prev) => [...prev, ...newPreviews]);
-      }
-      if (errors.files) {
-        setErrors((prev) => {
-          const newErrors = { ...prev };
-          delete newErrors.files;
-          return newErrors;
-        });
-      }
+      newFiles.push({
+        file,
+        preview: file.name,
+        size: `${size} MB`,
+      });
     }
 
-    // Reset input
-    e.target.value = "";
+    setAttachments((prev) => [...prev, ...newFiles]);
   };
 
-  const handleRemoveFile = (index: number) => {
-    setFormData((prev) => ({
-      ...prev,
-      files: prev.files.filter((_, i) => i !== index),
-    }));
-    setFilePreviews((prev) => prev.filter((_, i) => i !== index));
+  const removeAttachment = (index: number) => {
+    setAttachments((prev) => prev.filter((_, i) => i !== index));
   };
 
   const validateForm = (): boolean => {
@@ -181,31 +118,33 @@ const CampaignCreate: React.FC = () => {
 
     if (!formData.title.trim()) {
       newErrors.title = "Campaign title is required";
+    } else if (formData.title.length > 100) {
+      newErrors.title = "Campaign title must be 100 characters or less";
     }
 
     if (!formData.description.trim()) {
       newErrors.description = "Description is required";
     }
 
-    if (!formData.objective.trim()) {
-      newErrors.objective = "Campaign objective is required";
+    if (!formData.region_id.trim()) {
+      newErrors.region_id = "Location is required";
     }
 
-    if (!formData.targetAudience.trim()) {
-      newErrors.targetAudience = "Target audience is required";
+    if (!formData.categories.trim()) {
+      newErrors.categories = "Category is required";
     }
 
-    if (!formData.startDate) {
-      newErrors.startDate = "Start date is required";
+    if (!formData.start_at) {
+      newErrors.start_at = "Start date is required";
     }
 
-    if (!formData.endDate) {
-      newErrors.endDate = "End date is required";
+    if (!formData.end_at) {
+      newErrors.end_at = "End date is required";
     }
 
-    if (formData.startDate && formData.endDate) {
-      if (formData.endDate.isBefore(formData.startDate)) {
-        newErrors.endDate = "End date must be after start date";
+    if (formData.start_at && formData.end_at) {
+      if (formData.end_at.isBefore(formData.start_at)) {
+        newErrors.end_at = "End date must be after start date";
       }
     }
 
@@ -223,30 +162,37 @@ const CampaignCreate: React.FC = () => {
     setIsSubmitting(true);
 
     try {
-      // TODO: Submit form data to API
-      console.log("Campaign Data:", {
-        ...formData,
-        startDate: formData.startDate?.format("DD/MM/YYYY"),
-        endDate: formData.endDate?.format("DD/MM/YYYY"),
-        files: formData.files.map((f) => ({
-          name: f.name,
-          size: f.size,
-          type: f.type,
-        })),
-      });
+      // Payload - backend handles creator_gov_id automatically
+      const payload = {
+        title: formData.title,
+        description: formData.description,
+        region_id: parseInt(formData.region_id), // Convert to integer (province code)
+        categories: formData.categories,
+        start_at: formData.start_at?.format("YYYY-MM-DD"),
+        end_at: formData.end_at?.format("YYYY-MM-DD"),
+        status: "draft", // Default status for new campaigns
+      };
 
-      // Simulate API call
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      console.log("Campaign Payload:", payload);
+
+      const response = await apiClient.post("/campaign/create/", payload);
+
+      console.log("Campaign created successfully:", response.data);
+
+      // TODO: Upload attachments to backend using response.data.id
+      // For now, attachments are collected but not uploaded
 
       // Navigate back to campaign list
       navigate("/campaign");
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating campaign:", error);
       setErrors((prev) => ({
         ...prev,
-        submit: "Failed to create campaign. Please try again.",
+        submit:
+          error.response?.data?.message ||
+          error.response?.data?.detail ||
+          "Failed to create campaign. Please try again.",
       }));
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -282,7 +228,7 @@ const CampaignCreate: React.FC = () => {
                 {/* Campaign Title */}
                 <div className={styles["formGroup"]}>
                   <label htmlFor="title" className={styles["formLabel"]}>
-                    Campaign Title *
+                    Campaign Title * (Max 100 characters)
                   </label>
                   <input
                     type="text"
@@ -293,7 +239,12 @@ const CampaignCreate: React.FC = () => {
                     placeholder="Enter campaign title"
                     value={formData.title}
                     onChange={(e) => handleInputChange("title", e.target.value)}
+                    maxLength={100}
+                    required
                   />
+                  <span style={{ fontSize: "12px", color: "#909090" }}>
+                    {formData.title.length}/100
+                  </span>
                   {errors.title && (
                     <span className={styles["errorMessage"]}>
                       {errors.title}
@@ -317,6 +268,7 @@ const CampaignCreate: React.FC = () => {
                     onChange={(e) =>
                       handleInputChange("description", e.target.value)
                     }
+                    required
                   />
                   {errors.description && (
                     <span className={styles["errorMessage"]}>
@@ -328,149 +280,109 @@ const CampaignCreate: React.FC = () => {
                 {/* Location and Category Row */}
                 <div className={styles["formRow"]}>
                   <div className={styles["formGroup"]}>
-                    <label htmlFor="location" className={styles["formLabel"]}>
-                      Location
+                    <label htmlFor="region_id" className={styles["formLabel"]}>
+                      Location *
                     </label>
                     <select
-                      id="location"
-                      className={styles["formSelect"]}
-                      value={formData.location}
+                      id="region_id"
+                      className={`${styles["formSelect"]} ${
+                        errors.region_id ? styles["inputError"] : ""
+                      }`}
+                      value={formData.region_id}
                       onChange={(e) =>
-                        handleInputChange("location", e.target.value)
+                        handleInputChange("region_id", e.target.value)
                       }
+                      required
                     >
-                      <option>Ho Chi Minh City</option>
-                      <option>Da Nang</option>
-                      <option>Ha Noi</option>
-                      <option>Can Tho</option>
-                      <option>Hai Phong</option>
+                      <option value="">Select a province/city</option>
+                      {VIETNAM_PROVINCES.map((province) => (
+                        <option key={province.code} value={province.code}>
+                          {province.name}
+                        </option>
+                      ))}
                     </select>
+                    {errors.region_id && (
+                      <span className={styles["errorMessage"]}>
+                        {errors.region_id}
+                      </span>
+                    )}
                   </div>
 
                   <div className={styles["formGroup"]}>
-                    <label htmlFor="category" className={styles["formLabel"]}>
-                      Category
+                    <label htmlFor="categories" className={styles["formLabel"]}>
+                      Category *
                     </label>
                     <select
-                      id="category"
-                      className={styles["formSelect"]}
-                      value={formData.category}
+                      id="categories"
+                      className={`${styles["formSelect"]} ${
+                        errors.categories ? styles["inputError"] : ""
+                      }`}
+                      value={formData.categories}
                       onChange={(e) =>
-                        handleInputChange("category", e.target.value)
+                        handleInputChange("categories", e.target.value)
                       }
+                      required
                     >
-                      <option>Community Support</option>
-                      <option>Charity</option>
-                      <option>Environment</option>
-                      <option>Education</option>
-                      <option>Healthcare</option>
+                      <option value="">Select a category</option>
+                      <option value="community">Community</option>
+                      <option value="charity">Charity</option>
+                      <option value="environment">Environment</option>
                     </select>
+                    {errors.categories && (
+                      <span className={styles["errorMessage"]}>
+                        {errors.categories}
+                      </span>
+                    )}
                   </div>
                 </div>
 
-                {/* Start and End Dates */}
+                {/* Start Date and End Date Row */}
                 <div className={styles["formRow"]}>
                   <div className={styles["formGroup"]}>
-                    <label htmlFor="startDate" className={styles["formLabel"]}>
+                    <label htmlFor="start_at" className={styles["formLabel"]}>
                       Start Date *
                     </label>
                     <DatePicker
-                      value={formData.startDate}
-                      onChange={(date) => handleDateChange("startDate", date)}
+                      value={formData.start_at}
+                      onChange={(date) => handleDateChange("start_at", date)}
                       slotProps={{
                         textField: {
                           placeholder: "DD/MM/YYYY",
                           className: `${styles["formDateInput"]} ${
-                            errors.startDate ? styles["inputError"] : ""
+                            errors.start_at ? styles["inputError"] : ""
                           }`,
                         },
                       }}
                     />
-                    {errors.startDate && (
+                    {errors.start_at && (
                       <span className={styles["errorMessage"]}>
-                        {errors.startDate}
+                        {errors.start_at}
                       </span>
                     )}
                   </div>
 
                   <div className={styles["formGroup"]}>
-                    <label htmlFor="endDate" className={styles["formLabel"]}>
+                    <label htmlFor="end_at" className={styles["formLabel"]}>
                       End Date *
                     </label>
                     <DatePicker
-                      value={formData.endDate}
-                      onChange={(date) => handleDateChange("endDate", date)}
+                      value={formData.end_at}
+                      onChange={(date) => handleDateChange("end_at", date)}
                       slotProps={{
                         textField: {
                           placeholder: "DD/MM/YYYY",
                           className: `${styles["formDateInput"]} ${
-                            errors.endDate ? styles["inputError"] : ""
+                            errors.end_at ? styles["inputError"] : ""
                           }`,
                         },
                       }}
                     />
-                    {errors.endDate && (
+                    {errors.end_at && (
                       <span className={styles["errorMessage"]}>
-                        {errors.endDate}
+                        {errors.end_at}
                       </span>
                     )}
                   </div>
-                </div>
-              </div>
-
-              {/* Campaign Goals Section */}
-              <div className={styles["formSection"]}>
-                <h2 className={styles["sectionTitle"]}>Campaign Goals</h2>
-
-                {/* Objective */}
-                <div className={styles["formGroup"]}>
-                  <label htmlFor="objective" className={styles["formLabel"]}>
-                    Campaign Objective *
-                  </label>
-                  <textarea
-                    id="objective"
-                    className={`${styles["formTextarea"]} ${
-                      errors.objective ? styles["inputError"] : ""
-                    }`}
-                    placeholder="Describe the main objective of this campaign"
-                    rows={4}
-                    value={formData.objective}
-                    onChange={(e) =>
-                      handleInputChange("objective", e.target.value)
-                    }
-                  />
-                  {errors.objective && (
-                    <span className={styles["errorMessage"]}>
-                      {errors.objective}
-                    </span>
-                  )}
-                </div>
-
-                {/* Target Audience */}
-                <div className={styles["formGroup"]}>
-                  <label
-                    htmlFor="targetAudience"
-                    className={styles["formLabel"]}
-                  >
-                    Target Audience *
-                  </label>
-                  <textarea
-                    id="targetAudience"
-                    className={`${styles["formTextarea"]} ${
-                      errors.targetAudience ? styles["inputError"] : ""
-                    }`}
-                    placeholder="Describe the target audience for this campaign"
-                    rows={4}
-                    value={formData.targetAudience}
-                    onChange={(e) =>
-                      handleInputChange("targetAudience", e.target.value)
-                    }
-                  />
-                  {errors.targetAudience && (
-                    <span className={styles["errorMessage"]}>
-                      {errors.targetAudience}
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -478,72 +390,49 @@ const CampaignCreate: React.FC = () => {
               <div className={styles["formSection"]}>
                 <h2 className={styles["sectionTitle"]}>Attachments</h2>
 
-                {/* File Upload Input */}
-                <div className={styles["formGroup"]}>
-                  <label htmlFor="fileInput" className={styles["formLabel"]}>
-                    Upload Files
-                  </label>
-                  <div className={styles["fileUploadWrapper"]}>
-                    <input
-                      type="file"
-                      id="fileInput"
-                      multiple
-                      className={styles["fileInput"]}
-                      onChange={handleFileSelect}
-                      accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx"
-                    />
-                    <label
-                      htmlFor="fileInput"
-                      className={styles["fileUploadLabel"]}
-                    >
-                      <span className={styles["uploadIcon"]}>📎</span>
-                      <span className={styles["uploadText"]}>
-                        Click to select files or drag and drop
-                      </span>
-                      <span className={styles["uploadHint"]}>
-                        Supported: JPG, PNG, GIF, PDF, DOC, XLS (max 50MB each)
-                      </span>
-                    </label>
-                  </div>
-                  {errors.files && (
-                    <span className={styles["errorMessage"]}>
-                      {errors.files}
+                {/* File Upload */}
+                <div className={styles["fileUploadWrapper"]}>
+                  <input
+                    type="file"
+                    id="attachments"
+                    multiple
+                    onChange={handleFileChange}
+                    className={styles["fileInput"]}
+                  />
+                  <label htmlFor="attachments" className={styles["fileUploadLabel"]}>
+                    <span className={styles["uploadIcon"]}>📁</span>
+                    <span className={styles["uploadText"]}>Click to upload files</span>
+                    <span className={styles["uploadHint"]}>
+                      You can upload multiple files
                     </span>
-                  )}
+                  </label>
                 </div>
 
-                {/* File Previews */}
-                {filePreviews.length > 0 && (
+                {/* Attachments List */}
+                {attachments.length > 0 && (
                   <div className={styles["filePreviewsContainer"]}>
-                    <h3 className={styles["previewTitle"]}>
-                      Files ({filePreviews.length})
-                    </h3>
+                    <h3 className={styles["previewTitle"]}>Uploaded Files</h3>
                     <div className={styles["filePreviewsGrid"]}>
-                      {filePreviews.map((filePreview, index) => (
-                        <div key={index} className={styles["filePreviewItem"]}>
-                          {filePreview.preview ? (
-                            <img
-                              src={filePreview.preview}
-                              alt={filePreview.file.name}
-                              className={styles["filePreviewImage"]}
-                            />
-                          ) : (
-                            <div className={styles["filePreviewPlaceholder"]}>
-                              <span className={styles["fileIcon"]}>📄</span>
-                            </div>
-                          )}
+                      {attachments.map((attachment, index) => (
+                        <div
+                          key={index}
+                          className={styles["filePreviewItem"]}
+                        >
+                          <div className={styles["filePreviewPlaceholder"]}>
+                            <span className={styles["fileIcon"]}>📄</span>
+                          </div>
                           <div className={styles["filePreviewInfo"]}>
                             <p className={styles["fileName"]}>
-                              {filePreview.file.name}
+                              {attachment.preview}
                             </p>
                             <p className={styles["fileSize"]}>
-                              {filePreview.size}
+                              {attachment.size}
                             </p>
                           </div>
                           <button
                             type="button"
+                            onClick={() => removeAttachment(index)}
                             className={styles["removeFileBtn"]}
-                            onClick={() => handleRemoveFile(index)}
                             title="Remove file"
                           >
                             ✕
