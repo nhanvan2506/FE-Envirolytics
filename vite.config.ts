@@ -7,7 +7,7 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": {
-        target: "http://localhost", // nơi nginx đang listen 80
+        target: "http://127.0.0.1:80", // http://localhost nơi nginx đang listen 80
         changeOrigin: true,
         secure: false,
         followRedirects: true, // giúp vượt 301/302 nếu backend ép slash

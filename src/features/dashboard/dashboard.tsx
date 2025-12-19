@@ -14,6 +14,7 @@ import {
   Legend
 } from 'recharts';
 import styles from './dashboard.module.css';
+import WindCompass from './WindCompass';
 
 const Dashboard: React.FC = () => {
   const [location, setLocation] = useState('Ho Chi Minh City');
@@ -144,37 +145,7 @@ const Dashboard: React.FC = () => {
           </div>
           <div className={styles.windContent}>
             <div className={styles.windGauge}>
-              <svg viewBox="0 0 200 120" className={styles.gaugeSvg}>
-                <path
-                  d="M 30 100 A 70 70 0 0 1 170 100"
-                  fill="none"
-                  stroke="#E2E8F0"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 30 100 A 70 70 0 0 1 100 30"
-                  fill="none"
-                  stroke="#48BB78"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-                <circle cx="100" cy="100" r="4" fill="#2D3748" />
-                <line
-                  x1="100"
-                  y1="100"
-                  x2="140"
-                  y2="60"
-                  stroke="#2D3748"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <text x="100" y="80" textAnchor="middle" className={styles.gaugeLabel}>4</text>
-                <text x="100" y="95" textAnchor="middle" className={styles.gaugeUnit}>km/h</text>
-                <text x="30" y="115" textAnchor="start" className={styles.gaugeMark}>0</text>
-                <text x="170" y="115" textAnchor="end" className={styles.gaugeMark}>E</text>
-                <text x="100" y="35" textAnchor="middle" className={styles.gaugeMark}>N</text>
-              </svg>
+              <WindCompass windSpeed={windSpeed} direction={55} />
             </div>
             <div className={styles.windDetails}>
               <div className={styles.windRow}>

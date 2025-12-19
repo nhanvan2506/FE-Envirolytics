@@ -104,6 +104,9 @@
   display: flex;
   gap: 24px;
   align-items: center;
+  justify-content: center;
+  margin-top: 36px;
+  min-height: 180px;
 }
 
 .windGauge {
@@ -137,6 +140,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+
 }
 
 .windRow {
