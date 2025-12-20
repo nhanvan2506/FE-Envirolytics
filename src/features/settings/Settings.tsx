@@ -1,6 +1,20 @@
-import { Bell, Pencil, CalendarCheck, Eye, MessageSquare } from "lucide-react";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import "./Settings.css"
+// import { Bell, Pencil, CalendarCheck, Eye, MessageSquare } from "lucide-react";
+// import Bell from "lucide-react/dist/esm/icons/bell";
+import Pencil from "lucide-react/dist/esm/icons/pencil";
+import CalendarCheck from "lucide-react/dist/esm/icons/calendar-check";
+import Eye from "lucide-react/dist/esm/icons/eye";
+import MessageSquare from "lucide-react/dist/esm/icons/message-square";
+
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from "recharts";
+import "./Settings.css";
 
 const chartData = [
   { day: "MON", value: 8 },
@@ -13,17 +27,15 @@ const chartData = [
 ];
 
 const Index = () => {
-  const maxValue = Math.max(...chartData.map(d => d.value));
+  const maxValue = Math.max(...chartData.map((d) => d.value));
 
   return (
     <div className="page">
-
-
       <main className="main-content">
         {/* Account Settings Section */}
         <section className="section">
           <h1 className="section-title">Account Settings</h1>
-          
+
           <div className="profile-section">
             {/* Profile Avatar */}
             <div className="profile-avatar-wrapper">
@@ -38,19 +50,49 @@ const Index = () => {
                   <path d="M130 55 L135 70 L125 68 Z" fill="#4caf50" />
                   <ellipse cx="80" cy="85" rx="12" ry="10" fill="white" />
                   <ellipse cx="120" cy="85" rx="12" ry="10" fill="white" />
-                  <path d="M68 75 L92 80" stroke="#2e7d32" strokeWidth="4" strokeLinecap="round" />
-                  <path d="M132 75 L108 80" stroke="#2e7d32" strokeWidth="4" strokeLinecap="round" />
+                  <path
+                    d="M68 75 L92 80"
+                    stroke="#2e7d32"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M132 75 L108 80"
+                    stroke="#2e7d32"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                  />
                   <circle cx="82" cy="88" r="5" fill="#1b5e20" />
                   <circle cx="118" cy="88" r="5" fill="#1b5e20" />
-                  <path d="M85 115 Q100 105 115 115" stroke="#2e7d32" strokeWidth="3" fill="none" strokeLinecap="round" />
-                  <ellipse cx="65" cy="100" rx="8" ry="5" fill="#f48fb1" opacity="0.5" />
-                  <ellipse cx="135" cy="100" rx="8" ry="5" fill="#f48fb1" opacity="0.5" />
+                  <path
+                    d="M85 115 Q100 105 115 115"
+                    stroke="#2e7d32"
+                    strokeWidth="3"
+                    fill="none"
+                    strokeLinecap="round"
+                  />
+                  <ellipse
+                    cx="65"
+                    cy="100"
+                    rx="8"
+                    ry="5"
+                    fill="#f48fb1"
+                    opacity="0.5"
+                  />
+                  <ellipse
+                    cx="135"
+                    cy="100"
+                    rx="8"
+                    ry="5"
+                    fill="#f48fb1"
+                    opacity="0.5"
+                  />
                   <ellipse cx="100" cy="155" rx="25" ry="20" fill="#66bb6a" />
                 </svg>
               </div>
               <div className="verified-badge">
                 <svg viewBox="0 0 24 24" fill="#4caf50">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
                 </svg>
               </div>
             </div>
@@ -116,24 +158,41 @@ const Index = () => {
         {/* Activity Section */}
         <section className="section activity-section">
           <h2 className="section-title">Activity</h2>
-          
+
           <div className="activity-content">
             <div className="chart-container">
               <ResponsiveContainer width="100%" height={200}>
-                <BarChart data={chartData} margin={{ top: 20, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="day" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#888' }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#888' }} domain={[0, 20]} ticks={[0, 5, 10, 15, 20]} />
-                  <Tooltip 
-                    content={({ active, payload }) => 
+                <BarChart
+                  data={chartData}
+                  margin={{ top: 20, right: 10, left: -20, bottom: 0 }}
+                >
+                  <XAxis
+                    dataKey="day"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#888" }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: "#888" }}
+                    domain={[0, 20]}
+                    ticks={[0, 5, 10, 15, 20]}
+                  />
+                  <Tooltip
+                    content={({ active, payload }) =>
                       active && payload?.length ? (
                         <div className="chart-tooltip">{payload[0].value}</div>
                       ) : null
-                    } 
-                    cursor={false} 
+                    }
+                    cursor={false}
                   />
                   <Bar dataKey="value" radius={[6, 6, 6, 6]} maxBarSize={24}>
                     {chartData.map((entry, index) => (
-                      <Cell key={index} fill={entry.value === maxValue ? '#4caf50' : '#c8e6c9'} />
+                      <Cell
+                        key={index}
+                        fill={entry.value === maxValue ? "#4caf50" : "#c8e6c9"}
+                      />
                     ))}
                   </Bar>
                 </BarChart>
