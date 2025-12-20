@@ -11,9 +11,12 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  Legend
+  Legend,
+  ReferenceLine
 } from 'recharts';
 import styles from './dashboard.module.css';
+import WindCompass from './WindCompass';
+import { format } from 'date-fns';
 
 const Dashboard: React.FC = () => {
   const [location, setLocation] = useState('Ho Chi Minh City');
@@ -21,6 +24,8 @@ const Dashboard: React.FC = () => {
   const [tempPeriod, setTempPeriod] = useState('Monthly');
   const [humidityPeriod, setHumidityPeriod] = useState('Daily');
   const [rainfallPeriod, setRainfallPeriod] = useState('Daily');
+
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   // Air Quality Data
   const airQualityData = [
@@ -69,11 +74,19 @@ const Dashboard: React.FC = () => {
   ];
 
   const uvIndex = 8;
-  const windSpeed = 4;
+  const windSpeed = 8;
   const windGust = 15;
   const windDirection = '55°SW';
   const currentHumidity = 70;
   const totalRainfall = 50;
+
+  const getWindDescription = (speed: number) => {
+  if (speed < 1) return "The wind is still.";
+  if (speed < 6) return "A gentle breeze.";
+  if (speed < 12) return "A light breeze.";
+  if (speed < 20) return "A moderate breeze.";
+  return "A strong breeze.";
+  };
 
   return (
     <div className={styles.dashboardContainer}>
@@ -88,6 +101,21 @@ const Dashboard: React.FC = () => {
         </div>
       </div>
 
+      <div className={styles.dateHeader}>
+        <div className={styles.currentDateTime}>
+          <h3>Today: {format(new Date(), 'HH:mm, dd MMMM yyyy')}</h3>
+          <p>Updated at: {format(new Date(), 'HH:mm')}</p>
+        </div>
+        <div className={styles.datePicker}>
+          <label>Select date: </label>
+          <input 
+            type="date" 
+            value={format(selectedDate, 'yyyy-MM-dd')} 
+            onChange={(e) => setSelectedDate(new Date(e.target.value))} 
+          />
+        </div>
+      </div>
+
       <div className={styles.dashboardGrid}>
         {/* Air Quality */}
         <div className={`${styles.card} ${styles.cardLarge}`}>
@@ -98,6 +126,9 @@ const Dashboard: React.FC = () => {
               <option>Monthly</option>
             </select>
           </div>
+          <div className={styles.descriptionText}>
+            <span>PM2.5 tốt: &lt;35 | Trung bình: 35-75 | Xấu: &gt;75</span>
+          </div>
           <ResponsiveContainer width="100%" height={250}>
             <LineChart data={airQualityData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -107,6 +138,13 @@ const Dashboard: React.FC = () => {
               <Legend />
               <Line type="monotone" dataKey="PM25" stroke="#2D3748" strokeWidth={2} dot={{ r: 4 }} name="PM2.5" />
               <Line type="monotone" dataKey="PM10" stroke="#48BB78" strokeWidth={2} dot={{ r: 4 }} name="PM10" />
+              <ReferenceLine 
+                x="Week 3" 
+                stroke="#ED8936" 
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                label={{ value: "This Week", position: "top", fill: "#ED8936", fontSize: 12 }} 
+              />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -133,6 +171,19 @@ const Dashboard: React.FC = () => {
               <YAxis stroke="#666" style={{ fontSize: '12px' }} domain={[0, 35]} />
               <Tooltip />
               <Area type="monotone" dataKey="temp" stroke="#4299E1" fillOpacity={1} fill="url(#colorTemp)" strokeWidth={2} />
+              <ReferenceLine 
+                y={28} 
+                stroke="#ED8936" 
+                strokeDasharray="5 5" 
+                label={{ value: "Avg 28°C", position: "insideTopRight", fill: "#ED8936", fontSize: 12 }} 
+              />
+              <ReferenceLine 
+                x="DEC" 
+                stroke="#ED8936" 
+                strokeWidth={2}
+                strokeDasharray="4 4"
+                label={{ value: "This Month", position: "top", fill: "#ED8936", fontSize: 12 }} 
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -144,37 +195,7 @@ const Dashboard: React.FC = () => {
           </div>
           <div className={styles.windContent}>
             <div className={styles.windGauge}>
-              <svg viewBox="0 0 200 120" className={styles.gaugeSvg}>
-                <path
-                  d="M 30 100 A 70 70 0 0 1 170 100"
-                  fill="none"
-                  stroke="#E2E8F0"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 30 100 A 70 70 0 0 1 100 30"
-                  fill="none"
-                  stroke="#48BB78"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-                <circle cx="100" cy="100" r="4" fill="#2D3748" />
-                <line
-                  x1="100"
-                  y1="100"
-                  x2="140"
-                  y2="60"
-                  stroke="#2D3748"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <text x="100" y="80" textAnchor="middle" className={styles.gaugeLabel}>4</text>
-                <text x="100" y="95" textAnchor="middle" className={styles.gaugeUnit}>km/h</text>
-                <text x="30" y="115" textAnchor="start" className={styles.gaugeMark}>0</text>
-                <text x="170" y="115" textAnchor="end" className={styles.gaugeMark}>E</text>
-                <text x="100" y="35" textAnchor="middle" className={styles.gaugeMark}>N</text>
-              </svg>
+              <WindCompass windSpeed={windSpeed} direction={55} />
             </div>
             <div className={styles.windDetails}>
               <div className={styles.windRow}>
@@ -190,6 +211,7 @@ const Dashboard: React.FC = () => {
                 <span className={styles.windValue}>{windDirection}</span>
               </div>
             </div>
+            <span>{getWindDescription(windSpeed)}</span>
           </div>
         </div>
 
@@ -218,7 +240,21 @@ const Dashboard: React.FC = () => {
               <XAxis dataKey="time" stroke="#666" style={{ fontSize: '11px' }} />
               <YAxis stroke="#666" style={{ fontSize: '11px' }} domain={[0, 100]} />
               <Tooltip />
-              <Area type="monotone" dataKey="humidity" stroke="#48BB78" fillOpacity={1} fill="url(#colorHumidity)" strokeWidth={2} />
+              <Area 
+                type="monotone" 
+                dataKey="humidity" 
+                stroke="#48BB78" 
+                fillOpacity={1} 
+                fill="url(#colorHumidity)" 
+                strokeWidth={2}
+                dot={(props) => {
+                  const { cx, cy, payload } = props;
+                  if (payload.time === "12:00") {  // thời gian hiện tại
+                    return <circle cx={cx} cy={cy} r={6} fill="#ED8936" stroke="#fff" strokeWidth={2} />;
+                  }
+                  return <circle cx={cx} cy={cy} r={4} fill="#48BB78" />;
+                }}
+              />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -266,7 +302,18 @@ const Dashboard: React.FC = () => {
               <XAxis dataKey="time" stroke="#666" style={{ fontSize: '11px' }} />
               <YAxis stroke="#666" style={{ fontSize: '11px' }} />
               <Tooltip />
-              <Bar dataKey="rainfall" fill="#48BB78" radius={[8, 8, 0, 0]} />
+              <Bar 
+                dataKey="rainfall" 
+                fill="#48BB78" 
+                radius={[8, 8, 0, 0]}
+                shape={(props) => {
+                  const { x, y, width, height, payload } = props;
+                  if (payload.time === "12:00") {
+                    return <rect x={x} y={y} width={width} height={height} fill="#ED8936" radius={8} />;
+                  }
+                  return <rect x={x} y={y} width={width} height={height} fill="#48BB78" radius={8} />;
+                }}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
