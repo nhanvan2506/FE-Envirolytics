@@ -1,7 +1,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import "./layout.css";
-import logo from "../../assets/full_logo.png";
+import logo from "../../assets/full_logo-optimized.png";
 import type { UserRole } from "./SidebarConfig";
 import { SIDEBAR_ITEMS } from "./SidebarConfig";
 
@@ -15,7 +15,7 @@ const Sidebar: React.FC = () => {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <img src={logo} alt="Envirolytic" />
+        <img src={logo} alt="Envirolytic" width="180" height="61" />
       </div>
 
       <nav className="sidebar__nav">

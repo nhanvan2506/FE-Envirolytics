@@ -1,12 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import styles from './Agencies.module.css';
-import AddIcon from '@mui/icons-material/Add';
-import searchIcon from '../../../assets/search.svg';
-import sendIcon from '../../../assets/send.svg';
-import avatarPanda from '../../../assets/avatar/panda.jpg';
-import avatarFox from '../../../assets/avatar/fox.jpg';
-import avatarDog from '../../../assets/avatar/dog.jpg';
-import { useNavigate } from 'react-router-dom';
+import React, { useMemo, useState } from "react";
+import styles from "./Agencies.module.css";
+import AddIcon from "@mui/icons-material/Add";
+import searchIcon from "../../../assets/search.svg";
+import sendIcon from "../../../assets/send.svg";
+import avatarPanda from "../../../assets/avatar/panda.jpg";
+import avatarFox from "../../../assets/avatar/fox.jpg";
+import avatarDog from "../../../assets/avatar/dog.jpg";
+import { useNavigate } from "react-router-dom";
 
 export interface Agency {
   id: string;
@@ -21,42 +21,42 @@ export interface Agency {
 
 const mockAgencies: Agency[] = [
   {
-    id: 'tuoitre',
-    name: 'Tuoi Tre News',
+    id: "tuoitre",
+    name: "Tuoi Tre News",
     logo: avatarPanda,
-    type: 'Emergency Agency',
+    type: "Emergency Agency",
     description:
-      'Tuoi Tre News is a major Vietnamese news agency providing real-time updates and emergency dispatch information across the region.',
-    phone: '+84 123 456 789',
-    email: 'contact@tuoitre.vn',
-    location: 'Ho Chi Minh City',
+      "Tuoi Tre News is a major Vietnamese news agency providing real-time updates and emergency dispatch information across the region.",
+    phone: "+84 123 456 789",
+    email: "contact@tuoitre.vn",
+    location: "Ho Chi Minh City",
   },
   {
-    id: 'agency-2',
-    name: 'Green Relief',
+    id: "agency-2",
+    name: "Green Relief",
     logo: avatarFox,
-    type: 'Emergency Agency',
+    type: "Emergency Agency",
     description:
-      'Green Relief coordinates rapid environmental response and community aid after natural incidents.',
-    phone: '+84 987 654 321',
-    email: 'info@greenrelief.org',
-    location: 'Hanoi',
+      "Green Relief coordinates rapid environmental response and community aid after natural incidents.",
+    phone: "+84 987 654 321",
+    email: "info@greenrelief.org",
+    location: "Hanoi",
   },
   {
-    id: 'agency-3',
-    name: 'Coastal Watch',
+    id: "agency-3",
+    name: "Coastal Watch",
     logo: avatarDog,
-    type: 'Monitoring Agency',
+    type: "Monitoring Agency",
     description:
-      'Coastal Watch monitors shoreline conditions and provides early warnings to coastal communities.',
-    phone: '+84 555 000 123',
-    email: 'hello@coastalwatch.vn',
-    location: 'Da Nang',
+      "Coastal Watch monitors shoreline conditions and provides early warnings to coastal communities.",
+    phone: "+84 555 000 123",
+    email: "hello@coastalwatch.vn",
+    location: "Da Nang",
   },
 ];
 
 const Agencies: React.FC = () => {
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const navigate = useNavigate();
 
   const filtered = useMemo(() => {
@@ -64,9 +64,9 @@ const Agencies: React.FC = () => {
     if (!q) return mockAgencies;
     return mockAgencies.filter((a) =>
       [a.name, a.type, a.location, a.description, a.email, a.phone]
-        .join(' ')
+        .join(" ")
         .toLowerCase()
-        .includes(q)
+        .includes(q),
     );
   }, [query]);
 
@@ -87,7 +87,10 @@ const Agencies: React.FC = () => {
           </div>
         </div>
 
-        <button className={styles.addButton} onClick={() => navigate('/agencies/create')}>
+        <button
+          className={styles.addButton}
+          onClick={() => navigate("/agencies/create")}
+        >
           <AddIcon fontSize="small" />
           <span>Add New Agency</span>
         </button>
@@ -99,7 +102,12 @@ const Agencies: React.FC = () => {
             {/* Row 1: Header */}
             <div className={styles.cardHeader}>
               <div className={styles.leftHeader}>
-                <img src={agency.logo} alt={`${agency.name} logo`} className={styles.avatar} />
+                <img
+                  src={agency.logo}
+                  alt={`${agency.name} logo`}
+                  className={styles.avatar}
+                  loading="lazy"
+                />
                 <div className={styles.agencyName}>{agency.name}</div>
               </div>
               <div className={styles.badge}>{agency.type}</div>
