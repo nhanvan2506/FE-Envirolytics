@@ -31,20 +31,23 @@ const Dashboard: React.FC = () => {
   // Dữ liệu Air Quality theo giờ trong 7 ngày gần nhất (14/12 → 20/12/2025)
 // Chỉ lấy các mốc giờ chính: 0h, 6h, 12h, 18h mỗi ngày để biểu đồ không quá dày
 const airQualityData2 = [
-  { date: '14/12', time: '0:00',  PM25: 68, PM10: 48, label: '14/12 0h' },
-  { date: '14/12', time: '12:00', PM25: 82, PM10: 55, label: '14/12 12h' },
-  { date: '15/12', time: '0:00',  PM25: 75, PM10: 52, label: '15/12 0h' },
-  { date: '15/12', time: '12:00', PM25: 88, PM10: 60, label: '15/12 12h' },
-  { date: '16/12', time: '0:00',  PM25: 62, PM10: 45, label: '16/12 0h' },
-  { date: '16/12', time: '12:00', PM25: 70, PM10: 50, label: '16/12 12h' },
-  { date: '17/12', time: '0:00',  PM25: 95, PM10: 68, label: '17/12 0h' },
-  { date: '17/12', time: '12:00', PM25: 105, PM10: 75, label: '17/12 12h' },
-  { date: '18/12', time: '0:00',  PM25: 85, PM10: 62, label: '18/12 0h' },
-  { date: '18/12', time: '12:00', PM25: 78, PM10: 55, label: '18/12 12h' },
-  { date: '19/12', time: '0:00',  PM25: 72, PM10: 50, label: '19/12 0h' },
-  { date: '19/12', time: '12:00', PM25: 65, PM10: 45, label: '19/12 12h' },
-  { date: '20/12', time: '0:00',  PM25: 58, PM10: 40, label: '20/12 0h' },
-  { date: '20/12', time: '12:00', PM25: 75, PM10: 52, label: 'Bây giờ' }, 
+  { date: '20/12', time: '0:00',  PM25: 68, PM10: 48, label: '14/12 0h' },
+  { date: '20/12', time: '01:00', PM25: 82, PM10: 55, label: '14/12 12h' },
+  { date: '20/12', time: '02:00',  PM25: 75, PM10: 52, label: '15/12 0h' },
+  { date: '20/12', time: '03:00', PM25: 88, PM10: 60, label: '15/12 12h' },
+  { date: '20/12', time: '04:00',  PM25: 62, PM10: 45, label: '16/12 0h' },
+  { date: '20/12', time: '05:00', PM25: 70, PM10: 50, label: '16/12 12h' },
+  { date: '20/12', time: '06:00',  PM25: 95, PM10: 68, label: '17/12 0h' },
+  { date: '20/12', time: '07:00', PM25: 105, PM10: 75, label: '17/12 12h' },
+  { date: '18/12', time: '08:00',  PM25: 85, PM10: 62, label: '18/12 0h' },
+  { date: '18/12', time: '09:00', PM25: 78, PM10: 55, label: '18/12 12h' },
+  { date: '19/12', time: '10:00',  PM25: 72, PM10: 50, label: '19/12 0h' },
+  { date: '19/12', time: '11:00', PM25: 65, PM10: 45, label: '19/12 12h' },
+  { date: '20/12', time: '12:00',  PM25: 58, PM10: 40, label: '20/12 0h' },
+  { date: '20/12', time: '13:00', PM25: 75, PM10: 52, label: 'Bây giờ' }, 
+  { date: '20/12', time: '14:00',  PM25: 80, PM10: 55, label: '20/12 6h' },
+  { date: '20/12', time: '15:00', PM25: 90, PM10: 60, label: '20/12 12h' },
+  { date: '20/12', time: '16:00', PM25: 100, PM10: 70, label: '20/12 18h' },
 ];
 
 // Dữ liệu mock chỉ trong ngày 20/12, từ 00:00 đến 16:00 (mỗi 2 giờ một điểm)
@@ -218,12 +221,12 @@ const humidityData2 = [
               />
               {/* Đánh dấu giờ hiện tại (hôm nay) */}
               <ReferenceLine 
-                x="12:00" 
+                x="16:00" 
                 stroke="#ED8936" 
                 strokeWidth={2}
                 strokeDasharray="5 5"
                 label={{ 
-                  value: "Hôm nay - Bây giờ (20/12)", 
+                  value: "Now", 
                   position: "top", 
                   fill: "#ED8936", 
                   fontSize: 12,
@@ -233,10 +236,10 @@ const humidityData2 = [
               {/* Vùng nền nhẹ cho toàn bộ ngày hôm nay */}
               <ReferenceArea 
                 x1="0:00" 
-                x2="12:00" 
+                x2="16:00" 
                 fill="#ED8936" 
                 fillOpacity={0.08} 
-                label={{ value: "Hôm nay", position: "insideTopLeft", fill: "#ED8936", fontSize: 11 }}
+                label={{ value: "Today", position: "insideTopLeft", fill: "#ED8936", fontSize: 11 }}
               />
             </LineChart>
           </ResponsiveContainer>
