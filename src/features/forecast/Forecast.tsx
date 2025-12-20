@@ -1,46 +1,77 @@
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import "./Forecast.css"
-import { VIETNAM_PROVINCES } from '../../config/vietnam-province';
-import { useState } from 'react';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+} from "recharts";
+import { useMemo, useState, type ChangeEvent } from "react";
+
+import "./Forecast.css";
+import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
+
+// TODO: change these to your real routes (or swap to react-router useNavigate).
+const TAB_ROUTES = {
+  environmentalQuality: "/forecast/environmental-quality",
+  weatherForecast: "/forecast/weather",
+  hazardForecast: "/forecast/hazard",
+};
 
 const rainfallData = [
-  { time: '0:00', value: 2 },
-  { time: '3:00', value: 5 },
-  { time: '6:00', value: 12 },
-  { time: '9:00', value: 15 },
-  { time: '12:00', value: 13 },
-  { time: '15:00', value: 8 },
-  { time: '18:00', value: 6 },
+  { time: "0:00", value: 2 },
+  { time: "3:00", value: 5 },
+  { time: "6:00", value: 12 },
+  { time: "9:00", value: 15 },
+  { time: "12:00", value: 13 },
+  { time: "15:00", value: 8 },
+  { time: "18:00", value: 6 },
 ];
 
 const weeklyForecast = [
-  { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
-  { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
-  { day: 'Tue', chance: 80, weather: 'thunder' },
-  { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
-  { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
-  { day: 'Tue', chance: 80, weather: 'cloudy-rain' },
+  { day: "Tue", chance: 80, weather: "cloudy-rain" },
+  { day: "Wed", chance: 75, weather: "cloudy-rain" },
+  { day: "Thu", chance: 90, weather: "thunder" },
+  { day: "Fri", chance: 70, weather: "cloudy-rain" },
+  { day: "Sat", chance: 60, weather: "cloudy-rain" },
+  { day: "Sun", chance: 55, weather: "cloudy-rain" },
 ];
 
 const weeklyTemperature = [
-  { day: 'Mon', high: 32, low: 25 },
-  { day: 'Tue', high: 31, low: 24 },
-  { day: 'Wed', high: 30, low: 23 },
-  { day: 'Thu', high: 29, low: 24 },
-  { day: 'Fri', high: 31, low: 25 },
-  { day: 'Sat', high: 32, low: 24 },
-  { day: 'Sun', high: 33, low: 25 },
+  { day: "Mon", high: 32, low: 25 },
+  { day: "Tue", high: 31, low: 24 },
+  { day: "Wed", high: 30, low: 23 },
+  { day: "Thu", high: 29, low: 24 },
+  { day: "Fri", high: 31, low: 25 },
+  { day: "Sat", high: 32, low: 24 },
+  { day: "Sun", high: 33, low: 25 },
 ];
 
 const nearbyCities = [
-  { name: 'Đà Lạt', chance: 5, weather: 'sunny' },
-  { name: 'Đà Lạt', chance: 5, weather: 'thunder' },
-  { name: 'Đà Lạt', chance: 5, weather: 'rain' },
-  { name: 'Đà Lạt', chance: 5, weather: 'rain' },
+  { name: "Đà Lạt", chance: 5, weather: "sunny" },
+  { name: "Nha Trang", chance: 15, weather: "thunder" },
+  { name: "Vũng Tàu", chance: 20, weather: "rain" },
+  { name: "Phan Thiết", chance: 10, weather: "rain" },
 ];
 
-const SunIcon = () => (
-  <svg viewBox="0 0 100 100" className="weather-icon-large">
+const additionalMetrics = {
+  uvIndex: 8.5,
+  visibility: 10,
+  pressure: 1013,
+  dewPoint: 24,
+  sunrise: "05:45",
+  sunset: "18:20",
+  humidity: 68,
+  windKph: 12,
+  feelsLike: 34,
+};
+
+const SunIcon = ({ small }: { small?: boolean }) => (
+  <svg
+    viewBox="0 0 100 100"
+    className={small ? "weather-icon-small" : "weather-icon-large"}
+  >
     <defs>
       <radialGradient id="sunGradient" cx="50%" cy="50%" r="50%">
         <stop offset="0%" stopColor="#FFE066" />
@@ -65,18 +96,31 @@ const SunIcon = () => (
 );
 
 const CloudyRainIcon = ({ small }: { small?: boolean }) => (
-  <svg viewBox="0 0 60 50" className={small ? 'weather-icon-small' : 'weather-icon'}>
+  <svg
+    viewBox="0 0 60 50"
+    className={small ? "weather-icon-small" : "weather-icon"}
+  >
     <ellipse cx="35" cy="20" rx="15" ry="12" fill="#E0E0E0" />
     <ellipse cx="25" cy="22" rx="12" ry="10" fill="#BDBDBD" />
     <ellipse cx="42" cy="24" rx="10" ry="8" fill="#BDBDBD" />
     {[15, 25, 35, 45].map((x, i) => (
-      <ellipse key={i} cx={x} cy={38 + (i % 2) * 4} rx="2" ry="4" fill="#64B5F6" />
+      <ellipse
+        key={i}
+        cx={x}
+        cy={38 + (i % 2) * 4}
+        rx="2"
+        ry="4"
+        fill="#64B5F6"
+      />
     ))}
   </svg>
 );
 
 const ThunderIcon = ({ small }: { small?: boolean }) => (
-  <svg viewBox="0 0 60 50" className={small ? 'weather-icon-small' : 'weather-icon'}>
+  <svg
+    viewBox="0 0 60 50"
+    className={small ? "weather-icon-small" : "weather-icon"}
+  >
     <ellipse cx="35" cy="18" rx="15" ry="12" fill="#78909C" />
     <ellipse cx="25" cy="20" rx="12" ry="10" fill="#546E7A" />
     <ellipse cx="42" cy="22" rx="10" ry="8" fill="#546E7A" />
@@ -86,12 +130,22 @@ const ThunderIcon = ({ small }: { small?: boolean }) => (
 );
 
 const RainIcon = ({ small }: { small?: boolean }) => (
-  <svg viewBox="0 0 60 50" className={small ? 'weather-icon-small' : 'weather-icon'}>
+  <svg
+    viewBox="0 0 60 50"
+    className={small ? "weather-icon-small" : "weather-icon"}
+  >
     <ellipse cx="35" cy="18" rx="15" ry="12" fill="#90A4AE" />
     <ellipse cx="25" cy="20" rx="12" ry="10" fill="#78909C" />
     <ellipse cx="42" cy="22" rx="10" ry="8" fill="#78909C" />
     {[15, 22, 30, 38, 45].map((x, i) => (
-      <ellipse key={i} cx={x} cy={35 + (i % 2) * 5} rx="3" ry="5" fill="#42A5F5" />
+      <ellipse
+        key={i}
+        cx={x}
+        cy={35 + (i % 2) * 5}
+        rx="3"
+        ry="5"
+        fill="#42A5F5"
+      />
     ))}
   </svg>
 );
@@ -124,160 +178,520 @@ const SunnyCityIcon = () => (
 
 const WeatherIcon = ({ type, small }: { type: string; small?: boolean }) => {
   switch (type) {
-    case 'sunny':
-      return <SunIcon />;
-    case 'cloudy-rain':
+    case "sunny":
+      return <SunIcon small={small} />;
+    case "cloudy-rain":
       return <CloudyRainIcon small={small} />;
-    case 'thunder':
+    case "thunder":
       return <ThunderIcon small={small} />;
-    case 'rain':
+    case "rain":
       return <RainIcon small={small} />;
     default:
-      return <SunIcon />;
+      return <SunIcon small={small} />;
   }
 };
 
 const CityWeatherIcon = ({ type }: { type: string }) => {
   switch (type) {
-    case 'sunny':
+    case "sunny":
       return <SunnyCityIcon />;
-    case 'thunder':
+    case "thunder":
       return <ThunderIcon />;
-    case 'rain':
+    case "rain":
       return <RainIcon />;
     default:
       return <SunnyCityIcon />;
   }
 };
 
-const CustomTooltip = ({ active, payload }: any) => {
+interface TooltipProps {
+  active?: boolean;
+  payload?: Array<{ value: number }>;
+}
+
+const CustomTooltip = ({ active, payload }: TooltipProps) => {
   if (active && payload && payload.length) {
-    return (
-      <div className="rainfall-tooltip">
-        {payload[0].value}mm
-      </div>
-    );
+    return <div className="rainfall-tooltip">{payload[0].value}mm</div>;
   }
   return null;
 };
 
-const Forecast = () => {
-  // Use state to manage selected province. Defaulting to '79' for Ho Chi Minh City.
-  const [selectedProvince, setSelectedProvince] = useState('79');
+type ViewMode = "forecast" | "history";
 
-  const handleProvinceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+const Forecast = () => {
+  const [selectedProvince, setSelectedProvince] = useState("79"); // HCMC
+  const [viewMode, setViewMode] = useState<ViewMode>("forecast");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+
+  // Clickable selections
+  const [selectedDayIndex, setSelectedDayIndex] = useState(0);
+  const [selectedHourIndex, setSelectedHourIndex] = useState(0);
+
+  const provinceName = useMemo(() => {
+    return (
+      VIETNAM_PROVINCES.find((p) => String(p.code) === String(selectedProvince))
+        ?.name ?? "Select a province"
+    );
+  }, [selectedProvince]);
+
+  const handleProvinceChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setSelectedProvince(e.target.value);
+    setSelectedDayIndex(0);
+    setSelectedHourIndex(0);
+  };
+
+  const navigateTab = (path: string) => {
+    // Replace with useNavigate() if using react-router
+    window.location.assign(path);
+  };
+
+  const hourlyForecast = useMemo(() => {
+    return [
+      {
+        time: "Now",
+        temp: weeklyTemperature[0].high,
+        chance: 5,
+        icon: "sunny",
+      },
+      ...rainfallData.map((d, idx) => {
+        const chance = Math.min(100, Math.round(d.value * 6 + 10));
+        const temp = Math.max(
+          24,
+          weeklyTemperature[0].high - Math.floor(idx / 2),
+        );
+        const icon =
+          d.value >= 12 ? "thunder" : d.value >= 6 ? "rain" : "cloudy-rain";
+        return { time: d.time, temp, chance, icon, rainMm: d.value };
+      }),
+    ];
+  }, []);
+
+  const dailyForecast = useMemo(() => {
+    const now = new Date();
+
+    const today = {
+      day: "Mon",
+      date: `${now.getMonth() + 1}/${now.getDate()}`,
+      label: "Today",
+      high: weeklyTemperature[0].high,
+      low: weeklyTemperature[0].low,
+      chance: 5,
+      weather: "sunny",
+    };
+
+    const rest = weeklyForecast.map((d, i) => {
+      const t = weeklyTemperature[i + 1];
+      const futureDate = new Date(now);
+      futureDate.setDate(now.getDate() + i + 1);
+
+      return {
+        day: d.day,
+        date: `${futureDate.getMonth() + 1}/${futureDate.getDate()}`,
+        label: d.day,
+        high: t?.high ?? 30,
+        low: t?.low ?? 24,
+        chance: d.chance,
+        weather: d.weather,
+      };
+    });
+
+    return [today, ...rest];
+  }, []);
+
+  const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
+  const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
+
+  const handleCityQuickJump = (cityName: string) => {
+    // Simple heuristic to jump to a province label; adjust mapping to your own data.
+    const guess =
+      cityName === "Đà Lạt"
+        ? "Lâm Đồng"
+        : cityName === "Nha Trang"
+          ? "Khánh Hòa"
+          : cityName === "Vũng Tàu"
+            ? "Bà Rịa - Vũng Tàu"
+            : cityName === "Phan Thiết"
+              ? "Bình Thuận"
+              : "";
+
+    if (!guess) return;
+
+    const match = VIETNAM_PROVINCES.find((p) =>
+      p.name.toLowerCase().includes(guess.toLowerCase()),
+    );
+
+    if (match) {
+      setSelectedProvince(String(match.code));
+      setSelectedDayIndex(0);
+      setSelectedHourIndex(0);
+    }
   };
 
   return (
     <div className="weather-container">
       {/* Header Tabs */}
-      <div className="header-tabs">
+      <div className="header-tabs" role="navigation" aria-label="Forecast tabs">
         <span className="tab-title">Forecast</span>
-        <span className="tab">Environmental Quality</span>
-        <span className="tab active">Weather Forecast</span>
-        <span className="tab">Hazard Forecast</span>
+
+        <button
+          type="button"
+          className="tab"
+          onClick={() => navigateTab(TAB_ROUTES.environmentalQuality)}
+        >
+          Environmental Quality
+        </button>
+
+        <button type="button" className="tab active" aria-current="page">
+          Weather Forecast
+        </button>
+
+        <button
+          type="button"
+          className="tab"
+          onClick={() => navigateTab(TAB_ROUTES.hazardForecast)}
+        >
+          Hazard Forecast
+        </button>
       </div>
 
-      {/* Rain Possibilities Header */}
-      <div className="rain-header">
-        <h2 className="section-title">Rain Possibilities</h2>
-        <div className="city-dropdown">
-          <select
-            name="region_id"
-            className="province-select"
-            value={selectedProvince}
-            onChange={handleProvinceChange}
-          >
-            <option value="">Select a province</option>
-            {VIETNAM_PROVINCES.map((province) => (
-              <option key={province.code} value={province.code}>
-                {province.name}
-              </option>
-            ))}
-          </select>
-          {/* Custom Arrow Icon */}
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+      {/* Controls */}
+      <div className="controls-bar">
+        <div className="location-meta">
+          <h1 className="page-title">{provinceName}</h1>
+          <p className="page-subtitle">
+            {viewMode === "forecast" ? "Next 7 days" : "Historical range"} •
+            Mock data
+          </p>
+        </div>
+
+        <div className="header-controls">
+          {/* View Mode Toggle */}
+          <div className="view-toggle" role="tablist" aria-label="View mode">
+            <button
+              type="button"
+              className={`toggle-btn ${viewMode === "forecast" ? "active" : ""}`}
+              onClick={() => setViewMode("forecast")}
+              aria-pressed={viewMode === "forecast"}
+            >
+              Forecast
+            </button>
+            <button
+              type="button"
+              className={`toggle-btn ${viewMode === "history" ? "active" : ""}`}
+              onClick={() => setViewMode("history")}
+              aria-pressed={viewMode === "history"}
+            >
+              Historical
+            </button>
+          </div>
+
+          {/* Date Range Picker (only in historical mode) */}
+          {viewMode === "history" && (
+            <div className="date-picker-container" aria-label="Date range">
+              <input
+                type="date"
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                className="date-input"
+              />
+              <span className="date-separator">to</span>
+              <input
+                type="date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                className="date-input"
+              />
+            </div>
+          )}
+
+          {/* Province Dropdown */}
+          <div className="city-dropdown">
+            <select
+              name="region_id"
+              className="province-select"
+              value={selectedProvince}
+              onChange={handleProvinceChange}
+              aria-label="Province"
+            >
+              <option value="">Select a province</option>
+              {VIETNAM_PROVINCES.map((province) => (
+                <option key={province.code} value={province.code}>
+                  {province.name}
+                </option>
+              ))}
+            </select>
+            <svg
+              width="12"
+              height="12"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="M6 9l6 6 6-6" />
+            </svg>
+          </div>
         </div>
       </div>
 
-      {/* Weekly Forecast */}
-      <div className="forecast-cards">
-        {/* Today's Card */}
-        <div className="today-card">
-          <div className="today-header">
-            <span>Monday</span>
-            <span>1/12</span>
-          </div>
-          <div className="today-content">
-            <span className="today-percentage">5%</span>
-            <div className="today-icon">
+      {/* Current conditions */}
+      <section className="now-grid" aria-label="Current conditions">
+        <div className="now-card">
+          <div className="now-top">
+            <div>
+              <div className="now-location">{provinceName}</div>
+              <div className="now-condition">Sunny</div>
+            </div>
+            <div className="now-icon" aria-hidden="true">
               <SunIcon />
             </div>
           </div>
+
+          <div className="now-main">
+            <div>
+              <div className="now-temp">{weeklyTemperature[0].high}°</div>
+              <div className="now-desc">
+                Feels like {additionalMetrics.feelsLike}° • Humidity{" "}
+                {additionalMetrics.humidity}%
+              </div>
+            </div>
+            <div className="now-hi-lo">
+              <div>
+                <span className="mini-label">High</span>
+                <span className="mini-value">{weeklyTemperature[0].high}°</span>
+              </div>
+              <div>
+                <span className="mini-label">Low</span>
+                <span className="mini-value">{weeklyTemperature[0].low}°</span>
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* Other Days */}
-        {weeklyForecast.map((day, index) => (
-          <div key={index} className="day-card">
-            <span className="day-name">{day.day}</span>
-            <WeatherIcon type={day.weather} small />
-            <span className="day-percentage">{day.chance}%</span>
-          </div>
-        ))}
-      </div>
-      <div className="temperature-section">
-        <h2 className="temperature-title">Temperature Forecast</h2>
-        <div className="temperature-cards">
-          {/* Today Temperature Card */}
-          <div className="today-temp-card">
-            <div className="today-temp-header">
-              <span>Hôm nay</span>
-              <span>Mon 13/12</span>
-            </div>
-            <div className="today-temp-main">
-              <div>
-                <div className="today-current-temp">32°</div>
-                <div className="today-low-temp">Thấp nhất 25°</div>
-              </div>
-              <div className="today-temp-icon">
-                <SunIcon />
-              </div>
+        <div className="now-side" aria-label="Quick details">
+          <div className="mini-card">
+            <div className="mini-label">Selected day</div>
+            <div>
+              <span className="mini-value">{selectedDay.label}</span>
             </div>
           </div>
 
-          {/* Next 6 days temperature */}
-          {weeklyTemperature.slice(1).map((item, idx) => (
-            <div key={idx} className="day-temp-card">
-              <div className="day-temp-name">{item.day}</div>
-              <div className="day-temp-values">
-                {item.high}° <span className="day-temp-low">/ {item.low}°</span>
-              </div>
-              <div className="day-temp-icon">
-                <SunIcon />
-              </div>
+          <div className="mini-card">
+            <div className="mini-label">Selected hour</div>
+            <div>
+              <span className="mini-value">{selectedHour.time}</span>
             </div>
+          </div>
+
+          <div className="mini-card">
+            <div className="mini-label">Wind</div>
+            <div>
+              <span className="mini-value">{additionalMetrics.windKph}</span>
+              <span className="mini-unit">km/h</span>
+            </div>
+          </div>
+
+          <div className="mini-card">
+            <div className="mini-label">Visibility</div>
+            <div>
+              <span className="mini-value">{additionalMetrics.visibility}</span>
+              <span className="mini-unit">km</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Hourly */}
+      <section className="section" aria-label="Hourly forecast">
+        <div className="section-head">
+          <h2 className="section-title">Hourly</h2>
+          <span className="section-note">Tap a card to select</span>
+        </div>
+
+        <div className="hourly-strip">
+          {hourlyForecast.map((h, idx) => (
+            <button
+              key={`${h.time}-${idx}`}
+              type="button"
+              className={`hourly-card ${
+                idx === selectedHourIndex ? "is-selected" : ""
+              }`}
+              onClick={() => setSelectedHourIndex(idx)}
+              aria-pressed={idx === selectedHourIndex}
+            >
+              <div className="hourly-time">{h.time}</div>
+              <div className="hourly-icon" aria-hidden="true">
+                <WeatherIcon type={h.icon} small />
+              </div>
+              <div className="hourly-temp">{h.temp}°</div>
+              <div className="hourly-rain">{h.chance}%</div>
+            </button>
           ))}
         </div>
+      </section>
+
+      {/* Daily */}
+      <section className="section" aria-label="7-day forecast">
+        <div className="section-head">
+          <h2 className="section-title">7-Day Forecast</h2>
+          <span className="section-note">Tap a day to select</span>
+        </div>
+
+        <div className="daily-compact-card">
+          {dailyForecast.map((d, idx) => (
+            <button
+              key={`${d.label}-${idx}`}
+              type="button"
+              className={`daily-compact-item ${
+                idx === 0 ? "daily-compact-item--today" : ""
+              } ${idx === selectedDayIndex ? "is-selected" : ""}`}
+              onClick={() => setSelectedDayIndex(idx)}
+              aria-pressed={idx === selectedDayIndex}
+            >
+              <div className="daily-compact-day">
+                {idx === 0 ? "Today" : d.day}
+              </div>
+              <div className="daily-compact-date">{d.date}</div>
+              <div className="daily-compact-icon" aria-hidden="true">
+                <WeatherIcon type={d.weather} small />
+              </div>
+              <div className="daily-compact-temps">
+                <span className="daily-compact-high">{d.high}°</span>
+                <span className="daily-compact-low">{d.low}°</span>
+              </div>
+              <div className="daily-compact-rain-bar">
+                <div
+                  className="daily-compact-rain-fill"
+                  style={{ width: `${d.chance}%` }}
+                />
+              </div>
+              <div className="daily-compact-chance">{d.chance}%</div>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Additional metrics */}
+      <div className="metrics-section">
+        <div className="section-head">
+          <h2 className="section-title">Additional Metrics</h2>
+          <span className="metric-badge">
+            Selected: {selectedDay.label} • {selectedHour.time}
+          </span>
+        </div>
+
+        <div className="metrics-grid">
+          <div className="metric-card uv-card">
+            <div className="metric-header">
+              <span className="metric-label">UV Index</span>
+              <span className="metric-mini">Risk</span>
+            </div>
+            <div className="metric-value-container">
+              <span className="metric-value">{additionalMetrics.uvIndex}</span>
+              <span className="metric-unit">High</span>
+            </div>
+            <div className="uv-gauge">
+              <div
+                className="uv-gauge-fill"
+                style={{
+                  width: `${(additionalMetrics.uvIndex / 11) * 100}%`,
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="metric-card visibility-card">
+            <div className="metric-header">
+              <span className="metric-label">Humidity</span>
+              <span className="metric-mini">Air feel</span>
+            </div>
+            <div className="metric-value-container">
+              <span className="metric-value">{additionalMetrics.humidity}</span>
+              <span className="metric-unit">%</span>
+            </div>
+          </div>
+
+          <div className="metric-card pressure-card">
+            <div className="metric-header">
+              <span className="metric-label">Pressure</span>
+              <span className="metric-mini">Trend</span>
+            </div>
+            <div className="metric-value-container">
+              <span className="metric-value">{additionalMetrics.pressure}</span>
+              <span className="metric-unit">mb</span>
+            </div>
+            <div className="pressure-trend">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M12 19V5M5 12l7-7 7 7"
+                  stroke="#4CAF50"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              <span>Rising</span>
+            </div>
+          </div>
+
+          <div className="metric-card dew-card">
+            <div className="metric-header">
+              <span className="metric-label">Dew Point</span>
+              <span className="metric-mini">Comfort</span>
+            </div>
+            <div className="metric-value-container">
+              <span className="metric-value">{additionalMetrics.dewPoint}</span>
+              <span className="metric-unit">°C</span>
+            </div>
+          </div>
+        </div>
       </div>
+
       {/* Bottom Section */}
       <div className="bottom-section">
-        {/* Rainfall Chart */}
         <div className="rainfall-section">
-          <h3 className="rainfall-title">Rainfall</h3>
+          <div className="section-head">
+            <h3 className="rainfall-title">Rainfall (mm)</h3>
+            <span className="section-note">Selected: {selectedDay.label}</span>
+          </div>
+
           <div className="rainfall-chart">
-            <ResponsiveContainer width="100%" height={200}>
-              <BarChart data={rainfallData} margin={{ top: 20, right: 20, left: -10, bottom: 5 }}>
-                <XAxis dataKey="time" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#666' }} domain={[0, 20]} />
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart
+                data={rainfallData}
+                margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
+              >
+                <XAxis
+                  dataKey="time"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                  domain={[0, 20]}
+                />
                 <Tooltip content={<CustomTooltip />} cursor={false} />
                 <Bar dataKey="value" radius={[4, 4, 0, 0]} barSize={20}>
                   {rainfallData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={entry.value === Math.max(...rainfallData.map(d => d.value)) ? '#1B5E20' : '#A5D6A7'}
+                      fill={
+                        entry.value ===
+                        Math.max(...rainfallData.map((d) => d.value))
+                          ? "#1B5E20"
+                          : "#A5D6A7"
+                      }
                     />
                   ))}
                 </Bar>
@@ -286,18 +700,26 @@ const Forecast = () => {
           </div>
         </div>
 
-        {/* Nearby Cities */}
         <div className="nearby-section">
-          <h3 className="nearby-title">Nearby Cities</h3>
+          <div className="section-head">
+            <h3 className="nearby-title">Nearby Cities</h3>
+            <span className="section-note">Tap to jump</span>
+          </div>
+
           <div className="nearby-grid">
             {nearbyCities.map((city, index) => (
-              <div key={index} className="city-card">
+              <button
+                key={index}
+                type="button"
+                className="city-card"
+                onClick={() => handleCityQuickJump(city.name)}
+              >
                 <span className="city-name">{city.name}</span>
                 <div className="city-content">
                   <span className="city-percentage">{city.chance}%</span>
                   <CityWeatherIcon type={city.weather} />
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
