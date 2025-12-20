@@ -1,0 +1,336 @@
+.settingsContainer {
+  width: 100%;
+  background-color: #f9f9f9;
+  padding: 40px 20px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.settingsContent {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+/* Section Styling */
+.section {
+  background-color: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.sectionTitle {
+  font-size: 20px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0 0 24px 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Profile Section */
+.profileSection {
+  display: flex;
+  gap: 48px;
+  align-items: flex-start;
+}
+
+.profileAvatarWrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.profileAvatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 2px solid #d0d0d0;
+}
+
+.verifiedBadge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 32px;
+  height: 32px;
+  background-color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.verifiedBadge svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Form Section */
+.formSection {
+  flex: 1;
+}
+
+.formHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.formTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.formTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+.editBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background-color: #1B7B4F;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.editBtn:hover {
+  background-color: #f0f0f0;
+  border-color: #1b7b4f;
+  color: #165b3f;
+}
+
+.changePasswordBtn {
+  padding: 10px 20px;
+  background-color: #1B7B4F;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.2s ease;
+}
+
+.changePasswordBtn:hover {
+  background-color: #f9f9f9;
+  color: #165b3f;
+  border-color: #165b3f;
+}
+
+/* Form Grid */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.formGrid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+
+.formField {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formField label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #666;
+  text-transform: capitalize;
+  font-family: 'Poppins', sans-serif;
+}
+
+.formField input {
+  padding: 12px 14px;
+  border: 1px solid #d0d0d0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  color: #333;
+  background-color: #f9f9f9;
+  transition: border-color 0.2s ease;
+}
+
+.formField input:focus {
+  outline: none;
+  border-color: #1b7b4f;
+  background-color: white;
+  box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
+}
+
+.formField input:read-only {
+  background-color: #f5f5f5;
+  cursor: default;
+}
+
+/* Location Title */
+.locationTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+  margin: 0 0 16px 0;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Activity Section */
+.activitySection {
+  background-color: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.activityContent {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.chartContainer {
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+/* Stats Grid */
+.statsGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.statCard {
+  background-color: #f9f9f9;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 3px solid #1b7b4f;
+}
+
+.statLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #666;
+  font-family: 'Poppins', sans-serif;
+}
+
+.statLabel svg {
+  color: #1b7b4f;
+  stroke-width: 2;
+}
+
+.statValue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Poppins', sans-serif;
+}
+
+.statSublabel {
+  font-size: 16px;
+  color: #1b7b4f;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 400;
+  align-items: center;
+}
+
+.chartTooltip {
+  background-color: #1b7b4f;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .activityContent {
+    grid-template-columns: 1fr;
+  }
+
+  .formGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .profileSection {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 32px;
+  }
+
+  .formSection {
+    width: 100%;
+  }
+
+  .formHeader {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .settingsContent {
+    gap: 24px;
+  }
+
+  .section {
+    padding: 24px 16px;
+  }
+
+  .profileAvatar {
+    width: 100px;
+    height: 100px;
+  }
+
+  .formGrid,
+  .formGrid2 {
+    grid-template-columns: 1fr;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sectionTitle {
+    font-size: 18px;
+  }
+
+  .formTitle {
+    font-size: 16px;
+  }
+}
