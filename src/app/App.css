@@ -1,5 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* 1. Set the global default here */
+body {
+  font-family: 'Poppins', sans-serif;
+  margin: 0; /* Removes default browser white space edges */
+  color: #333; /* Good default color for main text */
+}
+
+/* 2. Now 'nav' automatically inherits Poppins */
 nav {
+  /* Removed font-family here because it inherits from body */
   background-color: #EFFFEC;
   padding: 1rem;
 }
@@ -10,10 +20,11 @@ nav ul {
   gap: 2rem;
   margin: 0;
   padding: 0;
+  align-items: center;
 }
 
 nav a {
-  color: white;
+  color: #1a4d2e; 
   text-decoration: none;
   font-weight: 500;
   transition: color 0.3s;

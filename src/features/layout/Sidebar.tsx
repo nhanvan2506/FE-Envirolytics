@@ -1,9 +1,10 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import "./layout.css";
-import logo from "../../assets/full_logo.png";
+import logo from "../../assets/full_logo-optimized.png";
 import type { UserRole } from "./SidebarConfig";
 import { SIDEBAR_ITEMS } from "./SidebarConfig";
+import LogOut from "lucide-react/dist/esm/icons/log-out";
 
 const Sidebar: React.FC = () => {
   // Mocked user role; can be replaced with actual role from context/props
@@ -12,10 +13,15 @@ const Sidebar: React.FC = () => {
   // Get navigation sections for the current role
   const navSections = SIDEBAR_ITEMS[userRole];
 
+  const handleLogout = () => {
+    // TODO: Implement actual logout logic
+    console.log("Logout clicked");
+  };
+
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <img src={logo} alt="Envirolytic" />
+        <img src={logo} alt="Envirolytic" width="180" height="61" />
       </div>
 
       <nav className="sidebar__nav">
@@ -43,6 +49,11 @@ const Sidebar: React.FC = () => {
           </div>
         ))}
       </nav>
+
+      <button className="sidebar__logout" onClick={handleLogout}>
+        <LogOut size={18} />
+        <span>Log Out</span>
+      </button>
     </aside>
   );
 };

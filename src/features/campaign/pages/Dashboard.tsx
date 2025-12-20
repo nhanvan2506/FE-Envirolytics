@@ -4,12 +4,19 @@ import { FiSearch, FiPlus } from "react-icons/fi";
 import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
 import styles from "./Dashboard.module.css";
-import { VIETNAM_PROVINCES, getProvinceName } from "../../../config/vietnam-province";
+import {
+  VIETNAM_PROVINCES,
+  getProvinceName,
+} from "../../../config/vietnam-province";
 
 interface BackendCampaign {
   id: string;
   creator_gov_id: string;
-  creator_name: string; // <-- backend field
+  creator_name: string;
+  created_by: {
+    name: string;
+    id: string;
+  };
   title: string;
   description: string;
   start_at: string;
@@ -82,7 +89,7 @@ const transformBackendCampaign = (campaign: BackendCampaign): Campaign => {
     categories: campaign.categories,
     activities: campaign.activities_count ?? 0,
     timeRange: `${formatDateToDisplay(campaign.start_at)} - ${formatDateToDisplay(
-      campaign.end_at
+      campaign.end_at,
     )}`,
     description: campaign.description,
     tags: [
@@ -144,8 +151,10 @@ const Dashboard: React.FC = () => {
       if (searchQuery.trim()) params.append("search", searchQuery.trim());
 
       if (locationFilter && locationFilter !== "All") {
-        const province = VIETNAM_PROVINCES.find((p) => p.name === locationFilter);
-        if (province) params.append("region_id", province.code);
+        const province = VIETNAM_PROVINCES.find(
+          (p) => p.name === locationFilter,
+        );
+        if (province) params.append("region_id", province.code.toString());
       }
 
       if (selectedCategories.length > 0) {
@@ -163,7 +172,16 @@ const Dashboard: React.FC = () => {
 
       return params;
     },
-    [searchQuery, locationFilter, selectedCategories, fromFilter, toFilter, myCampaigns, sortBy, pageSize]
+    [
+      searchQuery,
+      locationFilter,
+      selectedCategories,
+      fromFilter,
+      toFilter,
+      myCampaigns,
+      sortBy,
+      pageSize,
+    ],
   );
 
   const stopInfiniteScroll = useCallback(() => {
@@ -222,14 +240,16 @@ const Dashboard: React.FC = () => {
           throw new Error(
             response.status >= 500
               ? "Server error. Please try again later."
-              : "Failed to fetch campaigns"
+              : "Failed to fetch campaigns",
           );
         }
 
         const data: ApiResponse = await response.json();
         const transformed = data.results.map(transformBackendCampaign);
 
-        setCampaigns((prev) => (append ? [...prev, ...transformed] : transformed));
+        setCampaigns((prev) =>
+          append ? [...prev, ...transformed] : transformed,
+        );
         setHasMore(data.next !== null);
         setCurrentPage(page);
 
@@ -242,7 +262,11 @@ const Dashboard: React.FC = () => {
         attemptsRef.current = nextAttempt;
         setFetchAttempts(nextAttempt);
 
-        setError(err instanceof Error ? err.message : "Network error. Please try again.");
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Network error. Please try again.",
+        );
 
         if (nextAttempt >= MAX_FETCH_ATTEMPTS) {
           stopInfiniteScroll();
@@ -252,7 +276,7 @@ const Dashboard: React.FC = () => {
         setIsLoading(false);
       }
     },
-    [buildQueryParams, redirectToLogin, stopInfiniteScroll]
+    [buildQueryParams, redirectToLogin, stopInfiniteScroll],
   );
 
   // Initial load + reload on filter changes
@@ -267,7 +291,16 @@ const Dashboard: React.FC = () => {
     setHasMore(true);
 
     fetchCampaigns(1, false);
-  }, [searchQuery, locationFilter, selectedCategories, fromFilter, toFilter, myCampaigns, sortBy, fetchCampaigns]);
+  }, [
+    searchQuery,
+    locationFilter,
+    selectedCategories,
+    fromFilter,
+    toFilter,
+    myCampaigns,
+    sortBy,
+    fetchCampaigns,
+  ]);
 
   // Retry with delay (ONLY if not auth blocked)
   useEffect(() => {
@@ -303,7 +336,7 @@ const Dashboard: React.FC = () => {
           fetchCampaigns(currentPage + 1, true);
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
 
     observerRef.current = observer;
@@ -315,7 +348,9 @@ const Dashboard: React.FC = () => {
 
   const toggleCategory = (category: string) => {
     setSelectedCategories((prev) =>
-      prev.includes(category) ? prev.filter((c) => c !== category) : [...prev, category]
+      prev.includes(category)
+        ? prev.filter((c) => c !== category)
+        : [...prev, category],
     );
   };
 
@@ -378,6 +413,7 @@ const Dashboard: React.FC = () => {
                 className={styles.filterDropdown}
                 value={locationFilter}
                 onChange={(e) => setLocationFilter(e.target.value)}
+                aria-label="Filter by location"
               >
                 <option value="All">All</option>
                 {provinceOptions.map((province) => (
@@ -397,6 +433,7 @@ const Dashboard: React.FC = () => {
                   className={styles.filterInputDate}
                   value={fromFilter}
                   onChange={(e) => setFromFilter(e.target.value)}
+                  aria-label="Filter from date"
                 />
               </div>
               <div className={styles.dateInputGroup}>
@@ -406,6 +443,7 @@ const Dashboard: React.FC = () => {
                   className={styles.filterInputDate}
                   value={toFilter}
                   onChange={(e) => setToFilter(e.target.value)}
+                  aria-label="Filter to date"
                 />
               </div>
             </div>
@@ -435,7 +473,9 @@ const Dashboard: React.FC = () => {
 
               <button
                 className={`${styles.filterTag} ${styles.green} ${
-                  selectedCategories.includes("environment") ? styles.active : ""
+                  selectedCategories.includes("environment")
+                    ? styles.active
+                    : ""
                 }`}
                 onClick={() => toggleCategory("environment")}
               >
@@ -503,11 +543,17 @@ const Dashboard: React.FC = () => {
                     <h3 className={styles.campaignTitle}>{campaign.title}</h3>
                     <div className={styles.campaignMeta}>
                       <span>Created by</span>
-                      <div className={styles.creatorAvatar}>{campaign.createdBy.avatar}</div>
-                      <span className={styles.creatorName}>{campaign.createdBy.name}</span>
+                      <div className={styles.creatorAvatar}>
+                        {campaign.createdBy.avatar}
+                      </div>
+                      <span className={styles.creatorName}>
+                        {campaign.createdBy.name}
+                      </span>
 
                       <span style={{ margin: "0 8px", color: "#ccc" }}>|</span>
-                      <span className={styles.metaTimeRange}>{campaign.timeRange}</span>
+                      <span className={styles.metaTimeRange}>
+                        {campaign.timeRange}
+                      </span>
                     </div>
                   </div>
 
@@ -520,20 +566,30 @@ const Dashboard: React.FC = () => {
                         {tag.name}
                       </span>
                     ))}
-                    {campaign.location && <span className={styles.locationTag}>{campaign.location}</span>}
+                    {campaign.location && (
+                      <span className={styles.locationTag}>
+                        {campaign.location}
+                      </span>
+                    )}
                   </div>
                 </div>
 
                 <div className={styles.campaignDetailsRow}>
                   <div className={styles.detailItem}>
-                    <span className={styles.detailLabel}>Number of Activity</span>
-                    <span className={styles.detailValue}>{campaign.activities}</span>
+                    <span className={styles.detailLabel}>
+                      Number of Activity
+                    </span>
+                    <span className={styles.detailValue}>
+                      {campaign.activities}
+                    </span>
                   </div>
                 </div>
 
                 <div className={styles.campaignDescriptionRow}>
                   <span className={styles.detailLabel}>Description</span>
-                  <p className={styles.campaignDescription}>{campaign.description}</p>
+                  <p className={styles.campaignDescription}>
+                    {campaign.description}
+                  </p>
                 </div>
 
                 <div className={styles.campaignActions}>
@@ -548,7 +604,10 @@ const Dashboard: React.FC = () => {
             ))
           )}
 
-          <div ref={observerTarget} style={{ height: "20px", marginTop: "20px" }} />
+          <div
+            ref={observerTarget}
+            style={{ height: "20px", marginTop: "20px" }}
+          />
 
           {/* IMPORTANT: do not show loading when an error is shown */}
           {isLoading && !error && (

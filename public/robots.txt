@@ -1,0 +1,14 @@
+# robots.txt for Envirolytics
+
+# Allow all crawlers to access the site
+User-agent: *
+Allow: /
+
+# Disallow access to API endpoints
+Disallow: /api/
+
+# Disallow access to admin pages (if any)
+Disallow: /admin/
+
+# Sitemap location (update this URL to your production domain)
+Sitemap: https://envirolytics.example.com/sitemap.xml

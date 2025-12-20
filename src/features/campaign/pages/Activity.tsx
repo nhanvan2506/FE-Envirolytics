@@ -28,7 +28,13 @@ interface BackendCampaign {
   end_at: string;
   region_id: number;
   categories: "community" | "charity" | "environment";
-  status: "draft" | "published" | "in_progress" | "completed" | "cancelled" | "archived";
+  status:
+    | "draft"
+    | "published"
+    | "in_progress"
+    | "completed"
+    | "cancelled"
+    | "archived";
   created_at: string;
   updated_at: string;
   activities_count?: number;
@@ -41,7 +47,12 @@ type ActivityCategory =
   | "education"
   | "healthcare";
 
-type ActivityStatus = "planned" | "open" | "in_progress" | "completed" | "cancelled";
+type ActivityStatus =
+  | "planned"
+  | "open"
+  | "in_progress"
+  | "completed"
+  | "cancelled";
 
 interface BackendActivity {
   id: string;
@@ -197,8 +208,12 @@ const Activity: React.FC = () => {
   const [fromFilter, setFromFilter] = useState<Dayjs | undefined>(undefined);
   const [toFilter, setToFilter] = useState<Dayjs | undefined>(undefined);
 
-  const [selectedCategories, setSelectedCategories] = useState<ActivityCategory[]>([]);
-  const [statusFilter, setStatusFilter] = useState<"All" | ActivityStatus>("All");
+  const [selectedCategories, setSelectedCategories] = useState<
+    ActivityCategory[]
+  >([]);
+  const [statusFilter, setStatusFilter] = useState<"All" | ActivityStatus>(
+    "All",
+  );
 
   const [myActivities, setMyActivities] = useState(false);
   const [sortBy, setSortBy] = useState<"newest" | "hottest" | "your">("newest");
@@ -217,7 +232,9 @@ const Activity: React.FC = () => {
   }, [fetchAttempts]);
 
   // ===== Endpoints =====
-  const ACTIVITY_LIST_URL = campaignId ? `/campaign/${campaignId}/activity/` : "";
+  const ACTIVITY_LIST_URL = campaignId
+    ? `/campaign/${campaignId}/activity/`
+    : "";
 
   // =====================
   // Fetch campaign detail
@@ -230,7 +247,9 @@ const Activity: React.FC = () => {
         setCampaignLoading(true);
         setCampaignError(null);
 
-        const res = await apiClient.get<BackendCampaign>(`/campaign/${campaignId}/`);
+        const res = await apiClient.get<BackendCampaign>(
+          `/campaign/${campaignId}/`,
+        );
         const c = res.data;
 
         const locationName = getProvinceName(String(c.region_id));
@@ -253,7 +272,10 @@ const Activity: React.FC = () => {
           timeRange: `${startDate} - ${endDate}`,
           description: c.description,
           tags: [
-            { name: categoryDisplay, className: getCampaignCategoryClassName(c.categories) },
+            {
+              name: categoryDisplay,
+              className: getCampaignCategoryClassName(c.categories),
+            },
             { name: locationName, className: "lightBlue" },
           ],
         });
@@ -278,7 +300,8 @@ const Activity: React.FC = () => {
     const start = formatDateToDisplay(a.start_at);
     const end = formatDateToDisplay(a.end_at);
 
-    const currentParticipants = a.current_participants ?? a.participants_count ?? 0;
+    const currentParticipants =
+      a.current_participants ?? a.participants_count ?? 0;
 
     return {
       id: a.id,
@@ -306,7 +329,8 @@ const Activity: React.FC = () => {
       if (searchQuery.trim()) params.search = searchQuery.trim();
 
       // Backend field is "category" (comma-separated)
-      if (selectedCategories.length > 0) params.category = selectedCategories.join(",");
+      if (selectedCategories.length > 0)
+        params.category = selectedCategories.join(",");
 
       if (statusFilter !== "All") params.status = statusFilter;
 
@@ -321,7 +345,16 @@ const Activity: React.FC = () => {
 
       return params;
     },
-    [pageSize, searchQuery, selectedCategories, statusFilter, fromFilter, toFilter, myActivities, sortBy]
+    [
+      pageSize,
+      searchQuery,
+      selectedCategories,
+      statusFilter,
+      fromFilter,
+      toFilter,
+      myActivities,
+      sortBy,
+    ],
   );
 
   const stopInfiniteScroll = useCallback(() => {
@@ -350,7 +383,10 @@ const Activity: React.FC = () => {
         setError(null);
 
         const params = buildQueryParams(page);
-        const res = await apiClient.get<ApiListResponse<BackendActivity>>(ACTIVITY_LIST_URL, { params });
+        const res = await apiClient.get<ApiListResponse<BackendActivity>>(
+          ACTIVITY_LIST_URL,
+          { params },
+        );
 
         const data = res.data;
         const mapped = data.results.map(transformActivity);
@@ -384,7 +420,7 @@ const Activity: React.FC = () => {
         setIsLoading(false);
       }
     },
-    [ACTIVITY_LIST_URL, buildQueryParams, stopInfiniteScroll]
+    [ACTIVITY_LIST_URL, buildQueryParams, stopInfiniteScroll],
   );
 
   // Reset & load page 1 when filters change
@@ -402,7 +438,17 @@ const Activity: React.FC = () => {
     setHasMore(true);
 
     fetchActivities(1, false);
-  }, [campaignId, searchQuery, selectedCategories, statusFilter, fromFilter, toFilter, myActivities, sortBy, fetchActivities]);
+  }, [
+    campaignId,
+    searchQuery,
+    selectedCategories,
+    statusFilter,
+    fromFilter,
+    toFilter,
+    myActivities,
+    sortBy,
+    fetchActivities,
+  ]);
 
   // Retry delay (like Dashboard)
   useEffect(() => {
@@ -430,11 +476,17 @@ const Activity: React.FC = () => {
       (entries) => {
         if (authBlockedRef.current) return;
 
-        if (entries[0].isIntersecting && hasMore && !isLoading && !error && attemptsRef.current < MAX_FETCH_ATTEMPTS) {
+        if (
+          entries[0].isIntersecting &&
+          hasMore &&
+          !isLoading &&
+          !error &&
+          attemptsRef.current < MAX_FETCH_ATTEMPTS
+        ) {
           fetchActivities(currentPage + 1, true);
         }
       },
-      { threshold: 0.1, root }
+      { threshold: 0.1, root },
     );
 
     observerRef.current = observer;
@@ -468,11 +520,12 @@ const Activity: React.FC = () => {
 
   const toggleCategory = (cat: ActivityCategory) => {
     setSelectedCategories((prev) =>
-      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
     );
   };
 
-  const totalParticipants = activities.reduce((sum, a) => sum + a.currentParticipants, 0) || 0;
+  const totalParticipants =
+    activities.reduce((sum, a) => sum + a.currentParticipants, 0) || 0;
 
   if (campaignLoading) {
     return (
@@ -486,7 +539,10 @@ const Activity: React.FC = () => {
     return (
       <div style={{ padding: "32px", textAlign: "center", color: "#909090" }}>
         <p>{campaignError ?? "Campaign not found."}</p>
-        <button onClick={handleBack} style={{ marginTop: "16px", padding: "8px 16px", cursor: "pointer" }}>
+        <button
+          onClick={handleBack}
+          style={{ marginTop: "16px", padding: "8px 16px", cursor: "pointer" }}
+        >
           Back to Campaigns
         </button>
       </div>
@@ -499,7 +555,11 @@ const Activity: React.FC = () => {
         {/* Header */}
         <div className={styles.activityHeader}>
           <div className={styles.headerTop}>
-            <button className={styles.backBtn} onClick={handleBack} type="button">
+            <button
+              className={styles.backBtn}
+              onClick={handleBack}
+              type="button"
+            >
               ← Back
             </button>
             <div>
@@ -523,7 +583,10 @@ const Activity: React.FC = () => {
             {/* Tags: Category FIRST then Location */}
             <div className={styles.campaignInfoTags}>
               {campaignData.tags.map((tag, idx) => (
-                <div key={idx} className={`${styles.filterTag} ${styles[tag.className]}`}>
+                <div
+                  key={idx}
+                  className={`${styles.filterTag} ${styles[tag.className]}`}
+                >
                   {tag.name}
                 </div>
               ))}
@@ -531,13 +594,17 @@ const Activity: React.FC = () => {
           </div>
 
           <div className={styles.campaignDescriptionSection}>
-            <p className={styles.campaignDescriptionText}>{campaignData.description}</p>
+            <p className={styles.campaignDescriptionText}>
+              {campaignData.description}
+            </p>
           </div>
 
           <div className={styles.campaignStats}>
             <div className={styles.statItem}>
               <span className={styles.statLabel}>Status</span>
-              <span className={`${styles.statusBadge} ${styles[`status_${campaignData.status}`]}`}>
+              <span
+                className={`${styles.statusBadge} ${styles[`status_${campaignData.status}`]}`}
+              >
                 {getCampaignStatusDisplay(campaignData.status)}
               </span>
             </div>
@@ -571,12 +638,21 @@ const Activity: React.FC = () => {
           <div className={styles.activitiesSectionHeader}>
             <div>
               <h2 className={styles.sectionTitle}>Activities</h2>
-              <p className={styles.campaignDescriptionText} style={{ marginTop: "4px" }}>
-                {activities.length} loaded • {activitiesCount} total • {totalParticipants} participants
+              <p
+                className={styles.campaignDescriptionText}
+                style={{ marginTop: "4px" }}
+              >
+                {activities.length} loaded • {activitiesCount} total •{" "}
+                {totalParticipants} participants
               </p>
             </div>
 
-            <button className={styles.downloadBtn} onClick={handleCreateActivity} style={{ marginLeft: "auto" }} type="button">
+            <button
+              className={styles.downloadBtn}
+              onClick={handleCreateActivity}
+              style={{ marginLeft: "auto" }}
+              type="button"
+            >
               <FiPlus size={16} />
               Create Activity
             </button>
@@ -609,6 +685,7 @@ const Activity: React.FC = () => {
                   className={styles.filterDropdown}
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
+                  aria-label="Filter by status"
                 >
                   <option value="All">All</option>
                   <option value="planned">Planned</option>
@@ -628,7 +705,12 @@ const Activity: React.FC = () => {
                     type="date"
                     className={styles.filterInputDate}
                     value={fromFilter ? fromFilter.format("YYYY-MM-DD") : ""}
-                    onChange={(e) => setFromFilter(e.target.value ? dayjs(e.target.value) : undefined)}
+                    onChange={(e) =>
+                      setFromFilter(
+                        e.target.value ? dayjs(e.target.value) : undefined,
+                      )
+                    }
+                    aria-label="Filter from date"
                   />
                 </div>
 
@@ -638,7 +720,12 @@ const Activity: React.FC = () => {
                     type="date"
                     className={styles.filterInputDate}
                     value={toFilter ? toFilter.format("YYYY-MM-DD") : ""}
-                    onChange={(e) => setToFilter(e.target.value ? dayjs(e.target.value) : undefined)}
+                    onChange={(e) =>
+                      setToFilter(
+                        e.target.value ? dayjs(e.target.value) : undefined,
+                      )
+                    }
+                    aria-label="Filter to date"
                   />
                 </div>
               </div>
@@ -651,7 +738,9 @@ const Activity: React.FC = () => {
                 <button
                   type="button"
                   className={`${styles.filterTag} ${styles.orange} ${
-                    selectedCategories.includes("community_support") ? styles.active : ""
+                    selectedCategories.includes("community_support")
+                      ? styles.active
+                      : ""
                   }`}
                   onClick={() => toggleCategory("community_support")}
                 >
@@ -671,7 +760,9 @@ const Activity: React.FC = () => {
                 <button
                   type="button"
                   className={`${styles.filterTag} ${styles.green} ${
-                    selectedCategories.includes("environment") ? styles.active : ""
+                    selectedCategories.includes("environment")
+                      ? styles.active
+                      : ""
                   }`}
                   onClick={() => toggleCategory("environment")}
                 >
@@ -681,7 +772,9 @@ const Activity: React.FC = () => {
                 <button
                   type="button"
                   className={`${styles.filterTag} ${styles.lightBlue} ${
-                    selectedCategories.includes("education") ? styles.active : ""
+                    selectedCategories.includes("education")
+                      ? styles.active
+                      : ""
                   }`}
                   onClick={() => toggleCategory("education")}
                 >
@@ -691,7 +784,9 @@ const Activity: React.FC = () => {
                 <button
                   type="button"
                   className={`${styles.filterTag} ${styles.purple} ${
-                    selectedCategories.includes("healthcare") ? styles.active : ""
+                    selectedCategories.includes("healthcare")
+                      ? styles.active
+                      : ""
                   }`}
                   onClick={() => toggleCategory("healthcare")}
                 >
@@ -743,7 +838,11 @@ const Activity: React.FC = () => {
           {error && (
             <div className={styles.campaignInfoSection}>
               <p className={styles.campaignDescriptionText}>{error}</p>
-              <button className={styles.downloadBtn} onClick={handleRetry} type="button">
+              <button
+                className={styles.downloadBtn}
+                onClick={handleRetry}
+                type="button"
+              >
                 Try Again
               </button>
             </div>
@@ -769,11 +868,15 @@ const Activity: React.FC = () => {
 
                   {/* Tags: Category + Status (Status replaces old Location tag) */}
                   <div className={styles.activityTags}>
-                    <span className={`${styles.filterTag} ${styles[getActivityCategoryClassName(a.category)]}`}>
+                    <span
+                      className={`${styles.filterTag} ${styles[getActivityCategoryClassName(a.category)]}`}
+                    >
                       {getActivityCategoryDisplay(a.category)}
                     </span>
 
-                    <span className={`${styles.statusBadge} ${styles[`status_${a.status}`]}`}>
+                    <span
+                      className={`${styles.statusBadge} ${styles[`status_${a.status}`]}`}
+                    >
                       {getActivityStatusDisplay(a.status)}
                     </span>
                   </div>
@@ -781,14 +884,22 @@ const Activity: React.FC = () => {
 
                 <div className={styles.activityDetails}>
                   <div className={styles.detailItem}>
-                    <span className={`${styles.detailValue} ${styles.dateValue}`}>{a.timeRange}</span>
+                    <span
+                      className={`${styles.detailValue} ${styles.dateValue}`}
+                    >
+                      {a.timeRange}
+                    </span>
                   </div>
                 </div>
 
                 <p className={styles.activityDescription}>{a.description}</p>
 
                 <div className={styles.activityActions}>
-                  <button className={styles.viewActivityBtn} onClick={() => handleViewActivity(a.id)} type="button">
+                  <button
+                    className={styles.viewActivityBtn}
+                    onClick={() => handleViewActivity(a.id)}
+                    type="button"
+                  >
                     View Details
                   </button>
                 </div>
@@ -800,14 +911,18 @@ const Activity: React.FC = () => {
 
             {/* Loading */}
             {isLoading && !error && (
-              <div style={{ padding: 16, textAlign: "center", color: "#909090" }}>
+              <div
+                style={{ padding: 16, textAlign: "center", color: "#909090" }}
+              >
                 <p>Loading more activities...</p>
               </div>
             )}
 
             {/* Empty */}
             {!isLoading && !error && activities.length === 0 && (
-              <div style={{ padding: 32, textAlign: "center", color: "#909090" }}>
+              <div
+                style={{ padding: 32, textAlign: "center", color: "#909090" }}
+              >
                 <p>No activities found.</p>
               </div>
             )}

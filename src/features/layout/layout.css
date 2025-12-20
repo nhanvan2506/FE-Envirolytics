@@ -140,6 +140,43 @@
   /* This filter approximates tinting the icon to #00724C */
   filter: invert(34%) sepia(40%) saturate(500%) hue-rotate(95deg) brightness(95%) contrast(90%);
 }
+
+/* Logout Button */
+.sidebar__logout {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: calc(100% - 1.5rem);
+  margin: 1rem 0.75rem 1rem 0.75rem;
+  padding: 0.75rem;
+  background-color: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  justify-content: center;
+}
+
+.sidebar__logout:hover {
+  background-color: #165b3f;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(27, 123, 79, 0.2);
+}
+
+.sidebar__logout:active {
+  transform: translateY(0);
+}
+
+.sidebar__logout svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2;
+}
+
 /* --- MAIN CONTENT & HEADER --- */
 .main-column {
   margin-left: 250px; /* Phải khớp với width của sidebar */
