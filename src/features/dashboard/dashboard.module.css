@@ -344,4 +344,29 @@
   .periodSelect {
     width: 100%;
   }
+
+  .dateHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 20px;
+}
+
+.currentDateTime h3 {
+  margin: 0;
+  color: #2D3748;
+}
+
+.currentDateTime p {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 14px;
+}
+
+.datePicker label {
+  margin-right: 8px;
+  color: #666;
+}
 }
