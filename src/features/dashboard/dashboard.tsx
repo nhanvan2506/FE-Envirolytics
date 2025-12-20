@@ -191,7 +191,7 @@ const humidityData2 = [
                 labelFormatter={(label, payload) => {
                   if (payload && payload[0]) {
                     const data = payload[0].payload;
-                    return `${data.date} - ${label} (${data.label === 'Now' ? 'Now' : 'Past'})`;
+                    return `${data.date} - ${label} (${data.time === '16:00' ? 'Now' : 'Past'})`;
                   }
                   return label;
                 }}
@@ -204,12 +204,26 @@ const humidityData2 = [
                 strokeWidth={2} 
                 dot={(props) => {
                   const { cx, cy, payload } = props;
-                  if (payload.label === 'Bây giờ') {
+                  if (payload.time === '16:00') {
                     return <circle cx={cx} cy={cy} r={7} fill="#ED8936" stroke="#fff" strokeWidth={3} />;
                   }
                   return <circle cx={cx} cy={cy} r={4} fill="#2D3748" opacity={0.7} />;
                 }} 
                 name="PM2.5" 
+              />
+                <Line 
+                type="monotone" 
+                dataKey="PM10" 
+                stroke="#48BB78" 
+                strokeWidth={2} 
+                dot={(props) => {
+                  const { cx, cy, payload } = props;
+                  if (payload.time === '16:00') {
+                    return <circle cx={cx} cy={cy} r={7} fill="#ED8936" stroke="#fff" strokeWidth={3} />;
+                  }
+                  return <circle cx={cx} cy={cy} r={4} fill="#2D3748" opacity={0.7} />;
+                }} 
+                name="PM10" 
               />
               <Line 
                 type="monotone" 
