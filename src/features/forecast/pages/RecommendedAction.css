@@ -1,0 +1,310 @@
+/* Recommended Action Page Styles */
+
+.recommended-action-container {
+  margin: 0 auto;
+  padding: 24px;
+  background-color: #ffffff;
+  min-height: 100vh;
+}
+
+/* Header Section */
+.action-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-left: 10px;
+}
+
+.header-content {
+  flex: 1;
+  min-width: 300px;
+}
+
+.page-title {
+  font-family: "Poppins", sans-serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 8px 0;
+}
+
+.page-subtitle {
+  font-family: "Poppins", sans-serif;
+  font-size: 16px;
+  color: #718096;
+  font-weight: 600;
+  margin: 0;
+}
+
+/* Sort Controls */
+.sort-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sort-label {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #000000;
+}
+
+.sort-button {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background-color: #e2e8f0;
+  color: #4a5568;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.sort-button:hover {
+  background-color: #cbd5e0;
+}
+
+.sort-button.active {
+  background-color: #1b7b4f;
+  color: #ffffff;
+}
+
+/* Action Cards List */
+.action-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Action Card */
+.action-card {
+  background-color: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.3s ease;
+}
+
+.action-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Row 1: Title + Effectiveness Badge */
+.card-row-1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.action-title {
+  font-family: "Poppins", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0;
+  flex: 1;
+  min-width: 250px;
+}
+
+/* Effectiveness Badges */
+.effectiveness-badge {
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.badge-high {
+  background-color: #1b7b4f;
+  color: #ffffff;
+}
+
+.badge-effective {
+  background-color: #d8ffdd;
+  color: #0f6045;
+}
+
+.badge-limited {
+  background-color: #FEF9C3;
+  color: #8b5c00;
+}
+
+/* Row 2: Description */
+.card-row-2 {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+}
+
+.pill-label {
+  flex-shrink: 0;
+  display: inline-block;
+  background-color: #d8ffdd;
+  color: #0f6045;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 20px;
+  white-space: nowrap;
+}
+
+.action-description {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  color: #4a5568;
+  margin: 0;
+  line-height: 1.5;
+  padding: 6px 0;
+  flex: 1;
+}
+
+/* Row 3: Grid Layout */
+.card-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+  align-items: flex-start;
+  
+}
+
+.grid-col-1,
+.grid-col-2,
+.grid-col-3 {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.grid-col-3 {
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.grid-text {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  color: #2d3748;
+  margin: 0;
+  line-height: 1.5;
+  padding: 6px 0;
+}
+
+/* View Details Button */
+.view-details-btn {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  background-color: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-details-btn:hover {
+  background-color: #155d3b;
+  box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
+}
+
+.view-details-btn:active {
+  background-color: #0f4a2d;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .recommended-action-container {
+    padding: 16px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .action-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .sort-controls {
+    width: 100%;
+  }
+
+  .card-row-1 {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .action-title {
+    min-width: 100%;
+  }
+
+  .card-row-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .grid-col-3 {
+    align-items: flex-start;
+  }
+
+  .view-details-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .recommended-action-container {
+    padding: 12px;
+  }
+
+  .action-card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .page-title {
+    font-size: 20px;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+  }
+
+  .action-title {
+    font-size: 16px;
+  }
+
+  .action-description {
+    font-size: 13px;
+  }
+
+  .grid-text {
+    font-size: 13px;
+  }
+
+  .card-row-2 {
+    flex-direction: column;
+  }
+
+  .view-details-btn {
+    font-size: 13px;
+    padding: 8px 16px;
+  }
+}

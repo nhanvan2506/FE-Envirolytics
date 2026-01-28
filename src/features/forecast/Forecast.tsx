@@ -8,6 +8,7 @@ import {
   Cell,
 } from "recharts";
 import { useMemo, useState, type ChangeEvent } from "react";
+import { useNavigate } from "react-router-dom";
 
 import "./Forecast.css";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
@@ -219,6 +220,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
 type ViewMode = "forecast" | "history";
 
 const Forecast = () => {
+  const navigate = useNavigate();
   const [selectedProvince, setSelectedProvince] = useState("79"); // HCMC
   const [viewMode, setViewMode] = useState<ViewMode>("forecast");
   const [startDate, setStartDate] = useState("");
@@ -433,6 +435,15 @@ const Forecast = () => {
               <path d="M6 9l6 6 6-6" />
             </svg>
           </div>
+
+          {/* View Recommended Actions Button */}
+          <button
+            type="button"
+            className="view-actions-btn"
+            onClick={() => navigate("/forecast/actions")}
+          >
+            View Recommended Actions
+          </button>
         </div>
       </div>
 

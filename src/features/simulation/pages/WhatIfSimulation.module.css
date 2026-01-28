@@ -1,0 +1,543 @@
+.container {
+  margin: 0 auto;
+  padding: 32px;
+  min-height: 100vh;
+}
+
+/* Header */
+.header {
+  margin-bottom: 24px;
+}
+
+.title {
+  font-family: "Poppins", sans-serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: #1a202c;
+  margin: 0;
+}
+
+/* Controls Card */
+.controlsCard {
+  background-color: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 32px;
+  position: relative;
+}
+
+.controlsGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.columnTitle {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2d3748;
+  margin: 0;
+}
+
+/* Scenario List */
+.scenarioList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.scenarioItem {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  color: #4a5568;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: left;
+}
+
+.scenarioItem:hover {
+  background-color: #f0f0f0;
+  border-color: #d0d0d0;
+}
+
+.scenarioItem.active {
+  background-color: #d8ffdd;
+  border-color: #1b7b4f;
+  color: #1b7b4f;
+  font-weight: 600;
+}
+
+/* Time Range Buttons */
+.timeRangeButtons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.timeButton {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 10px 12px;
+  background-color: #f8fafc;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  color: #4a5568;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.timeButton:hover {
+  background-color: #f0f0f0;
+  border-color: #d0d0d0;
+}
+
+.timeButton.active {
+  background-color: #1b7b4f;
+  border-color: #1b7b4f;
+  color: #ffffff;
+}
+
+/* Input Fields */
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inputLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2d3748;
+  cursor: pointer;
+}
+
+.inputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input {
+  font-family: "Poppins", sans-serif;
+  width: 100%;
+  padding: 10px 12px;
+  padding-right: 30px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #2d3748;
+  transition: border-color 0.3s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: #1b7b4f;
+  box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
+}
+
+.suffix {
+  position: absolute;
+  right: 12px;
+  font-weight: 500;
+  color: #718096;
+  pointer-events: none;
+}
+
+/* Location Dropdown */
+.locationDropdown {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background-color: #e8f5e9;
+  border: 1px solid rgba(27, 123, 79, 0.12);
+  border-radius: 8px;
+  color: #1b7b4f;
+}
+
+.locationSelect {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1b7b4f;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.locationSelect option {
+  background-color: #ffffff;
+  color: #2d3748;
+  font-weight: 500;
+}
+
+.locationSelect:focus {
+  outline: none;
+}
+
+/* Location Input */
+.locationInput {
+  font-family: "Poppins", sans-serif;
+  padding: 10px 12px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  font-size: 14px;
+  color: #4a5568;
+  background-color: #f8fafc;
+  cursor: not-allowed;
+}
+
+/* Generate Button */
+.generateBtn {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 28px;
+  background-color: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.generateBtn:hover {
+  background-color: #155d3b;
+  box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
+}
+
+.generateBtn:active {
+  background-color: #0f4a2d;
+}
+
+/* Results Grid */
+.resultsGrid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+  animation: slideUp 0.4s ease-out;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Chart Card */
+.chartCard {
+  background-color: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.sectionTitle {
+  font-family: "Poppins", sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 16px 0;
+}
+
+.chartContainer {
+  margin-bottom: 20px;
+}
+
+.badgesContainer {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
+  justify-content: space-evenly;
+}
+
+.badge {
+width: 150px;
+justify-content: center;
+align-items: center;
+  font-family: "Poppins", sans-serif;
+  font-size: 20px;
+  font-weight: 300;
+  padding: 8px 16px;
+  background-color: #EFFFEC;
+  color: #00724C;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.badge_percent{
+  font-size: 40px;
+  font-weight: 400;
+}
+
+/* Analysis Card */
+.analysisCard {
+  background-color: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.analysisHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.analysisHeader .sectionTitle {
+  margin: 0;
+}
+
+/* Save Button */
+.saveBtn {
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  background-color: transparent;
+  color: #1b7b4f;
+  border: 2px solid #1b7b4f;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.saveBtn:hover {
+  background-color: #1b7b4f;
+  color: #ffffff;
+}
+
+/* Result Table */
+.tableWrapper {
+  overflow-x: auto;
+}
+
+.resultTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+}
+
+.tableRow {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.tableRow:last-child {
+  border-bottom: none;
+}
+
+.tableLabel {
+  padding: 12px 0;
+  font-weight: 600;
+  color: #2d3748;
+  text-align: left;
+}
+
+.tableValue {
+  padding: 12px 8px;
+  color: #4a5568;
+  text-align: right;
+}
+
+.original {
+  color: #718096;
+  font-size: 12px;
+}
+
+.projected {
+  color: #1b7b4f;
+  font-weight: 600;
+}
+
+.tableArrow {
+  padding: 12px 8px;
+  color: #cbd5e0;
+  text-align: center;
+  width: 20px;
+}
+
+/* Analysis Text */
+.analysisText {
+  font-family: "Poppins", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #000000;
+  margin: 0;
+  padding: 12px;
+  background-color: #ffffff;
+  border-radius: 8px;
+  border-left: 4px solid #1b7b4f;
+}
+
+/* Action Button */
+.actionBtn {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 24px;
+  background-color: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  align-self: flex-end;
+  transition: all 0.3s ease;
+}
+
+.actionBtn:hover {
+  background-color: #155d3b;
+  box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
+}
+
+.actionBtn:active {
+  background-color: #0f4a2d;
+}
+
+/* Responsive Design */
+@media (max-width: 1200px) {
+  .resultsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .controlsGrid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .controlsCard {
+    padding-bottom: 80px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .controlsGrid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .controlsCard {
+    padding-bottom: 70px;
+  }
+
+  .generateBtn {
+    width: calc(100% - 48px);
+    bottom: 24px;
+    left: 24px;
+    right: 24px;
+  }
+
+  .analysisHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .saveBtn {
+    align-self: flex-start;
+  }
+
+  .actionBtn {
+    align-self: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 12px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .controlsCard {
+    padding: 16px;
+    padding-bottom: 70px;
+  }
+
+  .columnTitle {
+    font-size: 13px;
+  }
+
+  .scenarioItem,
+  .timeButton {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+
+  .chartCard,
+  .analysisCard {
+    padding: 16px;
+  }
+
+  .sectionTitle {
+    font-size: 16px;
+  }
+
+  .badgesContainer {
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-size: 12px;
+    padding: 6px 12px;
+  }
+
+  .analysisText {
+    font-size: 12px;
+  }
+
+  .actionBtn {
+    font-size: 13px;
+    padding: 10px 16px;
+  }
+}

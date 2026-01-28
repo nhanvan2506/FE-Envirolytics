@@ -17,6 +17,8 @@ const AgencyCreate = React.lazy(() => import("../features/agencies/pages/AgencyC
 const Feedback = React.lazy(() => import("../features/feedback/pages/Feedback"));
 const Settings = React.lazy(() => import("../features/settings/Settings"));
 const Forecast = React.lazy(() => import("../features/forecast/Forecast.tsx"));
+const RecommendedAction = React.lazy(() => import("../features/forecast/pages/RecommendedAction.tsx"));
+const WhatIfSimulation = React.lazy(() => import("../features/simulation/pages/WhatIfSimulation.tsx"));
 
 // --- Components ---
 
@@ -84,8 +86,13 @@ function App() {
           <Route path="monitor" element={<SimplePage title="Monitor Pipeline" />} />
           <Route path="moderate" element={<SimplePage title="Moderate Feedback" />} />
           <Route path="feedback" element={withSuspense(Feedback)} />
-          <Route path="forecast" element={withSuspense(Forecast)} />
+          <Route path="forecast">
+            <Route index element={withSuspense(Forecast)} />
+            <Route path="actions" element={withSuspense(RecommendedAction)} />
+          </Route>
           
+          <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
+
           <Route path="logs" element={<SimplePage title="View System Log" />} />
           <Route path="services" element={<SimplePage title="Manage System Service" />} />
           <Route path="users" element={<SimplePage title="Manage User" />} />

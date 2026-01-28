@@ -57,6 +57,11 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
           path: "/agencies",
           icon: managesystem,
         },
+        {
+          label: "What-If Simulation",
+          path: "/simulation",
+          icon: monitor,
+        },
       ],
     },
     {
