@@ -1,8 +1,15 @@
 import axios from "axios";
-import type { AxiosInstance, AxiosError, InternalAxiosRequestConfig } from "axios";
+import type {
+  AxiosInstance,
+  AxiosError,
+  InternalAxiosRequestConfig,
+} from "axios";
 import API_BASE_URL from "../config/api.config";
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+
+// Accept either Record or FormData for flexible data types
+type ApiClientData = Record<string, unknown> | FormData;
 
 class ApiClient {
   private axiosInstance: AxiosInstance;
@@ -37,6 +44,19 @@ class ApiClient {
 
         if (!original || !status) return Promise.reject(error);
 
+        // Prevent infinite loops - check URL first
+        const url = original.url ?? "";
+
+        // Don't redirect if it's the login endpoint itself failing
+        if (url.includes("/auth/login/") && !url.includes("/auth/refresh/")) {
+          return Promise.reject(error);
+        }
+
+        // Don't redirect on profile fetch - user might not be logged in yet
+        if (url.includes("/auth/users/profile/")) {
+          return Promise.reject(error);
+        }
+
         // Treat 403 as "not allowed / not logged in" (your current stage: no permission system yet)
         if (status === 403) {
           this.redirectToLogin();
@@ -45,9 +65,8 @@ class ApiClient {
 
         if (status !== 401) return Promise.reject(error);
 
-        // Prevent infinite loops
-        const url = original.url ?? "";
-        if (url.includes("/auth/token/refresh/")) {
+        // Prevent infinite loops on refresh
+        if (url.includes("/auth/refresh/")) {
           this.redirectToLogin();
           return Promise.reject(error);
         }
@@ -66,7 +85,7 @@ class ApiClient {
           this.redirectToLogin();
           return Promise.reject(refreshErr);
         }
-      }
+      },
     );
   }
 
@@ -78,7 +97,7 @@ class ApiClient {
   private async refreshOnce(): Promise<void> {
     if (!this.refreshPromise) {
       this.refreshPromise = this.refreshInstance
-        .post("/auth/token/refresh/")
+        .post("/auth/refresh/")
         .then(() => undefined)
         .finally(() => {
           this.refreshPromise = null;
@@ -87,19 +106,23 @@ class ApiClient {
     return this.refreshPromise;
   }
 
-  get<T>(url: string, config?: any) {
+  get<T>(url: string, config?: Record<string, unknown>) {
     return this.axiosInstance.get<T>(url, config);
   }
-  post<T>(url: string, data?: any, config?: any) {
+  post<T>(url: string, data?: ApiClientData, config?: Record<string, unknown>) {
     return this.axiosInstance.post<T>(url, data, config);
   }
-  put<T>(url: string, data?: any, config?: any) {
+  put<T>(url: string, data?: ApiClientData, config?: Record<string, unknown>) {
     return this.axiosInstance.put<T>(url, data, config);
   }
-  delete<T>(url: string, config?: any) {
+  delete<T>(url: string, config?: Record<string, unknown>) {
     return this.axiosInstance.delete<T>(url, config);
   }
-  patch<T>(url: string, data?: any, config?: any) {
+  patch<T>(
+    url: string,
+    data?: ApiClientData,
+    config?: Record<string, unknown>,
+  ) {
     return this.axiosInstance.patch<T>(url, data, config);
   }
 }
