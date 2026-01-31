@@ -19,6 +19,7 @@ const Settings = React.lazy(() => import("../features/settings/Settings"));
 const Forecast = React.lazy(() => import("../features/forecast/Forecast.tsx"));
 const RecommendedAction = React.lazy(() => import("../features/forecast/pages/RecommendedAction.tsx"));
 const WhatIfSimulation = React.lazy(() => import("../features/simulation/pages/WhatIfSimulation.tsx"));
+const LandingPage = React.lazy(() => import("../features/public/pages/LandingPage.tsx"));
 
 // --- Components ---
 
@@ -71,6 +72,7 @@ function App() {
     <Router>
       <Routes>
         {/* Public Routes */}
+        <Route path="/landing" element={withSuspense(LandingPage)} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
