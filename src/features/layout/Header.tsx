@@ -1,18 +1,33 @@
 import React from "react";
 import "./layout.css";
+import ThemeToggle from "../../components/ThemeToggle";
 import avatarImg from "../../assets/avatar/cow-optimized.jpg";
 import notificationIcon from "../../assets/notificationn.svg";
+import { FiMenu } from "react-icons/fi";
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  onToggleSidebar: () => void;
+  isSidebarVisible: boolean;
+}
+
+const Header: React.FC<HeaderProps> = ({ onToggleSidebar, isSidebarVisible }) => {
   return (
     <header className="header">
-      <div style={{ width: 12 }} />
+      <button
+        className="header__menu-toggle"
+        onClick={onToggleSidebar}
+        title={isSidebarVisible ? "Hide sidebar" : "Show sidebar"}
+        aria-label={isSidebarVisible ? "Hide sidebar" : "Show sidebar"}
+      >
+        <FiMenu size={24} />
+      </button>
 
       <div className="header__search">
         <input type="search" placeholder="Search..." aria-label="Search" />
       </div>
 
       <div className="header__user">
+        <ThemeToggle />
         <img
           src={avatarImg}
           alt="User Avatar"

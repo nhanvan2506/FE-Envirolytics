@@ -801,6 +801,43 @@ body {
     }
 }
 
+/* Accuracy Section */
+.accuracy-section {
+    background-color: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 16px;
+}
+
+.accuracy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.accuracy-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.accuracy-badge {
+    background-color: #e8f5e9;
+    color: var(--green-dark);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.accuracy-chart {
+    width: 100%;
+}
+
 @media (max-width: 480px) {
     .page-title {
         font-size: 22px;

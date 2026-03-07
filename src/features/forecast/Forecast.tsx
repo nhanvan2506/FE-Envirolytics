@@ -6,6 +6,10 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  LineChart,
+  Line,
+  CartesianGrid,
+  Legend,
 } from "recharts";
 import { useMemo, useState, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
@@ -67,6 +71,16 @@ const additionalMetrics = {
   windKph: 12,
   feelsLike: 34,
 };
+
+const historicalAccuracyData = [
+  { date: "Mon", predictedAQI: 45, actualAQI: 48 },
+  { date: "Tue", predictedAQI: 52, actualAQI: 50 },
+  { date: "Wed", predictedAQI: 58, actualAQI: 60 },
+  { date: "Thu", predictedAQI: 65, actualAQI: 63 },
+  { date: "Fri", predictedAQI: 75, actualAQI: 77 },
+  { date: "Sat", predictedAQI: 68, actualAQI: 70 },
+  { date: "Sun", predictedAQI: 55, actualAQI: 54 },
+];
 
 const SunIcon = ({ small }: { small?: boolean }) => (
   <svg
@@ -707,6 +721,59 @@ const Forecast = () => {
                   ))}
                 </Bar>
               </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="accuracy-section">
+          <div className="accuracy-header">
+            <h3 className="accuracy-title">Forecast Accuracy Analysis</h3>
+            <span className="accuracy-badge">Avg Accuracy: 94%</span>
+          </div>
+
+          <div className="accuracy-chart">
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart
+                data={historicalAccuracyData}
+                margin={{ top: 20, right: 20, left: 0, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                  domain={[0, 100]}
+                />
+                <Tooltip content={<CustomTooltip />} cursor={false} />
+                <Legend
+                  wrapperStyle={{ paddingTop: "20px", fontSize: "12px" }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="actualAQI"
+                  stroke="#1B5E20"
+                  strokeWidth={3}
+                  dot={{ fill: "#1B5E20", r: 4 }}
+                  activeDot={{ r: 6 }}
+                  name="Actual AQI"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="predictedAQI"
+                  stroke="#81C784"
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  dot={{ fill: "#81C784", r: 4 }}
+                  activeDot={{ r: 6 }}
+                  name="Predicted AQI"
+                />
+              </LineChart>
             </ResponsiveContainer>
           </div>
         </div>

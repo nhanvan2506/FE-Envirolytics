@@ -6,7 +6,11 @@ import type { UserRole } from "./SidebarConfig";
 import { SIDEBAR_ITEMS } from "./SidebarConfig";
 import LogOut from "lucide-react/dist/esm/icons/log-out";
 
-const Sidebar: React.FC = () => {
+interface SidebarProps {
+  isSidebarVisible: boolean;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isSidebarVisible }) => {
   // Mocked user role; can be replaced with actual role from context/props
   const userRole: UserRole = "local_government";
 
@@ -19,9 +23,14 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isSidebarVisible ? "" : "hidden"}`}>
       <div className="sidebar__brand">
-        <img src={logo} alt="Envirolytic" width="180" height="61" />
+        <img 
+          src={logo} 
+          alt="Envirolytic" 
+          width="180" 
+          height="61"
+        />
       </div>
 
       <nav className="sidebar__nav">

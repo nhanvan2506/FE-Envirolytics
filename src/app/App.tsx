@@ -1,6 +1,7 @@
 import "./App.css";
 import React, { Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route} from "react-router-dom";
+import { ThemeProvider } from "../context/ThemeContext";
 import Login from "../features/account/pages/Login.tsx";
 import Register from "../features/account/pages/Register.tsx";
 import MainLayout from "../features/layout/MainLayout";
@@ -18,7 +19,9 @@ const Feedback = React.lazy(() => import("../features/feedback/pages/Feedback"))
 const Settings = React.lazy(() => import("../features/settings/Settings"));
 const Forecast = React.lazy(() => import("../features/forecast/Forecast.tsx"));
 const RecommendedAction = React.lazy(() => import("../features/forecast/pages/RecommendedAction.tsx"));
+const ActionDetail = React.lazy(() => import("../features/forecast/pages/ActionDetail.tsx"));
 const WhatIfSimulation = React.lazy(() => import("../features/simulation/pages/WhatIfSimulation.tsx"));
+const ReportingPage = React.lazy(() => import("../features/reporting/pages/ReportingPage.tsx"));
 const LandingPage = React.lazy(() => import("../features/public/pages/LandingPage.tsx"));
 
 // --- Components ---
@@ -69,8 +72,9 @@ function NotFound() {
 
 function App() {
   return (
-    <Router>
-      <Routes>
+    <ThemeProvider>
+      <Router>
+        <Routes>
         {/* Public Routes */}
         <Route path="/landing" element={withSuspense(LandingPage)} />
         <Route path="/login" element={<Login />} />
@@ -91,9 +95,11 @@ function App() {
           <Route path="forecast">
             <Route index element={withSuspense(Forecast)} />
             <Route path="actions" element={withSuspense(RecommendedAction)} />
+            <Route path="actions/:id" element={withSuspense(ActionDetail)} />
           </Route>
           
           <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
+          <Route path="reporting" element={withSuspense(ReportingPage)} />
 
           <Route path="logs" element={<SimplePage title="View System Log" />} />
           <Route path="services" element={<SimplePage title="Manage System Service" />} />
@@ -119,7 +125,8 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
-    </Router>
+      </Router>
+    </ThemeProvider>
   );
 }
 
