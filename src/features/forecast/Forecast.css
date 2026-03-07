@@ -780,6 +780,35 @@ body {
     outline-offset: 2px;
 }
 
+/* View Recommended Actions Button */
+.view-actions-btn {
+    padding: 10px 20px;
+    background-color: #1b7b4f;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: "Poppins", "DM Sans", sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.view-actions-btn:hover {
+    background-color: #155d3b;
+    box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
+}
+
+.view-actions-btn:active {
+    background-color: #0f4a2d;
+}
+
+.view-actions-btn:focus-visible {
+    outline: 2px solid rgba(27, 123, 79, 0.35);
+    outline-offset: 2px;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
     .now-grid {

@@ -1,10 +1,30 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+} from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import dayjs from "dayjs";
 
 import styles from "./ActivityDetail.module.css";
 import apiClient from "../../../services/apiClient";
 import { getProvinceName } from "../../../config/vietnam-province";
+import {
+  listActivityAttachments,
+  uploadAttachment,
+  deleteAttachment,
+  formatFileSize,
+  getFileIconType,
+  getAttachmentFileType,
+  type Attachment,
+} from "../../../services/attachmentService";
+import {
+  getUserDisplayInfo,
+  getUsersDisplayInfo,
+  type UserDisplayInfo,
+} from "../../../services/userService";
 
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import DownloadIcon from "@mui/icons-material/Download";
@@ -14,6 +34,12 @@ import EventIcon from "@mui/icons-material/Event";
 import LocationOnIcon from "@mui/icons-material/LocationOn";
 import PersonIcon from "@mui/icons-material/Person";
 import DeleteIcon from "@mui/icons-material/Delete";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
+import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import DescriptionIcon from "@mui/icons-material/Description";
+import TableChartIcon from "@mui/icons-material/TableChart";
+import ImageIcon from "@mui/icons-material/Image";
 
 // =====================
 // Backend types (align Activity.tsx)
@@ -43,8 +69,10 @@ interface BackendActivity {
   start_at: string;
   end_at: string;
   creator_name: string;
+  creator_id?: string; // User ID of the creator
   participants_count?: number;
   current_participants?: number;
+  attachments_count?: number;
   created_at: string;
   updated_at: string;
 }
@@ -72,6 +100,17 @@ interface BackendParticipant {
   description: string;
   joined_at: string;
   left_at: string | null;
+}
+
+interface ParticipantWithAvatar {
+  id: string;
+  name: string;
+  email: string;
+  joinDate: string;
+  status: string;
+  avatarInitial: string;
+  avatarUrl: string | null;
+  userId: string;
 }
 
 // =====================
@@ -136,6 +175,20 @@ const ActivityDetail: React.FC = () => {
   const [joinError, setJoinError] = useState<string | null>(null);
   const [joined, setJoined] = useState(false);
 
+  // Attachments
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [attachmentsLoading, setAttachmentsLoading] = useState(false);
+  const [attachmentsError, setAttachmentsError] = useState<string | null>(null);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // User avatar data
+  const [creatorInfo, setCreatorInfo] = useState<UserDisplayInfo | null>(null);
+  const [participantAvatars, setParticipantAvatars] = useState<
+    Map<string, UserDisplayInfo>
+  >(new Map());
+
   // ==============
   // Fetch activity + campaign
   // ==============
@@ -174,6 +227,13 @@ const ActivityDetail: React.FC = () => {
         `/campaign/${campaignId}/activity/${activityId}/participants/`,
       );
       setParticipants(res.data);
+
+      // Fetch avatar info for all participants
+      const userIds = res.data.map((p) => p.user_id).filter(Boolean);
+      if (userIds.length > 0) {
+        const avatarMap = await getUsersDisplayInfo(userIds);
+        setParticipantAvatars(avatarMap);
+      }
     } catch (e) {
       console.error(e);
       setParticipantsError("Failed to load participants.");
@@ -196,6 +256,169 @@ const ActivityDetail: React.FC = () => {
     }
   }, [campaignId, activityId]);
 
+  // Fetch creator info when activity is loaded
+  useEffect(() => {
+    if (!activity) return;
+
+    const fetchCreatorInfo = async () => {
+      if (activity.creator_id) {
+        const info = await getUserDisplayInfo(activity.creator_id);
+        setCreatorInfo(info);
+      } else if (activity.creator_name) {
+        setCreatorInfo({
+          id: "",
+          name: activity.creator_name,
+          email: "",
+          avatarUrl: null,
+          avatarInitial: activity.creator_name.charAt(0).toUpperCase(),
+        });
+      }
+    };
+
+    fetchCreatorInfo();
+  }, [activity]);
+
+  // ==============
+  // Fetch attachments
+  // ==============
+  const fetchAttachments = useCallback(async () => {
+    if (!campaignId || !activityId) return;
+
+    try {
+      setAttachmentsLoading(true);
+      setAttachmentsError(null);
+
+      const data = await listActivityAttachments(campaignId, activityId);
+      setAttachments(data);
+      // Update the activity's attachments_count
+      setActivity((prev) =>
+        prev ? { ...prev, attachments_count: data.length } : prev,
+      );
+    } catch (e) {
+      console.error("Failed to load attachments:", e);
+      setAttachmentsError("Failed to load attachments.");
+    } finally {
+      setAttachmentsLoading(false);
+    }
+  }, [campaignId, activityId]);
+
+  // ==============
+  // Upload attachment
+  // ==============
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0 || !activityId) return;
+
+    const maxFileSize = 50 * 1024 * 1024; // 50MB
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ];
+
+    setUploadingFiles(true);
+    setUploadError(null);
+
+    try {
+      for (const file of Array.from(files)) {
+        if (file.size > maxFileSize) {
+          setUploadError(
+            `File "${file.name}" is too large. Maximum size is 50MB.`,
+          );
+          continue;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+          setUploadError(`File type "${file.type}" is not allowed.`);
+          continue;
+        }
+
+        await uploadAttachment({
+          file,
+          owner_type: "activity",
+          owner_id: activityId,
+        });
+      }
+
+      // Refresh attachments list
+      await fetchAttachments();
+    } catch (err: unknown) {
+      console.error("Upload failed:", err);
+      const axiosError = err as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
+      setUploadError(
+        axiosError?.response?.data?.detail ||
+          axiosError?.response?.data?.message ||
+          "Failed to upload file.",
+      );
+    } finally {
+      setUploadingFiles(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  // ==============
+  // Delete attachment
+  // ==============
+  const handleDeleteAttachment = async (attachmentId: string) => {
+    if (!window.confirm("Are you sure you want to delete this attachment?")) {
+      return;
+    }
+
+    try {
+      await deleteAttachment(attachmentId);
+      setAttachments((prev) => {
+        const newAttachments = prev.filter((a) => a.id !== attachmentId);
+        // Update the activity's attachments_count
+        setActivity((prevActivity) =>
+          prevActivity
+            ? { ...prevActivity, attachments_count: newAttachments.length }
+            : prevActivity,
+        );
+        return newAttachments;
+      });
+    } catch (err: unknown) {
+      console.error("Delete failed:", err);
+      const axiosError = err as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
+      setAttachmentsError(
+        axiosError?.response?.data?.detail ||
+          axiosError?.response?.data?.message ||
+          "Failed to delete attachment.",
+      );
+    }
+  };
+
+  // ==============
+  // Get file icon component
+  // ==============
+  const getFileIcon = (attachment: Attachment) => {
+    const fileType = getAttachmentFileType(attachment);
+    const iconType = getFileIconType(fileType);
+    switch (iconType) {
+      case "image":
+        return <ImageIcon />;
+      case "pdf":
+        return <PictureAsPdfIcon />;
+      case "doc":
+        return <DescriptionIcon />;
+      case "excel":
+        return <TableChartIcon />;
+      default:
+        return <InsertDriveFileIcon />;
+    }
+  };
+
   useEffect(() => {
     fetchDetail();
     checkIfUserJoined();
@@ -209,29 +432,48 @@ const ActivityDetail: React.FC = () => {
     fetchParticipants();
   }, [activeTab, campaignId, activityId, fetchParticipants]);
 
+  // ==============
+  // Fetch attachments when tab changes
+  // ==============
+  useEffect(() => {
+    if (activeTab !== "attachments") return;
+    fetchAttachments();
+  }, [activeTab, campaignId, activityId, fetchAttachments]);
+
   const ui = useMemo(() => {
     if (!activity || !campaign) return null;
 
     const locationName = getProvinceName(String(campaign.region_id));
 
-    const creatorName = activity.creator_name || "Unknown";
-    const creatorAvatar = creatorName.charAt(0).toUpperCase();
+    const creatorName = creatorInfo?.name || activity.creator_name || "Unknown";
+    const creatorAvatar =
+      creatorInfo?.avatarInitial || creatorName.charAt(0).toUpperCase();
+    const creatorAvatarUrl = creatorInfo?.avatarUrl || null;
 
     const currentParticipants =
       activity.current_participants ?? activity.participants_count ?? 0;
 
-    const mappedParticipants = participants.map((p) => {
-      const name = p.user_name || `User ${String(p.user_id).slice(0, 6)}`;
-      const email = p.user_email || "—";
-      return {
-        id: p.id,
-        name,
-        email,
-        joinDate: formatDateToDisplay(p.joined_at),
-        status: p.status,
-        avatar: name.charAt(0).toUpperCase(),
-      };
-    });
+    const mappedParticipants: ParticipantWithAvatar[] = participants.map(
+      (p) => {
+        const avatarInfo = participantAvatars.get(p.user_id);
+        const name =
+          avatarInfo?.name ||
+          p.user_name ||
+          `User ${String(p.user_id).slice(0, 6)}`;
+        const email = avatarInfo?.email || p.user_email || "—";
+        return {
+          id: p.id,
+          userId: p.user_id,
+          name,
+          email,
+          joinDate: formatDateToDisplay(p.joined_at),
+          status: p.status,
+          avatarInitial:
+            avatarInfo?.avatarInitial || name.charAt(0).toUpperCase(),
+          avatarUrl: avatarInfo?.avatarUrl || null,
+        };
+      },
+    );
 
     return {
       // keep JSX mostly unchanged, but now data is real
@@ -246,7 +488,11 @@ const ActivityDetail: React.FC = () => {
       endDate: formatDateToDisplay(activity.end_at),
       maxParticipants: activity.max_participants ?? 0,
       currentParticipants,
-      createdBy: { name: creatorName, avatar: creatorAvatar },
+      createdBy: {
+        name: creatorName,
+        avatar: creatorAvatar,
+        avatarUrl: creatorAvatarUrl,
+      },
       createdDate: formatDateToDisplay(activity.created_at),
       status: activity.status,
       tags: [
@@ -257,9 +503,17 @@ const ActivityDetail: React.FC = () => {
         { name: locationName, className: "lightBlue" },
       ],
       participants: mappedParticipants,
-      attachments: [] as { id: string; name: string; url: string }[], // BE chưa support => để rỗng
+      attachments: attachments,
+      attachmentsCount: activity.attachments_count ?? attachments.length,
     };
-  }, [activity, campaign, participants]);
+  }, [
+    activity,
+    campaign,
+    participants,
+    attachments,
+    creatorInfo,
+    participantAvatars,
+  ]);
 
   const getStatusBadgeClass = (status: string) => {
     // Participant statuses
@@ -429,9 +683,23 @@ const ActivityDetail: React.FC = () => {
             </h1>
             <div className={styles.activityMetaDetail}>
               <div className={styles.metaItem}>
-                <div className={styles.creatorAvatarDetail}>
-                  {ui.createdBy.avatar}
-                </div>
+                {ui.createdBy.avatarUrl ? (
+                  <img
+                    src={ui.createdBy.avatarUrl}
+                    alt={ui.createdBy.name}
+                    className={styles.creatorAvatarDetail}
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                    }}
+                  />
+                ) : (
+                  <div className={styles.creatorAvatarDetail}>
+                    {ui.createdBy.avatar}
+                  </div>
+                )}
                 <span>Created by: {ui.createdBy.name}</span>
                 <span className={styles.divider}>•</span>
                 <span>{ui.createdDate}</span>
@@ -518,7 +786,7 @@ const ActivityDetail: React.FC = () => {
             className={`${styles.tabBtn} ${activeTab === "attachments" ? styles.active : ""}`}
             onClick={() => setActiveTab("attachments")}
           >
-            Attachments ({ui.attachments.length})
+            Attachments ({ui.attachmentsCount})
           </button>
         </div>
 
@@ -581,52 +849,52 @@ const ActivityDetail: React.FC = () => {
               )}
 
               <div className={styles.participantsList}>
-                {ui.participants.map(
-                  (participant: {
-                    id: string;
-                    name: string;
-                    email: string;
-                    joinDate: string;
-                    status: string;
-                    avatar: string;
-                  }) => (
-                    <div
-                      key={participant.id}
-                      className={styles.participantCard}
-                    >
+                {ui.participants.map((participant: ParticipantWithAvatar) => (
+                  <div key={participant.id} className={styles.participantCard}>
+                    {participant.avatarUrl ? (
+                      <img
+                        src={participant.avatarUrl}
+                        alt={participant.name}
+                        className={styles.participantAvatar}
+                        style={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: "50%",
+                          objectFit: "cover",
+                        }}
+                      />
+                    ) : (
                       <div className={styles.participantAvatar}>
-                        {participant.avatar}
+                        {participant.avatarInitial}
                       </div>
-                      <div className={styles.participantInfo}>
-                        <div className={styles.participantName}>
-                          {participant.name}
-                        </div>
-                        <div className={styles.participantEmail}>
-                          {participant.email}
-                        </div>
-                        <div className={styles.participantMeta}>
-                          <span>Joined: {participant.joinDate}</span>
-                        </div>
+                    )}
+                    <div className={styles.participantInfo}>
+                      <div className={styles.participantName}>
+                        {participant.name}
                       </div>
-                      <div className={styles.participantStatus}>
-                        <span
-                          className={getStatusBadgeClass(participant.status)}
-                        >
-                          {getStatusLabel(participant.status)}
-                        </span>
+                      <div className={styles.participantEmail}>
+                        {participant.email}
                       </div>
-
-                      {/* TODO: chỉ enable khi có quyền + BE support delete */}
-                      <button
-                        className={styles.participantActionBtn}
-                        disabled
-                        title="Coming soon"
-                      >
-                        <DeleteIcon sx={{ fontSize: 18 }} />
-                      </button>
+                      <div className={styles.participantMeta}>
+                        <span>Joined: {participant.joinDate}</span>
+                      </div>
                     </div>
-                  ),
-                )}
+                    <div className={styles.participantStatus}>
+                      <span className={getStatusBadgeClass(participant.status)}>
+                        {getStatusLabel(participant.status)}
+                      </span>
+                    </div>
+
+                    {/* TODO: chỉ enable khi có quyền + BE support delete */}
+                    <button
+                      className={styles.participantActionBtn}
+                      disabled
+                      title="Coming soon"
+                    >
+                      <DeleteIcon sx={{ fontSize: 18 }} />
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -635,25 +903,124 @@ const ActivityDetail: React.FC = () => {
           {activeTab === "attachments" && (
             <div className={styles.attachmentsContent}>
               <div className={styles.attachmentsHeader}>
-                <h3 className={styles.sectionTitle}>Attachments (0)</h3>
+                <h3 className={styles.sectionTitle}>
+                  Attachments ({attachments.length})
+                </h3>
+                <div className={styles.uploadSection}>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    multiple
+                    accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx"
+                    style={{ display: "none" }}
+                    id="attachment-upload"
+                  />
+                  <label
+                    htmlFor="attachment-upload"
+                    className={styles.uploadBtn}
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "8px",
+                      padding: "8px 16px",
+                      background: "#1890ff",
+                      color: "#fff",
+                      borderRadius: "8px",
+                      cursor: uploadingFiles ? "not-allowed" : "pointer",
+                      opacity: uploadingFiles ? 0.7 : 1,
+                      fontSize: "14px",
+                      fontWeight: 500,
+                    }}
+                  >
+                    <UploadFileIcon sx={{ fontSize: 18 }} />
+                    {uploadingFiles ? "Uploading..." : "Upload Files"}
+                  </label>
+                </div>
               </div>
 
-              <div style={{ color: "#909090" }}>Coming soon.</div>
+              {uploadError && (
+                <div style={{ color: "#e74c3c", marginBottom: "12px" }}>
+                  {uploadError}
+                </div>
+              )}
+
+              {attachmentsLoading && (
+                <div style={{ color: "#909090" }}>Loading attachments...</div>
+              )}
+
+              {attachmentsError && (
+                <div style={{ color: "#e74c3c" }}>{attachmentsError}</div>
+              )}
 
               <div className={styles.attachmentsList}>
-                <div className={styles.attachmentCard} style={{ opacity: 0.6 }}>
-                  <div className={styles.attachmentIcon}>
-                    <AttachFileIcon />
+                {attachments.length === 0 && !attachmentsLoading ? (
+                  <div
+                    className={styles.attachmentCard}
+                    style={{ opacity: 0.6 }}
+                  >
+                    <div className={styles.attachmentIcon}>
+                      <AttachFileIcon />
+                    </div>
+                    <div className={styles.attachmentInfo}>
+                      <div className={styles.attachmentName}>
+                        No attachments yet
+                      </div>
+                      <div className={styles.attachmentMeta}>
+                        Upload files to get started
+                      </div>
+                    </div>
                   </div>
-                  <div className={styles.attachmentInfo}>
-                    <div className={styles.attachmentName}>No attachments</div>
-                    <div className={styles.attachmentMeta}>—</div>
-                  </div>
-                  <button className={styles.downloadBtn} disabled>
-                    <DownloadIcon sx={{ fontSize: 20 }} />
-                    Download
-                  </button>
-                </div>
+                ) : (
+                  attachments.map((attachment) => (
+                    <div key={attachment.id} className={styles.attachmentCard}>
+                      <div className={styles.attachmentIcon}>
+                        {getFileIcon(attachment)}
+                      </div>
+                      <div className={styles.attachmentInfo}>
+                        <div className={styles.attachmentName}>
+                          {attachment.file_name}
+                        </div>
+                        <div className={styles.attachmentMeta}>
+                          {formatFileSize(attachment.file_size)}
+                          <span className={styles.divider}>•</span>
+                          {dayjs(attachment.created_at).format("DD/MM/YYYY")}
+                          {attachment.uploaded_by_name && (
+                            <>
+                              <span className={styles.divider}>•</span>
+                              {attachment.uploaded_by_name}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "8px",
+                        }}
+                      >
+                        <a
+                          href={attachment.file}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={styles.downloadBtn}
+                          download
+                        >
+                          <DownloadIcon sx={{ fontSize: 20 }} />
+                          Download
+                        </a>
+                        <button
+                          className={styles.participantActionBtn}
+                          onClick={() => handleDeleteAttachment(attachment.id)}
+                          title="Delete attachment"
+                        >
+                          <DeleteIcon sx={{ fontSize: 18 }} />
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}

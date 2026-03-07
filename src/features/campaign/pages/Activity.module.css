@@ -893,3 +893,88 @@
         justify-content: flex-start;
     }
 }
+
+/* =====================
+   Tabs Navigation
+   ===================== */
+.tabsNavigation {
+    display: flex;
+    gap: 24px;
+    border-bottom: 2px solid #e8e8e8;
+    padding-bottom: 0;
+}
+
+.tabBtn {
+    padding: 16px 0;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: #505050;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: "Poppins", sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.tabBtn:hover {
+    color: #1b7b4f;
+}
+
+.tabBtn.active {
+    color: #1b7b4f;
+    border-bottom-color: #1b7b4f;
+}
+
+/* =====================
+   Attachments Content (Files Tab)
+   ===================== */
+.attachmentsContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 24px;
+}
+
+.attachmentsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.attachmentsList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.divider {
+    margin: 0 6px;
+}
+
+/* =====================
+   Responsive - Tabs
+   ===================== */
+@media (max-width: 1024px) {
+    .tabsNavigation {
+        gap: 16px;
+    }
+
+    .tabBtn {
+        padding: 12px 0;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 768px) {
+    .tabsNavigation {
+        gap: 12px;
+        overflow-x: auto;
+    }
+
+    .tabBtn {
+        padding: 12px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+}

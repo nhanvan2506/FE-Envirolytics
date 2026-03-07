@@ -1,25 +1,37 @@
-import React from "react";
+import React, { useState } from "react";
 import { NavLink } from "react-router-dom";
 import "./layout.css";
 import logo from "../../assets/full_logo-optimized.png";
 import type { UserRole } from "./SidebarConfig";
 import { SIDEBAR_ITEMS } from "./SidebarConfig";
 import LogOut from "lucide-react/dist/esm/icons/log-out";
+import apiClient from "../../services/apiClient";
 
+// Resolve: Giữ lại Interface từ nhánh uy-darkmode để điều khiển ẩn/hiện
 interface SidebarProps {
   isSidebarVisible: boolean;
 }
 
 const Sidebar: React.FC<SidebarProps> = ({ isSidebarVisible }) => {
+  const [loading, setLoading] = useState(false);
+
   // Mocked user role; can be replaced with actual role from context/props
   const userRole: UserRole = "local_government";
 
   // Get navigation sections for the current role
   const navSections = SIDEBAR_ITEMS[userRole];
 
-  const handleLogout = () => {
-    // TODO: Implement actual logout logic
-    console.log("Logout clicked");
+  const handleLogout = async () => {
+    setLoading(true);
+    try {
+      await apiClient.post("/auth/logout/");
+      window.location.href = "/login";
+    } catch (error: any) {
+      console.error("Logout failed:", error);
+      window.location.href = "/login";
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -53,15 +65,17 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarVisible }) => {
                 </li>
               ))}
             </ul>
-            {/* Render divider between sections, but not after the last one */}
-            {sectionIndex < navSections.length - 1}
           </div>
         ))}
       </nav>
 
-      <button className="sidebar__logout" onClick={handleLogout}>
+      <button
+        className="sidebar__logout"
+        onClick={handleLogout}
+        disabled={loading}
+      >
         <LogOut size={18} />
-        <span>Log Out</span>
+        <span>{loading ? "Logging out..." : "Log Out"}</span>
       </button>
     </aside>
   );

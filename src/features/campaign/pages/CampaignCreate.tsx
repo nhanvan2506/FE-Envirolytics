@@ -4,7 +4,7 @@
  * 1. STATUS FIELD: Currently defaulting to 'draft'
  *    - Add UI option to set status (draft, published, etc.) if needed
  *    - For now, all new campaigns are created as drafts
- * 
+ *
  * 2. FILE UPLOADS: Currently accepting file uploads but not processing them
  *    - Need to implement file upload to backend
  *    - Handle multiple file types and validation
@@ -23,6 +23,7 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 import type { Dayjs } from "dayjs";
 import apiClient from "../../../services/apiClient";
 import { VIETNAM_PROVINCES } from "../../../config/vietnam-province";
+import { uploadAttachments } from "../../../services/attachmentService";
 
 dayjs.extend(customParseFormat);
 
@@ -39,6 +40,17 @@ interface FilePreview {
   file: File;
   preview: string;
   size: string;
+}
+
+interface CreateCampaignResponse {
+  id: string;
+  title: string;
+  description: string;
+  region_id: number;
+  categories: string;
+  start_at: string;
+  end_at: string;
+  status: string;
 }
 
 const CampaignCreate: React.FC = () => {
@@ -175,22 +187,52 @@ const CampaignCreate: React.FC = () => {
 
       console.log("Campaign Payload:", payload);
 
-      const response = await apiClient.post("/campaign/create/", payload);
+      const response = await apiClient.post<CreateCampaignResponse>(
+        "/campaign/create/",
+        payload,
+      );
 
       console.log("Campaign created successfully:", response.data);
 
-      // TODO: Upload attachments to backend using response.data.id
-      // For now, attachments are collected but not uploaded
+      const createdCampaignId = response.data.id;
+
+      // Upload attachments if any files were selected
+      if (attachments.length > 0 && createdCampaignId) {
+        const filesToUpload = attachments.map((a) => a.file);
+        const uploadResult = await uploadAttachments(
+          filesToUpload,
+          "campaign",
+          createdCampaignId,
+        );
+
+        if (uploadResult.success.length > 0) {
+          console.log(
+            `${uploadResult.success.length} attachments uploaded successfully`,
+          );
+        }
+
+        if (uploadResult.failed.length > 0) {
+          console.error(
+            `${uploadResult.failed.length} attachments failed to upload:`,
+            uploadResult.failed.map((f) => `${f.file.name}: ${f.error}`),
+          );
+          // Campaign created but some attachments failed - still navigate
+          // The user can upload failed attachments later from the campaign detail page
+        }
+      }
 
       // Navigate back to campaign list
       navigate("/campaign");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Error creating campaign:", error);
+      const axiosError = error as {
+        response?: { data?: { message?: string; detail?: string } };
+      };
       setErrors((prev) => ({
         ...prev,
         submit:
-          error.response?.data?.message ||
-          error.response?.data?.detail ||
+          axiosError.response?.data?.message ||
+          axiosError.response?.data?.detail ||
           "Failed to create campaign. Please try again.",
       }));
       setIsSubmitting(false);
@@ -399,9 +441,14 @@ const CampaignCreate: React.FC = () => {
                     onChange={handleFileChange}
                     className={styles["fileInput"]}
                   />
-                  <label htmlFor="attachments" className={styles["fileUploadLabel"]}>
+                  <label
+                    htmlFor="attachments"
+                    className={styles["fileUploadLabel"]}
+                  >
                     <span className={styles["uploadIcon"]}>📁</span>
-                    <span className={styles["uploadText"]}>Click to upload files</span>
+                    <span className={styles["uploadText"]}>
+                      Click to upload files
+                    </span>
                     <span className={styles["uploadHint"]}>
                       You can upload multiple files
                     </span>
@@ -414,10 +461,7 @@ const CampaignCreate: React.FC = () => {
                     <h3 className={styles["previewTitle"]}>Uploaded Files</h3>
                     <div className={styles["filePreviewsGrid"]}>
                       {attachments.map((attachment, index) => (
-                        <div
-                          key={index}
-                          className={styles["filePreviewItem"]}
-                        >
+                        <div key={index} className={styles["filePreviewItem"]}>
                           <div className={styles["filePreviewPlaceholder"]}>
                             <span className={styles["fileIcon"]}>📄</span>
                           </div>

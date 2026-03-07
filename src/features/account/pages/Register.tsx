@@ -4,10 +4,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import apiClient from "../../../services/apiClient";
 import { VIETNAM_PROVINCES } from "../../../config/vietnam-province";
+import { useUser } from "../../../context/UserContext";
 
 export default function Register() {
   const navigate = useNavigate();
-  
+  const { fetchUser } = useUser();
+
   const [formData, setFormData] = useState({
     username: "",
     first_name: "",
@@ -23,7 +25,9 @@ export default function Register() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
+  ) => {
     const { name, value, type } = e.target;
     if (type === "checkbox") {
       const checked = (e.target as HTMLInputElement).checked;
@@ -40,17 +44,32 @@ export default function Register() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    
-    // Validate passwords match
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match.");
+
+    // Validate required fields
+    if (
+      !formData.username ||
+      !formData.email ||
+      !formData.password ||
+      !formData.first_name ||
+      !formData.last_name
+    ) {
+      setError(
+        "Username, email, password, first name, and last name are required.",
+      );
       setLoading(false);
       return;
     }
 
-    // Validate required fields
-    if (!formData.username || !formData.email || !formData.password || !formData.first_name || !formData.last_name) {
-      setError("Username, email, password, first name, and last name are required.");
+    // Validate password length
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      setLoading(false);
+      return;
+    }
+
+    // Validate passwords match
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match.");
       setLoading(false);
       return;
     }
@@ -65,18 +84,73 @@ export default function Register() {
         phone: formData.phone,
         region_id: formData.region_id,
       });
-      
+
       console.log("Registration successful:", response.data);
-      
+
+      // Fetch user profile after successful registration to populate context
+      await fetchUser();
+
       // Navigate to login page after successful registration
       navigate("/login");
-    } catch (error: any) {
+    } catch (error) {
       console.error("Registration failed:", error);
-      setError(
-        error.response?.data?.message || 
-        error.response?.data?.detail ||
-        "Registration failed. Please try again."
-      );
+
+      // Extract error message from backend response
+      let errorMessage = "Registration failed. Please try again.";
+
+      const errorObj = error as Record<string, unknown>;
+      if (errorObj.response && typeof errorObj.response === "object") {
+        const data = errorObj.response as Record<string, unknown>;
+
+        // Handle field-specific errors (Django REST Framework format)
+        if (
+          typeof data === "object" &&
+          !data.detail &&
+          !data.message &&
+          data !== null
+        ) {
+          const errorMessages: string[] = [];
+
+          // Extract all field errors
+          Object.keys(data).forEach((field) => {
+            const fieldErrors = data[field];
+            if (Array.isArray(fieldErrors)) {
+              fieldErrors.forEach((msg) => {
+                // Capitalize field name and format message
+                const fieldName =
+                  field.replace(/_/g, " ").charAt(0).toUpperCase() +
+                  field.replace(/_/g, " ").slice(1);
+                errorMessages.push(`• ${fieldName}: ${String(msg)}`);
+              });
+            } else if (typeof fieldErrors === "string") {
+              const fieldName =
+                field.replace(/_/g, " ").charAt(0).toUpperCase() +
+                field.replace(/_/g, " ").slice(1);
+              errorMessages.push(`• ${fieldName}: ${fieldErrors}`);
+            }
+          });
+
+          if (errorMessages.length > 0) {
+            errorMessage = errorMessages.join("\n");
+          }
+        }
+        // Handle single error message
+        else if (data.detail && typeof data.detail === "string") {
+          errorMessage = data.detail;
+        } else if (data.message && typeof data.message === "string") {
+          errorMessage = data.message;
+        } else if (data.non_field_errors) {
+          errorMessage = Array.isArray(data.non_field_errors)
+            ? (data.non_field_errors as string[]).join(", ")
+            : String(data.non_field_errors);
+        } else if (typeof data === "string") {
+          errorMessage = data;
+        }
+      } else if (errorObj.message && typeof errorObj.message === "string") {
+        errorMessage = errorObj.message;
+      }
+
+      setError(errorMessage);
       setLoading(false);
     }
   };
@@ -114,6 +188,65 @@ export default function Register() {
                   />
                 </div>
 
+                {/* Password Field */}
+                <div className="password-field">
+                  <label className="register-label">Password</label>
+                  <input
+                    type="password"
+                    name="password"
+                    className="password-field-input"
+                    placeholder="Enter your password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    minLength={8}
+                    required
+                  />
+                </div>
+
+                {/* Confirm Password Field */}
+                <div className="confirm-password-field">
+                  <label className="register-label">Rewrite Password</label>
+                  <input
+                    type="password"
+                    name="confirmPassword"
+                    className="confirm-password-input"
+                    placeholder="Rewrite your password"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
+                {/* Phone Field */}
+                <div className="text-field">
+                  <label className="register-label">Phone Number</label>
+                  <input
+                    type="tel"
+                    name="phone"
+                    className="text-field-input"
+                    placeholder="Enter your phone number"
+                    value={formData.phone}
+                    onChange={handleChange}
+                  />
+                </div>
+              </div>
+
+              {/* Column 2 */}
+              <div className="register-column">
+                {/* Email Field */}
+                <div className="text-field">
+                  <label className="register-label">Email</label>
+                  <input
+                    type="email"
+                    name="email"
+                    className="text-field-input"
+                    placeholder="Enter your email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                  />
+                </div>
+
                 {/* First Name Field */}
                 <div className="text-field">
                   <label className="register-label">First Name</label>
@@ -139,64 +272,6 @@ export default function Register() {
                     value={formData.last_name}
                     onChange={handleChange}
                     required
-                  />
-                </div>
-
-                {/* Password Field */}
-                <div className="password-field">
-                  <label className="register-label">Password</label>
-                  <input
-                    type="password"
-                    name="password"
-                    className="password-field-input"
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                {/* Confirm Password Field */}
-                <div className="confirm-password-field">
-                  <label className="register-label">Rewrite Password</label>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    className="confirm-password-input"
-                    placeholder="Rewrite your password"
-                    value={formData.confirmPassword}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Column 2 */}
-              <div className="register-column">
-                {/* Email Field */}
-                <div className="text-field">
-                  <label className="register-label">Email</label>
-                  <input
-                    type="email"
-                    name="email"
-                    className="text-field-input"
-                    placeholder="Enter your email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                {/* Phone Field */}
-                <div className="text-field">
-                  <label className="register-label">Phone Number</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    className="text-field-input"
-                    placeholder="Enter your phone number"
-                    value={formData.phone}
-                    onChange={handleChange}
                   />
                 </div>
 
@@ -233,13 +308,28 @@ export default function Register() {
                 />
                 <label htmlFor="termsCheckbox" className="terms-checkbox-label">
                   By accepting our terms, you consent to receiving notifications
-                  from us via SMS on your mobile device.
+                  from us.
                 </label>
               </div>
             </div>
-            
+
             {/* Error Message */}
-            {error && <div className="error-message">{error}</div>}
+            {error && (
+              <div
+                className="error-message"
+                style={{
+                  whiteSpace: "pre-line",
+                  color: "#d32f2f",
+                  backgroundColor: "#ffebee",
+                  padding: "12px",
+                  borderRadius: "4px",
+                  marginBottom: "16px",
+                  border: "1px solid #ef9a9a",
+                }}
+              >
+                {error}
+              </div>
+            )}
 
             {/* Submit Button */}
             <button

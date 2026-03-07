@@ -94,7 +94,7 @@
 .register-form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    gap: 30px;
     margin-bottom: 30px;
 }
 
@@ -102,7 +102,7 @@
 .register-column {
     display: flex;
     flex-direction: column;
-    gap: 25px;
+    gap: 20px;
 }
 
 /* Label Styling */
@@ -357,6 +357,20 @@
     background: #d4d6dd;
     box-shadow: none;
     transform: none;
+}
+
+/* Error Message */
+.error-message {
+    color: #e74c3c;
+    font-size: 14px;
+    margin: 12px 0;
+    padding: 12px 16px;
+    background-color: #fef2f2;
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    font-family: "Inter", sans-serif;
+    font-weight: 500;
+    line-height: 1.5;
 }
 
 /* Already a member? Sign in */
