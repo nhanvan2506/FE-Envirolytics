@@ -134,6 +134,51 @@
   align-items:center;
 }
 
+/* ================= LOCATION STYLES ================= */
+
+/* 1. Khung chọn vị trí ở form Tạo bài viết */
+.locationInputWrapper {
+  display: flex;
+  align-items: center;
+  background: #fcfcfc;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1px solid #e6e6e6;
+  margin-top: 8px;
+  gap: 8px;
+  transition: all 0.2s ease;
+}
+
+.locationInputWrapper:hover,
+.locationInputWrapper:focus-within {
+  border-color: #1b7b4f;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.08);
+}
+
+.locationSelect {
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* 2. Thẻ hiển thị vị trí ở từng Bài viết (Feed) */
+.locationTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: #f0f5ff; /* Xanh nhạt tinh tế */
+  color: #3b5b82; /* Màu xanh xám thanh lịch */
+}
+
 .userMeta {
   display:flex;
   gap:12px;

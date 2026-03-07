@@ -3,16 +3,17 @@ import apiClient from "./apiClient";
 // =====================
 // Types
 // =====================
-export type AttachmentOwnerType = "campaign" | "activity";
+// 1. Mở rộng loại owner: Thêm "feedback"
+export type AttachmentOwnerType = "campaign" | "activity" | "feedback";
 
 export interface Attachment {
   id: string;
   file: string; // URL to the file
   file_name: string;
   file_size: number;
-  file_type?: string; // MIME type (may be optional depending on backend)
-  mime_type?: string; // Alternative field name for MIME type
-  content_type?: string; // Another alternative field name
+  file_type?: string;
+  mime_type?: string;
+  content_type?: string;
   owner_type: AttachmentOwnerType;
   owner_id: string;
   uploaded_by: string;
@@ -21,9 +22,6 @@ export interface Attachment {
   updated_at: string;
 }
 
-/**
- * Get the file type from an attachment, checking multiple possible field names
- */
 export const getAttachmentFileType = (attachment: Attachment): string => {
   return (
     attachment.file_type ||
@@ -47,12 +45,32 @@ export interface UploadAttachmentParams {
 }
 
 // =====================
+// API URL Routing Helper
+// =====================
+/**
+ * Helper: Xác định endpoint upload chính xác dựa vào owner_type
+ */
+const getUploadEndpoint = (ownerType: AttachmentOwnerType, ownerId: string): string => {
+  switch (ownerType) {
+    case "campaign":
+    case "activity":
+      // Campaign và Activity dùng chung endpoint này theo thiết kế ban đầu
+      return "/campaign/attachments/upload/";
+    case "feedback":
+      // Endpoint riêng của Feedback
+      return `/feedback/${ownerId}/attachments/`;
+    default:
+      // Fallback
+      return "/campaign/attachments/upload/"; 
+  }
+};
+
+// =====================
 // Attachment Service
 // =====================
 
 /**
- * Upload a new attachment
- * POST /api/campaign/attachments/upload/
+ * Upload a new attachment (Universal)
  */
 export const uploadAttachment = async (
   params: UploadAttachmentParams,
@@ -62,18 +80,44 @@ export const uploadAttachment = async (
   formData.append("owner_type", params.owner_type);
   formData.append("owner_id", params.owner_id);
 
-  const response = await apiClient.post<Attachment>(
-    "/campaign/attachments/upload/",
-    formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    },
-  );
+  // Gọi Helper để lấy đúng URL
+  const endpoint = getUploadEndpoint(params.owner_type, params.owner_id);
 
-  return response.data;
+  try {
+    // Dùng transformRequest để đảm bảo FormData được gửi đúng cách với boundary chuẩn
+    const response = await apiClient.post<Attachment>(
+      endpoint,
+      formData,
+      {
+        transformRequest: [
+          (data, headers) => {
+            // Xoá Content-Type ép cứng (như application/json)
+            delete headers["Content-Type"];
+            delete headers["content-type"];
+            return data;
+          },
+        ],
+      },
+    );
+
+    return response.data;
+  } catch (error) {
+     // Nếu lỗi do cấu hình server cần "multipart/form-data", thì fallback về cách cũ
+     console.warn("Upload without Content-Type failed, trying fallback...", error);
+     const fallbackResponse = await apiClient.post<Attachment>(
+       endpoint,
+       formData,
+       {
+         headers: {
+           "Content-Type": "multipart/form-data",
+         },
+       },
+     );
+     return fallbackResponse.data;
+  }
 };
+
+
 
 export interface UploadResult {
   success: Attachment[];
@@ -83,7 +127,6 @@ export interface UploadResult {
 /**
  * Upload multiple attachments
  * Continues uploading even if individual files fail
- * Returns both successful uploads and failed uploads with errors
  */
 export const uploadAttachments = async (
   files: File[],
@@ -117,87 +160,59 @@ export const uploadAttachments = async (
 
 /**
  * List attachments by query params
- * GET /api/campaign/attachments/?owner_type=campaign&owner_id=<uuid>
  */
 export const listAttachments = async (
   owner_type: AttachmentOwnerType,
   owner_id: string,
 ): Promise<Attachment[]> => {
+  // Rẽ nhánh URL cho list
+  let url = `/campaign/attachments/`;
+  if (owner_type === "feedback") {
+    url = `/feedback/${owner_id}/attachments/`; // Giả định API GET của feedback
+  }
+
   const response = await apiClient.get<AttachmentListResponse | Attachment[]>(
-    `/campaign/attachments/`,
+    url,
     {
-      params: {
-        owner_type,
-        owner_id,
-      },
+      params: { owner_type, owner_id },
     },
   );
 
-  // Handle both paginated and non-paginated responses
   if (Array.isArray(response.data)) {
     return response.data;
   }
-
-  return response.data.results;
-};
-
-/**
- * List attachments for a campaign (nested URL)
- * GET /api/campaign/<uuid>/attachments/
- */
-export const listCampaignAttachments = async (
-  campaignId: string,
-): Promise<Attachment[]> => {
-  const response = await apiClient.get<AttachmentListResponse | Attachment[]>(
-    `/campaign/${campaignId}/attachments/`,
-  );
-
-  if (Array.isArray(response.data)) {
-    return response.data;
-  }
-
-  return response.data.results;
-};
-
-/**
- * List attachments for an activity (nested URL)
- * GET /api/campaign/<uuid>/activity/<uuid>/attachments/
- */
-export const listActivityAttachments = async (
-  campaignId: string,
-  activityId: string,
-): Promise<Attachment[]> => {
-  const response = await apiClient.get<AttachmentListResponse | Attachment[]>(
-    `/campaign/${campaignId}/activity/${activityId}/attachments/`,
-  );
-
-  if (Array.isArray(response.data)) {
-    return response.data;
-  }
-
   return response.data.results;
 };
 
 /**
  * Get a single attachment by ID
- * GET /api/campaign/attachments/<uuid>/
  */
 export const getAttachment = async (
   attachmentId: string,
+  owner_type: AttachmentOwnerType = "campaign" // Thêm tham số mặc định để rẽ nhánh
 ): Promise<Attachment> => {
-  const response = await apiClient.get<Attachment>(
-    `/campaign/attachments/${attachmentId}/`,
-  );
+  let url = `/campaign/attachments/${attachmentId}/`;
+  if (owner_type === "feedback") {
+    url = `/feedback/attachments/${attachmentId}/`;
+  }
 
+  const response = await apiClient.get<Attachment>(url);
   return response.data;
 };
 
 /**
  * Soft-delete an attachment
- * PATCH /api/campaign/attachments/<uuid>/delete/
  */
-export const deleteAttachment = async (attachmentId: string): Promise<void> => {
-  await apiClient.patch(`/campaign/attachments/${attachmentId}/delete/`);
+export const deleteAttachment = async (
+  attachmentId: string, 
+  owner_type: AttachmentOwnerType = "campaign"
+): Promise<void> => {
+  // Feedback API xài DELETE method, Campaign xài PATCH method (dựa theo API doc cũ)
+  if (owner_type === "feedback") {
+    await apiClient.delete(`/feedback/attachments/${attachmentId}/`);
+  } else {
+    await apiClient.patch(`/campaign/attachments/${attachmentId}/delete/`);
+  }
 };
 
 /**
@@ -251,6 +266,17 @@ export const getFileIconType = (
     return "excel";
   }
   return "file";
+};
+
+// Giữ nguyên các hàm đặc thù của Campaign
+export const listCampaignAttachments = async (campaignId: string): Promise<Attachment[]> => {
+  const response = await apiClient.get<AttachmentListResponse | Attachment[]>(`/campaign/${campaignId}/attachments/`);
+  return Array.isArray(response.data) ? response.data : response.data.results;
+};
+
+export const listActivityAttachments = async (campaignId: string, activityId: string): Promise<Attachment[]> => {
+  const response = await apiClient.get<AttachmentListResponse | Attachment[]>(`/campaign/${campaignId}/activity/${activityId}/attachments/`);
+  return Array.isArray(response.data) ? response.data : response.data.results;
 };
 
 export default {
