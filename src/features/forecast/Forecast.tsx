@@ -7,11 +7,14 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useMemo, useState, useEffect, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
 import "./Forecast.css";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
+
+import apiClient from "../../services/apiClient";
+import { normalizeProvinceName } from "../../config/vietnam-province";
 
 // TODO: change these to your real routes (or swap to react-router useNavigate).
 const TAB_ROUTES = {
@@ -19,6 +22,7 @@ const TAB_ROUTES = {
   weatherForecast: "/forecast/weather",
   hazardForecast: "/forecast/hazard",
 };
+
 
 const rainfallData = [
   { time: "0:00", value: 2 },
@@ -212,7 +216,7 @@ interface TooltipProps {
 
 const CustomTooltip = ({ active, payload }: TooltipProps) => {
   if (active && payload && payload.length) {
-    return <div className="rainfall-tooltip">{payload[0].value}mm</div>;
+    return <div className="rainfall-tooltip">{payload[0].value}%</div>;
   }
   return null;
 };
@@ -226,6 +230,13 @@ const Forecast = () => {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
 
+  // server data
+  const [apiTemperature, setApiTemperature] = useState<number[] | null>(null);
+  const [apiRainProb, setApiRainProb] = useState<number[] | null>(null);
+  const [apiTimestamps, setApiTimestamps] = useState<string[] | null>(null);
+  const [loadingApi, setLoadingApi] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+
   // Clickable selections
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
   const [selectedHourIndex, setSelectedHourIndex] = useState(0);
@@ -236,6 +247,43 @@ const Forecast = () => {
         ?.name ?? "Select a province"
     );
   }, [selectedProvince]);
+
+  // fetch when province changes
+  useEffect(() => {
+    if (!provinceName || provinceName === "Select a province") return;
+    const apiProvince = normalizeProvinceName(provinceName);
+    setLoadingApi(true);
+    setApiError(null);
+    apiClient
+      .get<{
+        province: string;
+        timestamps: string[];
+        temperature: number[];
+        rain_prob: number[];
+        rain_class: number[];
+      }>("/forecast/", {
+        params: { province_name: apiProvince }
+      })
+      .then((resp) => {
+        const forecast = resp.data;
+
+        const roundedTemp = forecast.temperature.map((t) =>
+          Number(t.toFixed(1))
+        );
+
+        setApiTemperature(roundedTemp);
+        setApiRainProb(forecast.rain_prob);
+        setApiTimestamps(forecast.timestamps);
+      })
+      .catch((err) => {
+        console.error(err);
+        setApiError("Failed to load forecast");
+        setApiTemperature(null);
+        setApiRainProb(null);
+        setApiTimestamps(null);
+      })
+      .finally(() => setLoadingApi(false));
+  }, [provinceName]);
 
   const handleProvinceChange = (e: ChangeEvent<HTMLSelectElement>) => {
     setSelectedProvince(e.target.value);
@@ -248,7 +296,86 @@ const Forecast = () => {
     window.location.assign(path);
   };
 
+  const rainProbabilityData = useMemo(() => {
+  if (apiRainProb && apiTimestamps) {
+    return apiRainProb.slice(0, 24).map((p, idx) => {
+      const ts = new Date(apiTimestamps[idx]);
+
+      return {
+        time: ts.toLocaleTimeString([], { hour: "2-digit" }),
+        probability: Math.round(p * 100),
+      };
+    });
+  }
+
+  return rainfallData.map((d) => ({
+    time: d.time,
+    probability: Math.min(100, Math.round(d.value * 5)),
+  }));
+}, [apiRainProb, apiTimestamps]);
+
+  const dailyForecast = useMemo(() => {
+  if (apiTemperature && apiRainProb && apiTimestamps) {
+    const targetHour = new Date(apiTimestamps[0]).getHours();
+
+    const days = apiTimestamps
+      .map((ts, idx) => {
+        const date = new Date(ts);
+
+        return {
+          hour: date.getHours(),
+          day: date.toLocaleDateString([], { weekday: "short" }),
+          date: date.toLocaleDateString([], {
+            month: "short",
+            day: "numeric",
+          }),
+          high: Math.round(apiTemperature[idx]),
+          low: Math.round(apiTemperature[idx] - 2),
+          chance: Math.round((apiRainProb[idx] ?? 0) * 100),
+          weather:
+            apiRainProb[idx] >= 0.8
+              ? "thunder"
+              : apiRainProb[idx] >= 0.5
+              ? "rain"
+              : "cloudy-rain",
+        };
+      })
+      .filter((d) => d.hour === targetHour)
+      .slice(0, 7);
+
+    return days;
+  }
+
+  // fallback data with correct structure
+  return weeklyTemperature.map((d) => ({
+    day: d.day,
+    date: "",
+    high: d.high,
+    low: d.low,
+    chance: 0,
+    weather: "sunny",
+  }));
+}, [apiTemperature, apiRainProb, apiTimestamps]);
+
   const hourlyForecast = useMemo(() => {
+    // use API data if available; otherwise fallback to mock
+    if (apiTemperature && apiRainProb && apiTimestamps) {
+      // build a list for the next 24 hours (or less if not enough data)
+      return apiTemperature.slice(0, 24).map((temp, idx) => {
+        const chance = Math.round((apiRainProb[idx] ?? 0) * 100);
+        const icon =
+          chance >= 80 ? "thunder" : chance >= 50 ? "rain" : "cloudy-rain";
+        // parse timestamp to hour:minute
+        const ts = new Date(apiTimestamps[idx]);
+        const time = ts.toLocaleString([], {
+          weekday: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+        return { time, temp, chance, icon };
+      });
+    }
+
     return [
       {
         time: "Now",
@@ -267,39 +394,7 @@ const Forecast = () => {
         return { time: d.time, temp, chance, icon, rainMm: d.value };
       }),
     ];
-  }, []);
-
-  const dailyForecast = useMemo(() => {
-    const now = new Date();
-
-    const today = {
-      day: "Mon",
-      date: `${now.getMonth() + 1}/${now.getDate()}`,
-      label: "Today",
-      high: weeklyTemperature[0].high,
-      low: weeklyTemperature[0].low,
-      chance: 5,
-      weather: "sunny",
-    };
-
-    const rest = weeklyForecast.map((d, i) => {
-      const t = weeklyTemperature[i + 1];
-      const futureDate = new Date(now);
-      futureDate.setDate(now.getDate() + i + 1);
-
-      return {
-        day: d.day,
-        date: `${futureDate.getMonth() + 1}/${futureDate.getDate()}`,
-        label: d.day,
-        high: t?.high ?? 30,
-        low: t?.low ?? 24,
-        chance: d.chance,
-        weather: d.weather,
-      };
-    });
-
-    return [today, ...rest];
-  }, []);
+  }, [apiTemperature, apiRainProb, apiTimestamps]);
 
   const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
   const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
@@ -332,6 +427,10 @@ const Forecast = () => {
 
   return (
     <div className="weather-container">
+      {/* Loading/Error */}
+      {loadingApi && <div className="loading">Loading forecast...</div>}
+      {apiError && <div className="error">{apiError}</div>}
+
       {/* Header Tabs */}
       <div className="header-tabs" role="navigation" aria-label="Forecast tabs">
         <span className="tab-title">Forecast</span>
@@ -447,7 +546,7 @@ const Forecast = () => {
         </div>
       </div>
 
-      {/* Current conditions */}
+      {/* Current conditions
       <section className="now-grid" aria-label="Current conditions">
         <div className="now-card">
           <div className="now-top">
@@ -512,7 +611,7 @@ const Forecast = () => {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* Hourly */}
       <section className="section" aria-label="Hourly forecast">
@@ -544,6 +643,7 @@ const Forecast = () => {
       </section>
 
       {/* Daily */}
+      {/* Daily */}
       <section className="section" aria-label="7-day forecast">
         <div className="section-head">
           <h2 className="section-title">7-Day Forecast</h2>
@@ -553,7 +653,7 @@ const Forecast = () => {
         <div className="daily-compact-card">
           {dailyForecast.map((d, idx) => (
             <button
-              key={`${d.label}-${idx}`}
+              key={`${d.day}-${idx}`}
               type="button"
               className={`daily-compact-item ${
                 idx === 0 ? "daily-compact-item--today" : ""
@@ -564,27 +664,32 @@ const Forecast = () => {
               <div className="daily-compact-day">
                 {idx === 0 ? "Today" : d.day}
               </div>
+
               <div className="daily-compact-date">{d.date}</div>
+
               <div className="daily-compact-icon" aria-hidden="true">
                 <WeatherIcon type={d.weather} small />
               </div>
+
               <div className="daily-compact-temps">
                 <span className="daily-compact-high">{d.high}°</span>
                 <span className="daily-compact-low">{d.low}°</span>
               </div>
+
               <div className="daily-compact-rain-bar">
                 <div
                   className="daily-compact-rain-fill"
                   style={{ width: `${d.chance}%` }}
                 />
               </div>
+
               <div className="daily-compact-chance">{d.chance}%</div>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Additional metrics */}
+      {/* Additional metrics
       <div className="metrics-section">
         <div className="section-head">
           <h2 className="section-title">Additional Metrics</h2>
@@ -664,20 +769,19 @@ const Forecast = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
 
       {/* Bottom Section */}
       <div className="bottom-section">
         <div className="rainfall-section">
           <div className="section-head">
-            <h3 className="rainfall-title">Rainfall (mm)</h3>
-            <span className="section-note">Selected: {selectedDay.label}</span>
+            <h3 className="rainfall-title">Rain Probability (%)</h3>
           </div>
 
           <div className="rainfall-chart">
             <ResponsiveContainer width="100%" height={220}>
               <BarChart
-                data={rainfallData}
+                data={rainProbabilityData}
                 margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
               >
                 <XAxis
@@ -686,20 +790,23 @@ const Forecast = () => {
                   tickLine={false}
                   tick={{ fontSize: 12, fill: "#666" }}
                 />
+
                 <YAxis
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 12, fill: "#666" }}
-                  domain={[0, 20]}
+                  domain={[0, 100]}
                 />
+
                 <Tooltip content={<CustomTooltip />} cursor={false} />
-                <Bar dataKey="value" radius={[4, 4, 0, 0]} barSize={20}>
-                  {rainfallData.map((entry, index) => (
+
+                <Bar dataKey="probability" radius={[4, 4, 0, 0]} barSize={20}>
+                  {rainProbabilityData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
                       fill={
-                        entry.value ===
-                        Math.max(...rainfallData.map((d) => d.value))
+                        entry.probability ===
+                        Math.max(...rainProbabilityData.map((d) => d.probability))
                           ? "#1B5E20"
                           : "#A5D6A7"
                       }
