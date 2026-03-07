@@ -8,6 +8,7 @@ import {
   VIETNAM_PROVINCES,
   getProvinceName,
 } from "../../../config/vietnam-province";
+import { getUserDisplayInfo } from "../../../services/userService";
 
 interface BackendCampaign {
   id: string;
@@ -38,7 +39,8 @@ interface BackendCampaign {
 interface Campaign {
   id: string;
   title: string;
-  createdBy: { name: string; avatar: string };
+  createdBy: { name: string; avatar: string; avatarUrl: string | null };
+  creatorId?: string;
   location: string;
   categories: string;
   activities: number;
@@ -84,7 +86,9 @@ const transformBackendCampaign = (campaign: BackendCampaign): Campaign => {
     createdBy: {
       name: creatorName,
       avatar: creatorName.charAt(0).toUpperCase(),
+      avatarUrl: null,
     },
+    creatorId: campaign.created_by.id,
     location: locationName,
     categories: campaign.categories,
     activities: campaign.activities_count ?? 0,
@@ -100,6 +104,37 @@ const transformBackendCampaign = (campaign: BackendCampaign): Campaign => {
     ],
     status: campaign.status,
   };
+};
+
+// Fetch avatar URLs for campaigns with creator IDs
+const fetchCreatorAvatars = async (
+  campaigns: Campaign[],
+  setCampaigns: React.Dispatch<React.SetStateAction<Campaign[]>>,
+) => {
+  const campaignsWithCreatorId = campaigns.filter((c) => c.creatorId);
+  if (campaignsWithCreatorId.length === 0) return;
+
+  // Fetch avatars in parallel but don't block UI
+  for (const campaign of campaignsWithCreatorId) {
+    if (!campaign.creatorId) continue;
+
+    getUserDisplayInfo(campaign.creatorId).then((info) => {
+      setCampaigns((prev) =>
+        prev.map((c) =>
+          c.id === campaign.id
+            ? {
+                ...c,
+                createdBy: {
+                  name: info.name || c.createdBy.name,
+                  avatar: info.avatarInitial || c.createdBy.avatar,
+                  avatarUrl: info.avatarUrl,
+                },
+              }
+            : c,
+        ),
+      );
+    });
+  }
 };
 
 const Dashboard: React.FC = () => {
@@ -250,6 +285,9 @@ const Dashboard: React.FC = () => {
         setCampaigns((prev) =>
           append ? [...prev, ...transformed] : transformed,
         );
+
+        // Fetch creator avatars asynchronously (non-blocking)
+        fetchCreatorAvatars(transformed, setCampaigns);
         setHasMore(data.next !== null);
         setCurrentPage(page);
 
@@ -543,9 +581,23 @@ const Dashboard: React.FC = () => {
                     <h3 className={styles.campaignTitle}>{campaign.title}</h3>
                     <div className={styles.campaignMeta}>
                       <span>Created by</span>
-                      <div className={styles.creatorAvatar}>
-                        {campaign.createdBy.avatar}
-                      </div>
+                      {campaign.createdBy.avatarUrl ? (
+                        <img
+                          src={campaign.createdBy.avatarUrl}
+                          alt={campaign.createdBy.name}
+                          className={styles.creatorAvatar}
+                          style={{
+                            width: 24,
+                            height: 24,
+                            borderRadius: "50%",
+                            objectFit: "cover",
+                          }}
+                        />
+                      ) : (
+                        <div className={styles.creatorAvatar}>
+                          {campaign.createdBy.avatar}
+                        </div>
+                      )}
                       <span className={styles.creatorName}>
                         {campaign.createdBy.name}
                       </span>

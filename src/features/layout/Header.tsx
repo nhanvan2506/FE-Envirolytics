@@ -2,8 +2,22 @@ import React from "react";
 import "./layout.css";
 import avatarImg from "../../assets/avatar/cow-optimized.jpg";
 import notificationIcon from "../../assets/notificationn.svg";
+import { useUser } from "../../context/UserContext";
 
 const Header: React.FC = () => {
+  const { user, loading } = useUser();
+
+  const displayName = user
+    ? `${user.first_name} ${user.last_name}`
+    : loading
+      ? "Loading..."
+      : "Unknown User";
+
+  const avatarSrc =
+    user?.avatar_url && user.avatar_url.trim() !== ""
+      ? user.avatar_url
+      : avatarImg;
+
   return (
     <header className="header">
       <div style={{ width: 12 }} />
@@ -14,14 +28,14 @@ const Header: React.FC = () => {
 
       <div className="header__user">
         <img
-          src={avatarImg}
+          src={avatarSrc}
           alt="User Avatar"
           className="avatar"
           width="40"
           height="40"
         />
         <div style={{ textAlign: "right" }}>
-          <div style={{ fontSize: 14, fontWeight: 400 }}>uyhunghang</div>
+          <div style={{ fontSize: 14, fontWeight: 400 }}>{displayName}</div>
         </div>
         <button
           title="Notifications"
