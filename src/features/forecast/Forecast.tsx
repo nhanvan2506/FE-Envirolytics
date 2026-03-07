@@ -357,93 +357,27 @@ const Forecast = () => {
         </button>
       </div>
 
-      {/* Controls */}
-      <div className="controls-bar">
-        <div className="location-meta">
-          <h1 className="page-title">{provinceName}</h1>
-          <p className="page-subtitle">
-            {viewMode === "forecast" ? "Next 7 days" : "Historical range"} •
-            Mock data
-          </p>
-        </div>
-
-        <div className="header-controls">
-          {/* View Mode Toggle */}
-          <div className="view-toggle" role="tablist" aria-label="View mode">
-            <button
-              type="button"
-              className={`toggle-btn ${viewMode === "forecast" ? "active" : ""}`}
-              onClick={() => setViewMode("forecast")}
-              aria-pressed={viewMode === "forecast"}
-            >
-              Forecast
-            </button>
-            <button
-              type="button"
-              className={`toggle-btn ${viewMode === "history" ? "active" : ""}`}
-              onClick={() => setViewMode("history")}
-              aria-pressed={viewMode === "history"}
-            >
-              Historical
-            </button>
-          </div>
-
-          {/* Date Range Picker (only in historical mode) */}
-          {viewMode === "history" && (
-            <div className="date-picker-container" aria-label="Date range">
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="date-input"
-              />
-              <span className="date-separator">to</span>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="date-input"
-              />
-            </div>
-          )}
-
-          {/* Province Dropdown */}
-          <div className="city-dropdown">
-            <select
-              name="region_id"
-              className="province-select"
-              value={selectedProvince}
-              onChange={handleProvinceChange}
-              aria-label="Province"
-            >
-              <option value="">Select a province</option>
-              {VIETNAM_PROVINCES.map((province) => (
-                <option key={province.code} value={province.code}>
-                  {province.name}
-                </option>
-              ))}
-            </select>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </div>
-
-          {/* View Recommended Actions Button */}
-          <button
-            type="button"
-            className="view-actions-btn"
-            onClick={() => navigate("/forecast/actions")}
+      {/* Rain Possibilities Header */}
+      <div className="rain-header">
+        <h2 className="section-title">Rain Possibilities</h2>
+        <div className="city-dropdown">
+          <select
+            name="region_id"
+            className="province-select"
+            value={selectedProvince}
+            onChange={handleProvinceChange}
           >
-            View Recommended Actions
-          </button>
+            <option value="">Select a province</option>
+            {VIETNAM_PROVINCES.map((province) => (
+              <option key={province.code} value={province.code}>
+                {province.name}
+              </option>
+            ))}
+          </select>
+          {/* Custom Arrow Icon */}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </div>
       </div>
 
