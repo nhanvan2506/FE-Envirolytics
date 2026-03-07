@@ -75,7 +75,7 @@ export const VIETNAM_PROVINCES: Province[] = [
   { code: 79, name: "Ho Chi Minh City", slug: "ho-chi-minh-city", type: "municipality" },
 
   // === MEKONG RIVER DELTA ===
-  { code: 80, name: "Long An", slug: "long-an", type: "province" },
+  { code: 80, name: "LongAn", slug: "long-an", type: "province" },
   { code: 82, name: "Tien Giang", slug: "tien-giang", type: "province" },
   { code: 83, name: "Ben Tre", slug: "ben-tre", type: "province" },
   { code: 84, name: "Tra Vinh", slug: "tra-vinh", type: "province" },
@@ -98,3 +98,17 @@ export const getProvinceName = (code: number | string): string => {
   const province = VIETNAM_PROVINCES.find((p) => p.code === numCode);
   return province ? province.name : String(code);
 };
+
+export const normalizeProvinceName = (name: string): string => {
+  return name
+    .replace(/city/i, "")         // remove "City"
+    .replace(/-/g, " ")           // replace hyphen with space
+    .trim()
+    .split(/\s+/)                 // split by spaces
+    .map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    )
+    .join("");
+};
+
+
