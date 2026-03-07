@@ -1,16 +1,22 @@
-import React from "react";
+import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import "./layout.css";
 
 const MainLayout: React.FC = () => {
+  const [isSidebarVisible, setIsSidebarVisible] = useState(true);
+
+  const toggleSidebar = () => {
+    setIsSidebarVisible(!isSidebarVisible);
+  };
+
   return (
     <div className="layout">
-      <Sidebar />
+      <Sidebar isSidebarVisible={isSidebarVisible} />
 
       <div className="main-column">
-        <Header />
+        <Header onToggleSidebar={toggleSidebar} isSidebarVisible={isSidebarVisible} />
 
         <main className="content">
           <Outlet />

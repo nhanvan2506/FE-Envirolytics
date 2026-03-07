@@ -7,7 +7,12 @@ import { SIDEBAR_ITEMS } from "./SidebarConfig";
 import LogOut from "lucide-react/dist/esm/icons/log-out";
 import apiClient from "../../services/apiClient";
 
-const Sidebar: React.FC = () => {
+// Resolve: Giữ lại Interface từ nhánh uy-darkmode để điều khiển ẩn/hiện
+interface SidebarProps {
+  isSidebarVisible: boolean;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ isSidebarVisible }) => {
   const [loading, setLoading] = useState(false);
 
   // Mocked user role; can be replaced with actual role from context/props
@@ -18,21 +23,11 @@ const Sidebar: React.FC = () => {
 
   const handleLogout = async () => {
     setLoading(true);
-
     try {
       await apiClient.post("/auth/logout/");
-
-      // Clear tokens from localStorage
-      // localStorage.removeItem("accessToken");
-      // localStorage.removeItem("refreshToken");
-
-      // Navigate to login page
       window.location.href = "/login";
     } catch (error: any) {
       console.error("Logout failed:", error);
-      // Even if logout fails, clear local storage and redirect
-      // localStorage.removeItem("accessToken");
-      // localStorage.removeItem("refreshToken");
       window.location.href = "/login";
     } finally {
       setLoading(false);
@@ -40,9 +35,14 @@ const Sidebar: React.FC = () => {
   };
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isSidebarVisible ? "" : "hidden"}`}>
       <div className="sidebar__brand">
-        <img src={logo} alt="Envirolytic" width="180" height="61" />
+        <img 
+          src={logo} 
+          alt="Envirolytic" 
+          width="180" 
+          height="61"
+        />
       </div>
 
       <nav className="sidebar__nav">
@@ -65,8 +65,6 @@ const Sidebar: React.FC = () => {
                 </li>
               ))}
             </ul>
-            {/* Render divider between sections, but not after the last one */}
-            {sectionIndex < navSections.length - 1}
           </div>
         ))}
       </nav>

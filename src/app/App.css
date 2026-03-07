@@ -1,10 +1,42 @@
 @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
+/* ============================================
+   CSS VARIABLES - THEME SYSTEM
+   ============================================ */
+
+:root {
+  /* Light Theme (Default) */
+  --bg-primary: #f8f9fa;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f0f0f0;
+  --text-primary: #1a202c;
+  --text-secondary: #718096;
+  --border-color: #e2e8f0;
+  --primary-color: #1b7b4f;
+  --primary-color-light: #efffec;
+  --primary-color-dark: #0d5a38;
+}
+
+html[data-theme="dark"] {
+  /* Dark Theme */
+  --bg-primary: #111827;
+  --bg-card: #1f2937;
+  --bg-card-hover: #374151;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --border-color: #374151;
+  --primary-color: #34d399;
+  --primary-color-light: #1f3a3a;
+  --primary-color-dark: #10b981;
+}
+
 /* 1. Set the global default here */
 body {
   font-family: 'Poppins', sans-serif;
   margin: 0; /* Removes default browser white space edges */
-  color: #333; /* Good default color for main text */
+  color: var(--text-primary);
+  background-color: var(--bg-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* 2. Now 'nav' automatically inherits Poppins */
@@ -12,6 +44,11 @@ nav {
   /* Removed font-family here because it inherits from body */
   background-color: #EFFFEC;
   padding: 1rem;
+  transition: background-color 0.3s ease;
+}
+
+html[data-theme="dark"] nav {
+  background-color: #1f2937;
 }
 
 nav ul {
@@ -24,10 +61,14 @@ nav ul {
 }
 
 nav a {
-  color: #1a4d2e; 
+  color: #1a4d2e;
   text-decoration: none;
   font-weight: 500;
   transition: color 0.3s;
+}
+
+html[data-theme="dark"] nav a {
+  color: #34d399;
 }
 
 nav a:hover {

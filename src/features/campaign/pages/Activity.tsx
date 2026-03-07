@@ -284,7 +284,7 @@ const Activity: React.FC = () => {
       try {
         setCampaignLoading(true);
         setCampaignError(null);
-
+        
         const res = await apiClient.get<BackendCampaign>(
           `/campaign/${campaignId}/`,
         );

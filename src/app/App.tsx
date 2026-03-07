@@ -1,6 +1,7 @@
 import "./App.css";
 import React, { Suspense } from "react";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route} from "react-router-dom";
+import { ThemeProvider } from "../context/ThemeContext";
 import Login from "../features/account/pages/Login.tsx";
 import Register from "../features/account/pages/Register.tsx";
 import MainLayout from "../features/layout/MainLayout";
@@ -36,15 +37,11 @@ const Feedback = React.lazy(
 );
 const Settings = React.lazy(() => import("../features/settings/Settings"));
 const Forecast = React.lazy(() => import("../features/forecast/Forecast.tsx"));
-const RecommendedAction = React.lazy(
-  () => import("../features/forecast/pages/RecommendedAction.tsx"),
-);
-const WhatIfSimulation = React.lazy(
-  () => import("../features/simulation/pages/WhatIfSimulation.tsx"),
-);
-const LandingPage = React.lazy(
-  () => import("../features/public/pages/LandingPage.tsx"),
-);
+const RecommendedAction = React.lazy(() => import("../features/forecast/pages/RecommendedAction.tsx"));
+const ActionDetail = React.lazy(() => import("../features/forecast/pages/ActionDetail.tsx"));
+const WhatIfSimulation = React.lazy(() => import("../features/simulation/pages/WhatIfSimulation.tsx"));
+const ReportingPage = React.lazy(() => import("../features/reporting/pages/ReportingPage.tsx"));
+const LandingPage = React.lazy(() => import("../features/public/pages/LandingPage.tsx"));
 
 // --- Components ---
 
@@ -132,79 +129,62 @@ function NotFound() {
 function App() {
   return (
     <UserProvider>
-      <Router>
-        <Routes>
-          {/* Public Routes */}
-          <Route path="/landing" element={withSuspense(LandingPage)} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
+      <ThemeProvider>
+        <Router>
+          <Routes>
+            {/* --- Public Routes --- */}
+            <Route path="/landing" element={withSuspense(LandingPage)} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
 
-          {/* Protected Routes (Wrapped in MainLayout) */}
-          {/* CRITICAL FIX: We use one parent Route for MainLayout.
-            This ensures the Sidebar doesn't re-render when switching pages.
-          */}
-          <Route element={<MainLayout />}>
-            {/* Root Dashboard Routes */}
-            <Route index element={<Home />} />
-            <Route
-              path="dashboard/local-government"
-              element={withSuspense(LocalGovDashboard)}
-            />
-            <Route
-              path="monitor"
-              element={<SimplePage title="Monitor Pipeline" />}
-            />
-            <Route
-              path="moderate"
-              element={<SimplePage title="Moderate Feedback" />}
-            />
-            <Route path="feedback" element={withSuspense(Feedback)} />
-            <Route path="forecast">
-              <Route index element={withSuspense(Forecast)} />
-              <Route path="actions" element={withSuspense(RecommendedAction)} />
+            {/* --- Protected Routes (Wrapped in MainLayout) --- */}
+            <Route element={<MainLayout />}>
+              
+              {/* Dashboard & Home */}
+              <Route index element={<Home />} />
+              <Route path="dashboard/local-government" element={withSuspense(LocalGovDashboard)} />
+              <Route path="monitor" element={<SimplePage title="Monitor Pipeline" />} />
+              <Route path="moderate" element={<SimplePage title="Moderate Feedback" />} />
+              <Route path="feedback" element={withSuspense(Feedback)} />
+              
+              {/* Forecast & Actions */}
+              <Route path="forecast">
+                <Route index element={withSuspense(Forecast)} />
+                <Route path="actions" element={withSuspense(RecommendedAction)} />
+                <Route path="actions/:id" element={withSuspense(ActionDetail)} />
+              </Route>
+              
+              <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
+              <Route path="reporting" element={withSuspense(ReportingPage)} />
+
+              {/* System Management */}
+              <Route path="logs" element={<SimplePage title="View System Log" />} />
+              <Route path="services" element={<SimplePage title="Manage System Service" />} />
+              <Route path="users" element={<SimplePage title="Manage User" />} />
+              <Route path="account" element={withSuspense(Settings)} />
+
+              {/* Agency Routes */}
+              <Route path="agencies">
+                <Route index element={withSuspense(Agencies)} />
+                <Route path="create" element={withSuspense(AgencyCreate)} />
+              </Route>
+
+              {/* Campaign Routes (From Main Branch) */}
+              <Route path="campaign">
+                <Route index element={withSuspense(Campaign_Dashboard)} />
+                <Route path="create" element={withSuspense(Campaign_Create)} />
+                <Route path=":campaignId" element={withSuspense(Campaign_Activity)} />
+                <Route path=":campaignId/activity/create" element={withSuspense(Campaign_Activity_Create)} />
+                <Route path=":campaignId/activity/:id" element={withSuspense(Campaign_Activity_Detail)} />
+              </Route>
+
+              {/* 404 Page */}
+              <Route path="*" element={<NotFound />} />
+
             </Route>
-            <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
-
-            <Route
-              path="logs"
-              element={<SimplePage title="View System Log" />}
-            />
-            <Route
-              path="services"
-              element={<SimplePage title="Manage System Service" />}
-            />
-            <Route path="users" element={<SimplePage title="Manage User" />} />
-
-            <Route path="account" element={withSuspense(Settings)} />
-
-            {/* Agency Routes */}
-            <Route path="agencies">
-              <Route index element={withSuspense(Agencies)} />
-              <Route path="create" element={withSuspense(AgencyCreate)} />
-            </Route>
-
-            {/* Campaign Routes - Nested under 'campaign' path */}
-            <Route path="campaign">
-              <Route index element={withSuspense(Campaign_Dashboard)} />
-              <Route path="create" element={withSuspense(Campaign_Create)} />
-              <Route
-                path=":campaignId"
-                element={withSuspense(Campaign_Activity)}
-              />
-              <Route
-                path=":campaignId/activity/create"
-                element={withSuspense(Campaign_Activity_Create)}
-              />
-              <Route
-                path=":campaignId/activity/:id"
-                element={withSuspense(Campaign_Activity_Detail)}
-              />
-            </Route>
-
-            <Route path="*" element={<NotFound />} />
-          </Route>
-        </Routes>
-      </Router>
+          </Routes>
+        </Router>
+      </ThemeProvider>
     </UserProvider>
   );
 }
