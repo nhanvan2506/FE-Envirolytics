@@ -42,6 +42,8 @@ const ActionDetail = React.lazy(() => import("../features/forecast/pages/ActionD
 const WhatIfSimulation = React.lazy(() => import("../features/simulation/pages/WhatIfSimulation.tsx"));
 const ReportingPage = React.lazy(() => import("../features/reporting/pages/ReportingPage.tsx"));
 const LandingPage = React.lazy(() => import("../features/public/pages/LandingPage.tsx"));
+const AdminDashboard = React.lazy(() => import("../features/admin/pages/AdminDashboard.tsx"));
+const ManageUsers = React.lazy(() => import("../features/admin/pages/ManageUsers.tsx"));
 
 // --- Components ---
 
@@ -94,17 +96,6 @@ const withSuspense = (
   </Suspense>
 );
 
-function Home() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
-      <p>
-        Welcome to the Envirolytic dashboard. Select a page from the sidebar.
-      </p>
-    </div>
-  );
-}
-
 function SimplePage({ title }: { title: string }) {
   return (
     <div className="p-6">
@@ -141,7 +132,7 @@ function App() {
             <Route element={<MainLayout />}>
               
               {/* Dashboard & Home */}
-              <Route index element={<Home />} />
+              <Route index element={withSuspense(AdminDashboard)} />
               <Route path="dashboard/local-government" element={withSuspense(LocalGovDashboard)} />
               <Route path="monitor" element={<SimplePage title="Monitor Pipeline" />} />
               <Route path="moderate" element={<SimplePage title="Moderate Feedback" />} />
@@ -160,7 +151,7 @@ function App() {
               {/* System Management */}
               <Route path="logs" element={<SimplePage title="View System Log" />} />
               <Route path="services" element={<SimplePage title="Manage System Service" />} />
-              <Route path="users" element={<SimplePage title="Manage User" />} />
+              <Route path="users" element={withSuspense(ManageUsers)} />
               <Route path="account" element={withSuspense(Settings)} />
 
               {/* Agency Routes */}

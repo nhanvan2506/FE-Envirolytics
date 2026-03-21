@@ -16,7 +16,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isSidebarVisible }) => {
   const [loading, setLoading] = useState(false);
 
   // Mocked user role; can be replaced with actual role from context/props
-  const userRole: UserRole = "local_government";
+  const userRole: UserRole = "admin";
 
   // Get navigation sections for the current role
   const navSections = SIDEBAR_ITEMS[userRole];
