@@ -31,7 +31,7 @@ html[data-theme="dark"] {
 .layout {
   display: flex;
   min-height: 100vh;
-  background: var(--bg-primary, #f8fafc);
+  background: var(--bg-primary, #ffffff);
   transition: background-color 0.3s ease;
 }
 

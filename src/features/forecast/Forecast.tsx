@@ -10,22 +10,18 @@ import {
   Line,
   CartesianGrid,
   Legend,
+  AreaChart,
+  Area,
 } from "recharts";
 import { useMemo, useState, useEffect, type ChangeEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import AlertCircle from "lucide-react/dist/esm/icons/alert-circle";
 
 import "./Forecast.css";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
 
 import apiClient from "../../services/apiClient";
 import { normalizeProvinceName } from "../../config/vietnam-province";
-
-// TODO: change these to your real routes (or swap to react-router useNavigate).
-const TAB_ROUTES = {
-  environmentalQuality: "/forecast/environmental-quality",
-  weatherForecast: "/forecast/weather",
-  hazardForecast: "/forecast/hazard",
-};
 
 
 const rainfallData = [
@@ -84,6 +80,50 @@ const historicalAccuracyData = [
   { date: "Fri", predictedAQI: 75, actualAQI: 77 },
   { date: "Sat", predictedAQI: 68, actualAQI: 70 },
   { date: "Sun", predictedAQI: 55, actualAQI: 54 },
+];
+
+// Air Quality Forecast Data (7-day)
+const aqiForecastData = [
+  { day: "Mon", aqi: 45 },
+  { day: "Tue", aqi: 52 },
+  { day: "Wed", aqi: 58 },
+  { day: "Thu", aqi: 65 },
+  { day: "Fri", aqi: 75 },
+  { day: "Sat", aqi: 68 },
+  { day: "Sun", aqi: 55 },
+];
+
+// Hazard Alerts Mock Data
+interface HazardAlert {
+  id: string;
+  type: string;
+  severity: "Critical" | "Warning";
+  date: string;
+  description: string;
+}
+
+const hazardAlerts: HazardAlert[] = [
+  {
+    id: "1",
+    type: "Typhoon",
+    severity: "Critical",
+    date: "2026-03-20 14:30",
+    description: "Typhoon approaching with wind speed up to 150 km/h. Evacuate low-lying areas immediately.",
+  },
+  {
+    id: "2",
+    type: "Flash Flood",
+    severity: "Warning",
+    date: "2026-03-20 12:15",
+    description: "Heavy rainfall expected in the next 6 hours. Flash flood warning for valley regions.",
+  },
+  {
+    id: "3",
+    type: "Air Pollution",
+    severity: "Warning",
+    date: "2026-03-20 10:00",
+    description: "Air quality index reaching hazardous levels. Limit outdoor activities.",
+  },
 ];
 
 const SunIcon = ({ small }: { small?: boolean }) => (
@@ -305,11 +345,6 @@ const Forecast = () => {
     setSelectedHourIndex(0);
   };
 
-  const navigateTab = (path: string) => {
-    // Replace with useNavigate() if using react-router
-    window.location.assign(path);
-  };
-
   const rainProbabilityData = useMemo(() => {
   if (apiRainProb && apiTimestamps) {
     return apiRainProb.slice(0, 24).map((p, idx) => {
@@ -445,30 +480,7 @@ const Forecast = () => {
       {loadingApi && <div className="loading">Loading forecast...</div>}
       {apiError && <div className="error">{apiError}</div>}
 
-      {/* Header Tabs */}
-      <div className="header-tabs" role="navigation" aria-label="Forecast tabs">
-        <span className="tab-title">Forecast</span>
-
-        <button
-          type="button"
-          className="tab"
-          onClick={() => navigateTab(TAB_ROUTES.environmentalQuality)}
-        >
-          Environmental Quality
-        </button>
-
-        <button type="button" className="tab active" aria-current="page">
-          Weather Forecast
-        </button>
-
-        <button
-          type="button"
-          className="tab"
-          onClick={() => navigateTab(TAB_ROUTES.hazardForecast)}
-        >
-          Hazard Forecast
-        </button>
-      </div>
+      
 
       {/* Rain Possibilities Header */}
       <div className="rain-header">
@@ -766,6 +778,56 @@ const Forecast = () => {
           </div>
         </div>
 
+        <div className="air-quality-section">
+          <div className="section-head">
+            <h3 className="air-quality-title">Air Quality Forecast</h3>
+          </div>
+
+          <div className="air-quality-chart">
+            <ResponsiveContainer width="100%" height={250}>
+              <AreaChart
+                data={aqiForecastData}
+                margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
+              >
+                <defs>
+                  <linearGradient id="aqi-gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#FFB74D" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="#FFB74D" stopOpacity={0.1} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                  domain={[0, 100]}
+                />
+                <Tooltip
+                  content={({ active, payload }) =>
+                    active && payload?.length ? (
+                      <div className="aqi-tooltip">AQI: {payload[0].value}</div>
+                    ) : null
+                  }
+                  cursor={false}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="aqi"
+                  stroke="#FFB74D"
+                  strokeWidth={2}
+                  fill="url(#aqi-gradient)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
         <div className="accuracy-section">
           <div className="accuracy-header">
             <h3 className="accuracy-title">Forecast Accuracy Analysis</h3>
@@ -842,7 +904,36 @@ const Forecast = () => {
             ))}
           </div>
         </div>
+        
       </div>
+      {/* Hazard Warnings Section */}
+      {hazardAlerts.length > 0 && (
+        <section className="hazard-section">
+          <h2 className="section-title">Hazard Warnings</h2>
+          <div className="hazard-alerts-container">
+            {hazardAlerts.map((alert) => (
+              <div
+                key={alert.id}
+                className={`alert-card alert-${alert.severity.toLowerCase()}`}
+              >
+                <div className="alert-icon">
+                  <AlertCircle size={20} />
+                </div>
+                <div className="alert-content">
+                  <div className="alert-header">
+                    <h3 className="alert-title">{alert.type}</h3>
+                    <span className={`alert-severity alert-severity-${alert.severity.toLowerCase()}`}>
+                      {alert.severity}
+                    </span>
+                  </div>
+                  <p className="alert-desc">{alert.description}</p>
+                  <span className="alert-date">{alert.date}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
