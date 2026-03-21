@@ -100,7 +100,7 @@ const ActivityCreate: React.FC = () => {
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(e.target.files || []);
-    const maxFileSize = 50 * 1024 * 1024; // 50MB
+    const maxFileSize = 5 * 1024 * 1024; // 5MB
 
     const allowedTypes = [
       "image/jpeg",
@@ -120,7 +120,7 @@ const ActivityCreate: React.FC = () => {
       if (file.size > maxFileSize) {
         setErrors((prev) => ({
           ...prev,
-          files: `File "${file.name}" is too large. Maximum size is 50MB.`,
+          files: `File "${file.name}" is too large. Maximum size is 5MB.`,
         }));
         return;
       }
@@ -487,7 +487,7 @@ const ActivityCreate: React.FC = () => {
                         Click to select files or drag and drop
                       </span>
                       <span className={styles["uploadHint"]}>
-                        Supported: JPG, PNG, GIF, PDF, DOC, XLS (max 50MB each)
+                        Supported: JPG, PNG, GIF, PDF, DOC, XLS (max 5MB each)
                       </span>
                     </label>
                   </div>

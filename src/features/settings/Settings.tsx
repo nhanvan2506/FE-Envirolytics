@@ -13,7 +13,7 @@ import {
   Cell,
 } from "recharts";
 import styles from "./Settings.module.css";
-import avatarPanda from "../../assets/avatar/panda.jpg";
+import avatarPanda from "../../assets/avatar/cow.jpg";
 import apiClient from "../../services/apiClient";
 import { getProvinceName } from "../../config/vietnam-province";
 import UpdateProfileModal from "../../components/modals/UpdateProfileModal";
