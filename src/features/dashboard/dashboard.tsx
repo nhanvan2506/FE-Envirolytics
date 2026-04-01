@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import {
   LineChart,
   Line,
@@ -21,6 +21,9 @@ import WindCompass from "./WindCompass";
 import { format, startOfDay, subDays } from "date-fns";
 import apiClient from "../../services/apiClient";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
+
+// Lazy-load the map component to avoid blocking initial page render
+const WeatherMap = React.lazy(() => import("./WeatherMap"));
 
 const Dashboard: React.FC = () => {
   const [location, setLocation] = useState("Ho Chi Minh City");
@@ -198,6 +201,30 @@ const Dashboard: React.FC = () => {
             onChange={(e) => setSelectedDate(new Date(e.target.value))}
           />
         </div> */}
+      </div>
+
+      {/* Interactive Choropleth Map */}
+      <div className={styles.mapSection}>
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2>Vietnam Weather Map</h2>
+          </div>
+          <Suspense
+            fallback={
+              <div className={styles.mapLoading}>
+                Loading map…
+              </div>
+            }
+          >
+            <WeatherMap
+              currentLocation={location}
+              onLocationSelect={setLocation}
+              airQualityData={airData}
+              weatherData={weatherData}
+              rainfallData={rainfallData}
+            />
+          </Suspense>
+        </div>
       </div>
 
       <div className={styles.dashboardGrid}>

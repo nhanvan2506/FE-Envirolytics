@@ -9,6 +9,7 @@ export default defineConfig({
       // Optimization is now handled by 'esbuild' below.
     }),
   ],
+  assetsInclude: ["**/*.geojson"],
   server: {
     proxy: {
       "/api": {
@@ -36,6 +37,7 @@ export default defineConfig({
           "vendor-mui": ["@mui/material", "@mui/icons-material"],
           "vendor-mui-datepickers": ["@mui/x-date-pickers"],
           "vendor-recharts": ["recharts"],
+          "vendor-leaflet": ["leaflet", "react-leaflet"],
           "vendor-dayjs": ["dayjs"],
           // "vendor-lucide": ["lucide-react"], // Uncomment only if you are using the full library
         },

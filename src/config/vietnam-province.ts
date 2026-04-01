@@ -61,7 +61,7 @@ export const VIETNAM_PROVINCES: Province[] = [
 
   // === CENTRAL HIGHLANDS ===
   { code: 62, name: "Kon Tum", slug: "kon-tum", type: "province" },
-  { code: 81, name: "Gia Lai", slug: "gia-lai", type: "province" },
+  { code: 64, name: "Gia Lai", slug: "gia-lai", type: "province" },
   { code: 66, name: "Dak Lak", slug: "dak-lak", type: "province" },
   { code: 67, name: "Dak Nong", slug: "dak-nong", type: "province" },
   { code: 68, name: "Lam Dong", slug: "lam-dong", type: "province" },
