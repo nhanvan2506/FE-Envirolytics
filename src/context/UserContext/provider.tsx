@@ -2,6 +2,8 @@ import React, { useState, useEffect, type ReactNode } from "react";
 import apiClient from "../../services/apiClient";
 import { UserContext, type UserProfile } from "./context";
 
+const STORAGE_KEY = "envirolytics_user";
+
 export const UserProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -16,6 +18,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
       setError(null);
       const response = await apiClient.get("/auth/users/profile/");
       setUser(response.data as UserProfile);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(response.data));
     } catch (err) {
       // Check if it's a 401 (unauthenticated) - this is normal for first load
       const errorObj = err as Record<string, unknown>;
@@ -27,7 +30,8 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
       if (status === 401 || status === 403) {
         // User is not authenticated - this is expected on first load
         // Don't set error, just leave user as null
-        console.log("User not authenticated yet");
+        setUser(null);
+        localStorage.removeItem(STORAGE_KEY);
       } else {
         // Other errors should be logged
         console.error("Failed to fetch user profile:", err);
@@ -38,16 +42,29 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     }
   };
 
-  // Fetch user on component mount
+  // Initialize from localStorage, then fetch from API
   useEffect(() => {
-    fetchUser();
+    const storedUser = localStorage.getItem(STORAGE_KEY);
+    if (storedUser) {
+      try {
+        setUser(JSON.parse(storedUser));
+        setLoading(false);
+      } catch (e) {
+        localStorage.removeItem(STORAGE_KEY);
+        fetchUser();
+      }
+    } else {
+      fetchUser();
+    }
   }, []);
 
   // Update user profile in context
   const updateUser = (newData: Partial<UserProfile>) => {
     setUser((prevUser) => {
       if (!prevUser) return null;
-      return { ...prevUser, ...newData };
+      const updated = { ...prevUser, ...newData };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      return updated;
     });
   };
 
@@ -55,6 +72,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
   const clearUser = () => {
     setUser(null);
     setError(null);
+    localStorage.removeItem(STORAGE_KEY);
   };
 
   const value = {

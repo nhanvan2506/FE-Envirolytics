@@ -19,20 +19,17 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await apiClient.post("/auth/login/", {
+      await apiClient.post("/auth/login/", {
         username,
         password,
       });
-      console.log("Login successful:", response.data);
 
       // Fetch user profile after successful login to populate context
       await fetchUser();
 
-      // Navigate to home without page reload
+      // Navigate to dashboard
       navigate("/dashboard/local-government", { replace: true });
     } catch (error) {
-      console.error("Login failed:", error);
-
       // Extract error message from backend response
       let errorMessage = "Login failed. Please try again.";
 
@@ -68,8 +65,6 @@ function Login() {
             <img src={full_logo} alt="Envirolytics" />
           </div>
         </Link>
-
-        {/*<div className="login-title">Welcome to</div>*/}
       </div>
 
       <div className="login-right">

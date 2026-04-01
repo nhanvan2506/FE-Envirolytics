@@ -9,6 +9,7 @@ import {
   getProvinceName,
 } from "../../../config/vietnam-province";
 import { getUserDisplayInfo } from "../../../services/userService";
+import apiClient from "../../../services/apiClient";
 
 interface BackendCampaign {
   id: string;
@@ -224,11 +225,6 @@ const Dashboard: React.FC = () => {
     observerRef.current?.disconnect();
   }, []);
 
-  const redirectToLogin = useCallback(() => {
-    // Redirect immediately (you asked this option)
-    navigate("/login", { replace: true });
-  }, [navigate]);
-
   const fetchCampaigns = useCallback(
     async (page: number = 1, append: boolean = false) => {
       // Hard stop after auth failed
@@ -248,38 +244,12 @@ const Dashboard: React.FC = () => {
         setIsLoading(true);
 
         const queryParams = buildQueryParams(page);
-        const url = `/api/campaign/?${queryParams.toString()}`;
+        const url = `/campaign/?${queryParams.toString()}`;
 
-        const response = await fetch(url, { credentials: "include" });
+        // THAY fetch() BẰNG apiClient.get()
+        const response = await apiClient.get<ApiResponse>(url);
+        const data = response.data; // Lấy data trực tiếp từ axios/apiClient
 
-        // Auth failed: stop everything + redirect
-        if (response.status === 401 || response.status === 403) {
-          authBlockedRef.current = true;
-          stopInfiniteScroll();
-          setError("You are not logged in. Redirecting to login...");
-          redirectToLogin();
-          return;
-        }
-
-        // If backend returns HTML (redirect page) or CORS proxy, JSON parsing will fail.
-        const contentType = response.headers.get("content-type") || "";
-        if (!contentType.includes("application/json")) {
-          authBlockedRef.current = true;
-          stopInfiniteScroll();
-          setError("Unexpected response (not JSON). Redirecting to login...");
-          redirectToLogin();
-          return;
-        }
-
-        if (!response.ok) {
-          throw new Error(
-            response.status >= 500
-              ? "Server error. Please try again later."
-              : "Failed to fetch campaigns",
-          );
-        }
-
-        const data: ApiResponse = await response.json();
         const transformed = data.results.map(transformBackendCampaign);
 
         setCampaigns((prev) =>
@@ -295,26 +265,32 @@ const Dashboard: React.FC = () => {
         attemptsRef.current = 0;
         setFetchAttempts(0);
         setError(null);
-      } catch (err) {
+      } catch (err: unknown) {
+        // apiClient already handles 401/403 redirects via interceptor,
+        // but we catch and log network errors here
         const nextAttempt = attemptsRef.current + 1;
         attemptsRef.current = nextAttempt;
         setFetchAttempts(nextAttempt);
 
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Network error. Please try again.",
-        );
-
-        if (nextAttempt >= MAX_FETCH_ATTEMPTS) {
-          stopInfiniteScroll();
+        let errorMsg = "Network error.";
+        if (err instanceof Error) {
+          errorMsg = err.message;
+        } else if (
+          typeof err === "object" &&
+          err !== null &&
+          "message" in err
+        ) {
+          errorMsg = String((err as Record<string, unknown>).message);
         }
+        setError(errorMsg);
+
+        if (nextAttempt >= MAX_FETCH_ATTEMPTS) stopInfiniteScroll();
       } finally {
         inFlightRef.current = false;
         setIsLoading(false);
       }
     },
-    [buildQueryParams, redirectToLogin, stopInfiniteScroll],
+    [buildQueryParams, stopInfiniteScroll],
   );
 
   // Initial load + reload on filter changes
