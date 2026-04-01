@@ -14,7 +14,7 @@ import {
   Area,
 } from "recharts";
 import { useMemo, useState, useEffect, type ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
 import AlertCircle from "lucide-react/dist/esm/icons/alert-circle";
 
 import "./Forecast.css";
@@ -34,14 +34,14 @@ const rainfallData = [
   { time: "18:00", value: 6 },
 ];
 
-const weeklyForecast = [
-  { day: "Tue", chance: 80, weather: "cloudy-rain" },
-  { day: "Wed", chance: 75, weather: "cloudy-rain" },
-  { day: "Thu", chance: 90, weather: "thunder" },
-  { day: "Fri", chance: 70, weather: "cloudy-rain" },
-  { day: "Sat", chance: 60, weather: "cloudy-rain" },
-  { day: "Sun", chance: 55, weather: "cloudy-rain" },
-];
+// const weeklyForecast = [
+//   { day: "Tue", chance: 80, weather: "cloudy-rain" },
+//   { day: "Wed", chance: 75, weather: "cloudy-rain" },
+//   { day: "Thu", chance: 90, weather: "thunder" },
+//   { day: "Fri", chance: 70, weather: "cloudy-rain" },
+//   { day: "Sat", chance: 60, weather: "cloudy-rain" },
+//   { day: "Sun", chance: 55, weather: "cloudy-rain" },
+// ];
 
 const weeklyTemperature = [
   { day: "Mon", high: 32, low: 25 },
@@ -60,17 +60,17 @@ const nearbyCities = [
   { name: "Phan Thiết", chance: 10, weather: "rain" },
 ];
 
-const additionalMetrics = {
-  uvIndex: 8.5,
-  visibility: 10,
-  pressure: 1013,
-  dewPoint: 24,
-  sunrise: "05:45",
-  sunset: "18:20",
-  humidity: 68,
-  windKph: 12,
-  feelsLike: 34,
-};
+// const additionalMetrics = {
+//   uvIndex: 8.5,
+//   visibility: 10,
+//   pressure: 1013,
+//   dewPoint: 24,
+//   sunrise: "05:45",
+//   sunset: "18:20",
+//   humidity: 68,
+//   windKph: 12,
+//   feelsLike: 34,
+// };
 
 const historicalAccuracyData = [
   { date: "Mon", predictedAQI: 45, actualAQI: 48 },
@@ -275,14 +275,14 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
   return null;
 };
 
-type ViewMode = "forecast" | "history";
+// type ViewMode = "forecast" | "history";
 
 const Forecast = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [selectedProvince, setSelectedProvince] = useState("79"); // HCMC
-  const [viewMode, setViewMode] = useState<ViewMode>("forecast");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  // const [viewMode, setViewMode] = useState<ViewMode>("forecast");
+  // const [startDate, setStartDate] = useState("");
+  // const [endDate, setEndDate] = useState("");
 
   // server data
   const [apiTemperature, setApiTemperature] = useState<number[] | null>(null);
@@ -445,8 +445,8 @@ const Forecast = () => {
     ];
   }, [apiTemperature, apiRainProb, apiTimestamps]);
 
-  const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
-  const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
+  // const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
+  // const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
 
   const handleCityQuickJump = (cityName: string) => {
     // Simple heuristic to jump to a province label; adjust mapping to your own data.

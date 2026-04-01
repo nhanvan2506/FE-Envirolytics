@@ -361,14 +361,14 @@ const Feedback: React.FC = () => {
   
       try {
         const response = await apiClient.post("/feedback/", formData, {
-          transformRequest: [(data, headers) => {
+          transformRequest: [(data: any, headers: any) => {
             delete headers["Content-Type"];
             delete headers["content-type"];
             return data;
           }],
         });
   
-        const createdFeedbackId = response.data.id;
+        const createdFeedbackId = (response.data as any).id;
   
         if (imageFile && createdFeedbackId) {
           try {

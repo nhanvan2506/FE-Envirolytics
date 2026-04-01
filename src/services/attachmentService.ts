@@ -90,7 +90,7 @@ export const uploadAttachment = async (
       formData,
       {
         transformRequest: [
-          (data, headers) => {
+          (data: any, headers: any) => {
             // Xoá Content-Type ép cứng (như application/json)
             delete headers["Content-Type"];
             delete headers["content-type"];

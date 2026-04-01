@@ -4,7 +4,7 @@ import X from "lucide-react/dist/esm/icons/x";
 import Upload from "lucide-react/dist/esm/icons/upload";
 import apiClient from "../../services/apiClient";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
-import { useUser, type UserProfile } from "../../context/UserContext";
+import { useUser } from "../../context/UserContext";
 
 interface UpdateProfileModalProps {
   isOpen: boolean;
@@ -165,9 +165,10 @@ const UpdateProfileModal = ({
         region_id: formData.region_id,
       });
 
+      const profileData = profileResponse.data as Record<string, unknown>;
       let latestProfile = {
-        ...profileResponse.data,
-        avatar_url: profileResponse.data.avatar_url || profile.avatar_url,
+        ...profileData,
+        avatar_url: (profileData.avatar_url as string) || profile.avatar_url,
       };
 
       // Update the global UserContext so Header and other components reflect changes
@@ -187,7 +188,7 @@ const UpdateProfileModal = ({
           },
         );
 
-        latestProfile = { ...latestProfile, ...avatarResponse.data };
+        latestProfile = { ...latestProfile, ...(avatarResponse.data as Record<string, unknown>) };
       }
       updateUser(latestProfile);
       onUpdateSuccess(latestProfile);
