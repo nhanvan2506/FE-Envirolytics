@@ -106,9 +106,19 @@ const CampaignCreate: React.FC = () => {
     const files = e.target.files;
     if (!files) return;
 
+    const maxFileSize = 5 * 1024 * 1024; // 5MB
     const newFiles: FilePreview[] = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
+
+      if (file.size > maxFileSize) {
+        setErrors((prev) => ({
+          ...prev,
+          files: `File "${file.name}" is too large. Maximum size is 5MB.`,
+        }));
+        continue;
+      }
+
       const size = (file.size / (1024 * 1024)).toFixed(2); // Convert to MB
 
       newFiles.push({
@@ -118,7 +128,18 @@ const CampaignCreate: React.FC = () => {
       });
     }
 
-    setAttachments((prev) => [...prev, ...newFiles]);
+    if (newFiles.length > 0) {
+      setAttachments((prev) => [...prev, ...newFiles]);
+      if (errors.files) {
+        setErrors((prev) => {
+          const next = { ...prev };
+          delete next.files;
+          return next;
+        });
+      }
+    }
+
+    e.target.value = "";
   };
 
   const removeAttachment = (index: number) => {
@@ -450,10 +471,18 @@ const CampaignCreate: React.FC = () => {
                       Click to upload files
                     </span>
                     <span className={styles["uploadHint"]}>
-                      You can upload multiple files
+                      You can upload multiple files (max 5MB each)
                     </span>
                   </label>
                 </div>
+
+                {errors.files && (
+                  <div className={styles["formGroup"]} style={{ marginTop: '8px', marginBottom: 0 }}>
+                    <span className={styles["errorMessage"]}>
+                      {errors.files}
+                    </span>
+                  </div>
+                )}
 
                 {/* Attachments List */}
                 {attachments.length > 0 && (

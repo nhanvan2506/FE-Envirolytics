@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import {
   LineChart,
   Line,
@@ -18,113 +18,157 @@ import {
 } from "recharts";
 import styles from "./dashboard.module.css";
 import WindCompass from "./WindCompass";
-import { format } from "date-fns";
+import { format, startOfDay, subDays } from "date-fns";
+import apiClient from "../../services/apiClient";
+import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
+
+// Lazy-load the map component to avoid blocking initial page render
+const WeatherMap = React.lazy(() => import("./WeatherMap"));
 
 const Dashboard: React.FC = () => {
   const [location, setLocation] = useState("Ho Chi Minh City");
-  const [airQualityPeriod, setAirQualityPeriod] = useState("Weekly");
-  const [tempPeriod, setTempPeriod] = useState("Monthly");
-  const [humidityPeriod, setHumidityPeriod] = useState("Daily");
-  const [rainfallPeriod, setRainfallPeriod] = useState("Daily");
+  const [airQualityPeriod, setAirQualityPeriod] = useState("Today");
+  const [tempPeriod, setTempPeriod] = useState("Today");
+  const [humidityPeriod, setHumidityPeriod] = useState("Today");
+  const [rainfallPeriod, setRainfallPeriod] = useState("Today");
 
-  // const [selectedDate, setSelectedDate] = useState(new Date());
+  const [weatherData, setWeatherData] = React.useState<Record<string, any>[]>([]);
+  const [airData, setAirData] = React.useState<Record<string, any>[]>([]);
+  const [rainfallData, setRainfallData] = React.useState<Record<string, any>[]>([]);
+  // No custom loading state for now
 
-  // Dữ liệu Air Quality theo giờ trong 7 ngày gần nhất (14/12 → 20/12/2025)
-  // Chỉ lấy các mốc giờ chính: 0h, 6h, 12h, 18h mỗi ngày để biểu đồ không quá dày
-  const airQualityData2 = [
-    { date: "20/12", time: "0:00", PM25: 68, PM10: 48, label: "14/12 0h" },
-    { date: "20/12", time: "01:00", PM25: 82, PM10: 55, label: "14/12 12h" },
-    { date: "20/12", time: "02:00", PM25: 75, PM10: 52, label: "15/12 0h" },
-    { date: "20/12", time: "03:00", PM25: 88, PM10: 60, label: "15/12 12h" },
-    { date: "20/12", time: "04:00", PM25: 62, PM10: 45, label: "16/12 0h" },
-    { date: "20/12", time: "05:00", PM25: 70, PM10: 50, label: "16/12 12h" },
-    { date: "20/12", time: "06:00", PM25: 95, PM10: 68, label: "17/12 0h" },
-    { date: "20/12", time: "07:00", PM25: 105, PM10: 75, label: "17/12 12h" },
-    { date: "18/12", time: "08:00", PM25: 85, PM10: 62, label: "18/12 0h" },
-    { date: "18/12", time: "09:00", PM25: 78, PM10: 55, label: "18/12 12h" },
-    { date: "19/12", time: "10:00", PM25: 72, PM10: 50, label: "19/12 0h" },
-    { date: "19/12", time: "11:00", PM25: 65, PM10: 45, label: "19/12 12h" },
-    { date: "20/12", time: "12:00", PM25: 58, PM10: 40, label: "20/12 0h" },
-    { date: "20/12", time: "13:00", PM25: 75, PM10: 52, label: "Bây giờ" },
-    { date: "20/12", time: "14:00", PM25: 80, PM10: 55, label: "20/12 6h" },
-    { date: "20/12", time: "15:00", PM25: 90, PM10: 60, label: "20/12 12h" },
-    { date: "20/12", time: "16:00", PM25: 100, PM10: 70, label: "20/12 18h" },
-  ];
+  React.useEffect(() => {
+    const fetchDashboardData = async () => {
+      try {
+        const province = VIETNAM_PROVINCES.find((p: Record<string, any>) => p.name === location);
+        const params: Record<string, any> = province ? { region_id: province.code } : {};
+        
+        // Always fetch the maximum selectable period (7 days) for caching
+        params.observed_after = subDays(new Date(), 7).toISOString();
 
-  // Dữ liệu mock chỉ trong ngày 20/12, từ 00:00 đến 16:00 (mỗi 2 giờ một điểm)
-  // Giả sử giờ hiện tại là 12:00 → điểm hiện tại là { time: '12:00', temp: 33 }
-  const temperatureData = [
-    { date: "20/12", time: "00:00", temp: 24, dayName: "Sat" },
-    { date: "20/12", time: "01:00", temp: 23.2, dayName: "Sat" },
-    { date: "20/12", time: "02:00", temp: 22.9, dayName: "Sat" },
-    { date: "20/12", time: "03:00", temp: 22.7, dayName: "Sat" },
-    { date: "20/12", time: "04:00", temp: 22.4, dayName: "Sat" },
-    { date: "20/12", time: "05:00", temp: 21.9, dayName: "Sat" },
-    { date: "20/12", time: "06:00", temp: 22.3, dayName: "Sat" },
-    { date: "20/12", time: "07:00", temp: 22.5, dayName: "Sat" },
-    { date: "20/12", time: "08:00", temp: 23.5, dayName: "Sat" },
-    { date: "20/12", time: "09:00", temp: 24.5, dayName: "Sat" },
-    { date: "20/12", time: "10:00", temp: 25.5, dayName: "Sat" },
-    { date: "20/12", time: "11:00", temp: 26.5, dayName: "Sat" },
-    { date: "20/12", time: "12:00", temp: 27.5, dayName: "Sat" },
-    { date: "20/12", time: "13:00", temp: 28.5, dayName: "Sat" },
-    { date: "20/12", time: "14:00", temp: 29.5, dayName: "Sat" },
-    { date: "20/12", time: "15:00", temp: 29, dayName: "Sat" },
-    { date: "20/12", time: "16:00", temp: 28, dayName: "Sat" },
-  ];
+        const [weatherRes, airRes, rainRes] = await Promise.all([
+          apiClient.get<Record<string, any>>("/weather/", { params }),
+          apiClient.get<Record<string, any>>("/weather/air/", { params }),
+          apiClient.get<Record<string, any>>("/weather/rainfall/", { params }),
+        ]);
 
-  const currentTime = "16:00";
+        setWeatherData(weatherRes.data?.results || weatherRes.data || []);
+        setAirData(airRes.data?.results || airRes.data || []);
+        setRainfallData(rainRes.data?.results || rainRes.data || []);
+      } catch (error) {
+        console.error("Failed to fetch dashboard data:", error);
+      }
+    };
+    fetchDashboardData();
+  }, [location]);
 
-  const dataUpToNow = React.useMemo(() => {
-    const index = temperatureData.findIndex(
-      (item) => item.time === currentTime,
-    );
-    if (index === -1) return temperatureData;
-    return temperatureData.slice(0, index + 1);
-  }, []);
+  const airQualityData2 = React.useMemo(() => {
+    if (!airData.length) return [];
+    
+    let filteredData = airData;
+    if (airQualityPeriod === "Today") {
+      const start = startOfDay(new Date());
+      filteredData = airData.filter(a => new Date(a.observed_at) >= start);
+    }
+
+    return [...filteredData].reverse().map((a: Record<string, any>) => {
+      const d = new Date(a.observed_at);
+      return {
+        date: format(d, "dd/MM"),
+        time: format(d, "HH:mm"),
+        PM25: a.pm2_5 ? Number(a.pm2_5) : 0,
+        PM10: a.pm10 ? Number(a.pm10) : 0,
+        label: format(d, "dd/MM HH:mm"),
+      };
+    });
+  }, [airData, airQualityPeriod]);
+
+  const temperatureData = React.useMemo(() => {
+    if (!weatherData.length) return [];
+    
+    let filteredData = weatherData;
+    if (tempPeriod === "Today") {
+      const start = startOfDay(new Date());
+      filteredData = weatherData.filter(w => new Date(w.observed_at) >= start);
+    }
+    
+    return [...filteredData].reverse().map((w: Record<string, any>) => {
+      const d = new Date(w.observed_at);
+      return {
+        date: format(d, "dd/MM"),
+        time: format(d, "HH:mm"),
+        temp: w.temp_c ? Number(w.temp_c) : 0,
+        dayName: format(d, "EEE"),
+      };
+    });
+  }, [weatherData, tempPeriod]);
+
+  const rainfallChartData = React.useMemo(() => {
+    if (!rainfallData.length) return [];
+    
+    let filteredData = rainfallData;
+    if (rainfallPeriod === "Today") {
+      const start = startOfDay(new Date());
+      filteredData = rainfallData.filter(r => new Date(r.observed_at) >= start);
+    }
+    
+    return [...filteredData].reverse().map((r: Record<string, any>) => {
+      const d = new Date(r.observed_at);
+      return {
+        time: format(d, "HH:mm"),
+        rainfall: r.rainfall_mm ? Number(r.rainfall_mm) : 0,
+      };
+    });
+  }, [rainfallData, rainfallPeriod]);
+
+  const humidityData2 = React.useMemo(() => {
+    if (!weatherData.length) return [];
+    
+    let filteredData = weatherData;
+    if (humidityPeriod === "Today") {
+      const start = startOfDay(new Date());
+      filteredData = weatherData.filter(w => new Date(w.observed_at) >= start);
+    }
+    
+    return [...filteredData].reverse().map((w: Record<string, any>) => {
+      const d = new Date(w.observed_at);
+      return {
+        date: format(d, "dd/MM"),
+        time: format(d, "HH:mm"),
+        humidity: w.humidity_pct ? Number(w.humidity_pct) : 0,
+        dayName: format(d, "EEE"),
+      };
+    });
+  }, [weatherData, humidityPeriod]);
+
+  const dataUpToNow = temperatureData;
 
   const averageTemp = React.useMemo(() => {
-    if (dataUpToNow.length === 0) return 28;
+    if (dataUpToNow.length === 0) return 0;
     const sum = dataUpToNow.reduce((acc, item) => acc + item.temp, 0);
     return Math.round((sum / dataUpToNow.length) * 10) / 10;
   }, [dataUpToNow]);
 
-  // Rainfall Data
-  const rainfallData = [
-    { time: "0:00", rainfall: 5 },
-    { time: "3:00", rainfall: 0 },
-    { time: "6:00", rainfall: 18 },
-    { time: "9:00", rainfall: 12 },
-    { time: "12:00", rainfall: 8 },
-    { time: "15:00", rainfall: 0 },
-    { time: "18:00", rainfall: 14 },
-  ];
+  const current = weatherData[0] || {};
+  const uvIndex = current.uv ? Number(current.uv) : 0;
+  const windSpeed = current.wind_speed_mps ? Number(current.wind_speed_mps) : 0;
+  const windGust = current.wind_gust_mps ? Number(current.wind_gust_mps) : 0;
+  const windDirection = current.wind_dir_deg != null ? `${current.wind_dir_deg}°` : "N/A";
+  const currentHumidity = current.humidity_pct ? Number(current.humidity_pct) : 0;
+  const totalRainfall = Number(rainfallChartData.reduce((acc, item) => acc + item.rainfall, 0).toFixed(2));
 
-  // Dữ liệu mẫu: Độ ẩm theo giờ trong 7 ngày gần nhất (từ 14/12 đến 20/12/2025)
-  // Chỉ lấy một số giờ chính để biểu đồ dễ đọc: 0h, 6h, 12h, 18h mỗi ngày
-  const humidityData2 = [
-    { date: "14/12", time: "0:00", humidity: 82, dayName: "Sun" },
-    { date: "14/12", time: "12:00", humidity: 68, dayName: "Sun" },
-    { date: "15/12", time: "0:00", humidity: 85, dayName: "Mon" },
-    { date: "15/12", time: "12:00", humidity: 72, dayName: "Mon" },
-    { date: "16/12", time: "0:00", humidity: 80, dayName: "Tue" },
-    { date: "16/12", time: "12:00", humidity: 65, dayName: "Tue" },
-    { date: "17/12", time: "0:00", humidity: 88, dayName: "Wed" },
-    { date: "17/12", time: "12:00", humidity: 70, dayName: "Wed" },
-    { date: "18/12", time: "0:00", humidity: 83, dayName: "Thu" },
-    { date: "18/12", time: "12:00", humidity: 75, dayName: "Thu" },
-    { date: "19/12", time: "0:00", humidity: 81, dayName: "Fri" },
-    { date: "19/12", time: "12:00", humidity: 73, dayName: "Fri" },
-    { date: "20/12", time: "0:00", humidity: 78, dayName: "Sat" },
-    { date: "20/12", time: "12:00", humidity: 70, dayName: "Sat" }, // ← Hôm nay, giờ hiện tại (giả sử 12:00)
-  ];
-
-  const uvIndex = 8;
-  const windSpeed = 8;
-  const windGust = 15;
-  const windDirection = "55°SW";
-  const currentHumidity = 70;
-  const totalRainfall = 50;
+  let uvWarningTitle = "";
+  let uvWarningDesc = "";
+  if (uvIndex < 3) {
+    uvWarningTitle = "Low";
+    uvWarningDesc = "No protection needed. You can safely stay outside using minimal sun protection.";
+  } else if (uvIndex < 8) {
+    uvWarningTitle = "Moderate to High";
+    uvWarningDesc = "Protection needed. Seek shade during late morning through mid-afternoon. When outside, generously apply broad-spectrum SPF-15 or higher sunscreen on exposed skin, and wear protective clothing, a wide-brimmed hat, and sunglasses.";
+  } else {
+    uvWarningTitle = "Very High to Extreme";
+    uvWarningDesc = "Extra protection needed. Be careful outside, especially during late morning through mid-afternoon. If your shadow is shorter than you, seek shade and wear protective clothing, a wide-brimmed hat, and sunglasses, and generously apply a minimum of SPF-15, broad-spectrum sunscreen on exposed skin.";
+  }
 
   return (
     <div className={styles.dashboardContainer}>
@@ -135,9 +179,11 @@ const Dashboard: React.FC = () => {
             value={location}
             onChange={(e) => setLocation(e.target.value)}
           >
-            <option>Ho Chi Minh City</option>
-            <option>Ha Noi</option>
-            <option>Da Nang</option>
+            {VIETNAM_PROVINCES.map((p: Record<string, any>) => (
+              <option key={p.code} value={p.name}>
+                {p.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -155,6 +201,30 @@ const Dashboard: React.FC = () => {
             onChange={(e) => setSelectedDate(new Date(e.target.value))}
           />
         </div> */}
+      </div>
+
+      {/* Interactive Choropleth Map */}
+      <div className={styles.mapSection}>
+        <div className={styles.card}>
+          <div className={styles.cardHeader}>
+            <h2>Vietnam Weather Map</h2>
+          </div>
+          <Suspense
+            fallback={
+              <div className={styles.mapLoading}>
+                Loading map…
+              </div>
+            }
+          >
+            <WeatherMap
+              currentLocation={location}
+              onLocationSelect={setLocation}
+              airQualityData={airData}
+              weatherData={weatherData}
+              rainfallData={rainfallData}
+            />
+          </Suspense>
+        </div>
       </div>
 
       <div className={styles.dashboardGrid}>
@@ -428,7 +498,7 @@ const Dashboard: React.FC = () => {
               onChange={(e) => setHumidityPeriod(e.target.value)}
               className={styles.periodSelect}
             >
-              <option>Daily</option>
+              <option>Today</option>
               <option>Weekly</option>
             </select>
           </div>
@@ -532,9 +602,9 @@ const Dashboard: React.FC = () => {
           </div>
           <div className={styles.uvContent}>
             <div className={styles.uvInfo}>
-              <div className={styles.uvCurrent}>Current UV Index {uvIndex}</div>
+              <div className={styles.uvCurrent}>Current UV Index: {uvIndex} ({uvWarningTitle})</div>
               <div className={styles.uvWarning}>
-                Very high, you should stay in house to 4pm
+                {uvWarningDesc}
               </div>
             </div>
             <div className={styles.uvSlider}>
@@ -560,7 +630,7 @@ const Dashboard: React.FC = () => {
               onChange={(e) => setRainfallPeriod(e.target.value)}
               className={styles.periodSelect}
             >
-              <option>Daily</option>
+              <option>Today</option>
               <option>Weekly</option>
             </select>
           </div>
@@ -569,7 +639,7 @@ const Dashboard: React.FC = () => {
             <span className={styles.currentNumber}>{totalRainfall}mm</span>
           </div>
           <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={rainfallData}>
+            <BarChart data={rainfallChartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis
                 dataKey="time"
@@ -579,7 +649,7 @@ const Dashboard: React.FC = () => {
               <YAxis stroke="#666" style={{ fontSize: "11px" }} />
               <Tooltip />
               <Bar dataKey="rainfall" radius={[8, 8, 0, 0]}>
-                {rainfallData.map((entry, index) => (
+                {rainfallChartData.map((entry, index) => (
                   <Cell
                     key={`cell-${index}`}
                     fill={entry.time === "12:00" ? "#ED8936" : "#48BB78"}

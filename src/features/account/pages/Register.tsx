@@ -51,10 +51,12 @@ export default function Register() {
       !formData.email ||
       !formData.password ||
       !formData.first_name ||
-      !formData.last_name
+      !formData.last_name ||
+      !formData.phone ||
+      !formData.region_id
     ) {
       setError(
-        "Username, email, password, first name, and last name are required.",
+        "Username, email, password, first name, last name, phone, and location are required.",
       );
       setLoading(false);
       return;

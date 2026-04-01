@@ -52,6 +52,39 @@
   width: 100%;
 }
 
+/* Map Section */
+.mapSection {
+  margin-bottom: 24px;
+}
+
+.mapLoading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 450px;
+  background: linear-gradient(135deg, #f0faf5 0%, #e8f4f0 100%);
+  border-radius: 12px;
+  color: #1B7B4F;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 10px;
+}
+
+.mapLoading::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border: 3px solid #d4edda;
+  border-top-color: #1B7B4F;
+  border-radius: 50%;
+  animation: mapSpin 0.8s linear infinite;
+}
+
+@keyframes mapSpin {
+  to { transform: rotate(360deg); }
+}
+
 /* Card Styles */
 .card {
   background: var(--bg-card, #ffffff);

@@ -200,10 +200,11 @@
 .cat-Forecast { background:#f3e8ff; color:#6b21a8; }
 
 .postImage {
-  width:100%;
-  border-radius:12px;
-  max-height:420px;
-  object-fit:cover;
+  max-width: 100%;
+  width: auto;
+  border-radius: 12px;
+  max-height: 420px;
+  object-fit: contain;
 }
 
 .postFooter {
