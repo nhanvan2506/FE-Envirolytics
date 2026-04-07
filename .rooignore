@@ -1,0 +1,11 @@
+# Chặn Roo Cline truy cập thông tin nhạy cảm
+.env
+.env.*
+*.pem
+*.key
+*.tfstate*
+*.tfvars
+secrets/
+**/.venv/
+**/nifi/logs/
+**/postgres/data/
