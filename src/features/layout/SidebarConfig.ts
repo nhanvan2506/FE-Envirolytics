@@ -1,168 +1,153 @@
-import home from "../../assets/home.svg";
-import monitor from "../../assets/monitor.svg";
-import systemlog from "../../assets/systemlog.svg";
-import managesystem from "../../assets/managesystem.svg";
-import manageuser from "../../assets/manageuser.svg";
-import account from "../../assets/account.svg";
-import feedback from "../../assets/feedback.svg";
-import forecast from "../../assets/forecast.svg";
-import campaign from "../../assets/campaign.svg";
+import account from '../../assets/account.svg';
+import campaign from '../../assets/campaign.svg';
+import feedback from '../../assets/feedback.svg';
+import forecast from '../../assets/forecast.svg';
+import home from '../../assets/home.svg';
+import managesystem from '../../assets/managesystem.svg';
+import manageuser from '../../assets/manageuser.svg';
+import monitor from '../../assets/monitor.svg';
+import systemlog from '../../assets/systemlog.svg';
+import type { AppUserRole } from '../../lib/rbac';
 
-export type UserRole = "local_government" | "admin" | "citizen";
+export type UserRole = AppUserRole;
 
 export interface NavItem {
-  label: string;
-  path: string;
-  icon: string;
+    label: string;
+    path: string;
+    icon: string;
 }
 
 export interface NavSection {
-  sectionTitle: string;
-  items: NavItem[];
+    sectionTitle: string;
+    items: NavItem[];
 }
 
 export interface RoleNavConfig {
-  local_government: NavSection[];
-  admin: NavSection[];
-  citizen: NavSection[];
+    local_government: NavSection[];
+    admin: NavSection[];
+    citizen: NavSection[];
 }
 
 export const SIDEBAR_ITEMS: RoleNavConfig = {
-  local_government: [
-    {
-      sectionTitle: "MENU",
-      items: [
+    local_government: [
         {
-          label: "Dashboard",
-          path: "/dashboard/local-government",
-          icon: home,
+            sectionTitle: 'MENU',
+            items: [
+                {
+                    label: 'Dashboard',
+                    path: '/dashboard/local-government',
+                    icon: home,
+                },
+                {
+                    label: 'Feedback Page',
+                    path: '/feedback',
+                    icon: feedback,
+                },
+                {
+                    label: 'Forecast',
+                    path: '/forecast',
+                    icon: forecast,
+                },
+                {
+                    label: 'Campaign & Activity',
+                    path: '/campaign',
+                    icon: campaign,
+                },
+                {
+                    label: 'Agencies',
+                    path: '/agencies',
+                    icon: managesystem,
+                },
+                {
+                    label: 'What-If Simulation',
+                    path: '/simulation',
+                    icon: monitor,
+                },
+                {
+                    label: 'Reporting',
+                    path: '/reporting',
+                    icon: systemlog,
+                },
+            ],
         },
         {
-          label: "Feedback Page",
-          path: "/feedback",
-          icon: feedback,
+            sectionTitle: 'OTHERS',
+            items: [
+                {
+                    label: 'Account Setting',
+                    path: '/account',
+                    icon: account,
+                },
+            ],
+        },
+    ],
+    admin: [
+        {
+            sectionTitle: 'MENU',
+            items: [
+                {
+                    label: 'Admin Dashboard',
+                    path: '/admin',
+                    icon: home,
+                },
+                {
+                    label: 'Manage User',
+                    path: '/users',
+                    icon: manageuser,
+                },
+            ],
         },
         {
-          label: "Forecast",
-          path: "/forecast",
-          icon: forecast,
+            sectionTitle: 'OTHERS',
+            items: [
+                {
+                    label: 'Account Setting',
+                    path: '/account',
+                    icon: account,
+                },
+            ],
+        },
+    ],
+    citizen: [
+        {
+            sectionTitle: 'MENU',
+            items: [
+                {
+                    label: 'Dashboard',
+                    path: '/dashboard/local-government',
+                    icon: home,
+                },
+                {
+                    label: 'Feedback Page',
+                    path: '/feedback',
+                    icon: feedback,
+                },
+                {
+                    label: 'Forecast',
+                    path: '/forecast',
+                    icon: forecast,
+                },
+                {
+                    label: 'Campaign & Activity',
+                    path: '/campaign',
+                    icon: campaign,
+                },
+                {
+                    label: 'Agencies',
+                    path: '/agencies',
+                    icon: managesystem,
+                },
+            ],
         },
         {
-          label: "Campaign & Activity",
-          path: "/campaign",
-          icon: campaign,
+            sectionTitle: 'OTHERS',
+            items: [
+                {
+                    label: 'Account Setting',
+                    path: '/account',
+                    icon: account,
+                },
+            ],
         },
-        {
-          label: "Agencies",
-          path: "/agencies",
-          icon: managesystem,
-        },
-        {
-          label: "What-If Simulation",
-          path: "/simulation",
-          icon: monitor,
-        },
-        {
-          label: "Reporting",
-          path: "/reporting",
-          icon: systemlog,
-        },
-      ],
-    },
-    {
-      sectionTitle: "OTHERS",
-      items: [
-        {
-          label: "Account Setting",
-          path: "/account",
-          icon: account,
-        },
-      ],
-    },
-  ],
-  admin: [
-    {
-      sectionTitle: "MENU",
-      items: [
-        {
-          label: "Main Page",
-          path: "/",
-          icon: home,
-        },
-        
-        {
-          label: "Monitor Pipeline",
-          path: "/monitor",
-          icon: monitor,
-        },
-        {
-          label: "Manage User",
-          path: "/users",
-          icon: manageuser,
-        },
-        {
-          label: "Manage System Service",
-          path: "/services",
-          icon: managesystem,
-        },
-        {
-          label: "View System Log",
-          path: "/logs",
-          icon: systemlog,
-        },
-      ],
-    },
-    {
-      sectionTitle: "OTHERS",
-      items: [
-        {
-          label: "Account Setting",
-          path: "/account",
-          icon: account,
-        },
-      ],
-    },
-  ],
-  citizen: [
-    {
-      sectionTitle: "MENU",
-      items: [
-        {
-          label: "Dashboard",
-          path: "/",
-          icon: home,
-        },
-        {
-          label: "Feedback Page",
-          path: "/feedback",
-          icon: feedback,
-        },
-        {
-          label: "Forecast",
-          path: "/forecast",
-          icon: forecast,
-        },
-        {
-          label: "Campaign & Activity",
-          path: "/campaign",
-          icon: campaign,
-        },
-        {
-          label: "Agencies",
-          path: "/agencies",
-          icon: managesystem,
-        },
-      ],
-    },
-    {
-      sectionTitle: "OTHERS",
-      items: [
-        {
-          label: "Account Setting",
-          path: "/account",
-          icon: account,
-        },
-      ],
-    },
-  ],
+    ],
 };

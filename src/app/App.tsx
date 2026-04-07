@@ -1,245 +1,353 @@
-import "./App.css";
-import React, { Suspense } from "react";
+import React, { Suspense, type ReactNode } from 'react';
 import {
-  BrowserRouter as Router,
-  Routes,
-  Route,
-  Navigate,
-  Outlet,
-} from "react-router-dom";
-import { ThemeProvider } from "../context/ThemeContext";
-import Login from "../features/account/pages/Login.tsx";
-import Register from "../features/account/pages/Register.tsx";
-import MainLayout from "../features/layout/MainLayout";
-import { UserProvider, useUser } from "../context/UserContext/index";
+    Navigate,
+    Outlet,
+    Route,
+    BrowserRouter as Router,
+    Routes,
+} from 'react-router-dom';
+import { ThemeProvider } from '../context/ThemeContext';
+import { UserProvider, useUser } from '../context/UserContext/index';
+import Login from '../features/account/pages/Login.tsx';
+import Register from '../features/account/pages/Register.tsx';
+import MainLayout from '../features/layout/MainLayout';
+import {
+    ALL_APP_ROLES,
+    getDefaultRouteForRole,
+    getUserRole,
+    hasResolvedUserRole,
+    hasRole,
+    type AppUserRole,
+} from '../lib/rbac';
+import './App.css';
 
 // --- Lazy Load Components ---
 const Campaign_Dashboard = React.lazy(
-  () => import("../features/campaign/pages/Dashboard.tsx"),
+    () => import('../features/campaign/pages/Dashboard.tsx')
 );
 const LocalGovDashboard = React.lazy(
-  () => import("../features/dashboard/dashboard.tsx"),
+    () => import('../features/dashboard/dashboard.tsx')
 );
 const Campaign_Activity = React.lazy(
-  () => import("../features/campaign/pages/Activity.tsx"),
+    () => import('../features/campaign/pages/Activity.tsx')
 );
 const Campaign_Activity_Create = React.lazy(
-  () => import("../features/campaign/pages/ActivityCreate.tsx"),
+    () => import('../features/campaign/pages/ActivityCreate.tsx')
 );
 const Campaign_Activity_Detail = React.lazy(
-  () => import("../features/campaign/pages/ActivityDetail.tsx"),
+    () => import('../features/campaign/pages/ActivityDetail.tsx')
 );
 const Campaign_Create = React.lazy(
-  () => import("../features/campaign/pages/CampaignCreate.tsx"),
+    () => import('../features/campaign/pages/CampaignCreate.tsx')
 );
 const Agencies = React.lazy(
-  () => import("../features/agencies/pages/Agencies"),
+    () => import('../features/agencies/pages/Agencies')
 );
 const AgencyCreate = React.lazy(
-  () => import("../features/agencies/pages/AgencyCreate"),
+    () => import('../features/agencies/pages/AgencyCreate')
 );
 const Feedback = React.lazy(
-  () => import("../features/feedback/pages/Feedback"),
+    () => import('../features/feedback/pages/Feedback')
 );
-const Settings = React.lazy(() => import("../features/settings/Settings"));
-const Forecast = React.lazy(() => import("../features/forecast/Forecast.tsx"));
+const Settings = React.lazy(() => import('../features/settings/Settings'));
+const Forecast = React.lazy(() => import('../features/forecast/Forecast.tsx'));
 const RecommendedAction = React.lazy(
-  () => import("../features/forecast/pages/RecommendedAction.tsx"),
+    () => import('../features/forecast/pages/RecommendedAction.tsx')
 );
 const WhatIfSimulation = React.lazy(
-  () => import("../features/simulation/pages/WhatIfSimulation.tsx"),
+    () => import('../features/simulation/pages/WhatIfSimulation.tsx')
 );
 const LandingPage = React.lazy(
-  () => import("../features/public/pages/LandingPage.tsx"),
+    () => import('../features/public/pages/LandingPage.tsx')
+);
+const ReportingPage = React.lazy(
+    () => import('../features/reporting/pages/ReportingPage.tsx')
+);
+const AdminDashboard = React.lazy(
+    () => import('../features/admin/pages/AdminDashboard.tsx')
+);
+const ManageUsers = React.lazy(
+    () => import('../features/admin/pages/ManageUsers.tsx')
+);
+const ActionDetail = React.lazy(
+    () => import('../features/forecast/pages/ActionDetail.tsx')
 );
 
 // --- Components ---
 
 function PageLoader() {
-  return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        height: "100%",
-        minHeight: "400px",
-        color: "#666",
-      }}
-    >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: "12px",
-        }}
-      >
+    return (
         <div
-          className="spinner"
-          style={{
-            width: "40px",
-            height: "40px",
-            border: "3px solid #e0e0e0",
-            borderTopColor: "#4caf50",
-            borderRadius: "50%",
-          }}
-        />
-        <span>Loading...</span>
-        <style>{` .spinner { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } `}</style>
-      </div>
-    </div>
-  );
+            style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '100%',
+                minHeight: '400px',
+                color: '#666',
+            }}
+        >
+            <div
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    gap: '12px',
+                }}
+            >
+                <div
+                    className="spinner"
+                    style={{
+                        width: '40px',
+                        height: '40px',
+                        border: '3px solid #e0e0e0',
+                        borderTopColor: '#4caf50',
+                        borderRadius: '50%',
+                    }}
+                />
+                <span>Loading...</span>
+                <style>{` .spinner { animation: spin 1s linear infinite; } @keyframes spin { to { transform: rotate(360deg); } } `}</style>
+            </div>
+        </div>
+    );
 }
 
 // Helper to wrap components in Suspense automatically
 const withSuspense = (
-  Component:
-    | React.LazyExoticComponent<React.ComponentType>
-    | React.ComponentType,
+    Component:
+        | React.LazyExoticComponent<React.ComponentType>
+        | React.ComponentType
 ) => (
-  <Suspense fallback={<PageLoader />}>
-    <Component />
-  </Suspense>
+    <Suspense fallback={<PageLoader />}>
+        <Component />
+    </Suspense>
 );
 
-function Home() {
-  return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
-      <p>
-        Welcome to the Envirolytic dashboard. Select a page from the sidebar.
-      </p>
-    </div>
-  );
-}
+function RoleBasedHome() {
+    const { user, loading } = useUser();
+    const role = getUserRole(user);
+    const defaultRoute = getDefaultRouteForRole(role);
 
-function SimplePage({ title }: { title: string }) {
-  return (
-    <div className="p-6">
-      <h2 className="text-xl font-bold mb-4">{title}</h2>
-      <p>
-        This is a placeholder page for "{title}". Replace with real components.
-      </p>
-    </div>
-  );
+    if (loading) {
+        return <PageLoader />;
+    }
+
+    if (!user || !hasResolvedUserRole(user) || !defaultRoute) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return <Navigate to={defaultRoute} replace />;
 }
 
 function NotFound() {
-  return (
-    <div className="p-6 text-center text-red-500 font-bold">
-      404 - Page not found
-    </div>
-  );
+    return (
+        <div className="p-6 text-center text-red-500 font-bold">
+            404 - Page not found
+        </div>
+    );
 }
 
 // --- Protected Route Component ---
 
-const ProtectedRoute = () => {
-  const { user, loading } = useUser();
-
-  // Chờ check token xong mới quyết định render
-  if (loading) return <PageLoader />;
-
-  // Nếu không có user -> Đá thẳng về login
-  if (!user) return <Navigate to="/login" replace />;
-
-  return <Outlet />;
+type RoleGuardProps = {
+    allowedRoles: AppUserRole[];
+    children: ReactNode;
 };
+
+const ProtectedRoute = () => {
+    const { user, loading } = useUser();
+
+    if (loading) return <PageLoader />;
+    if (!user) return <Navigate to="/login" replace />;
+
+    return <Outlet />;
+};
+
+const RoleGuard: React.FC<RoleGuardProps> = ({ allowedRoles, children }) => {
+    const { user, loading } = useUser();
+    const role = getUserRole(user);
+    const defaultRoute = getDefaultRouteForRole(role);
+
+    if (loading) {
+        return <PageLoader />;
+    }
+
+    if (!user || !hasResolvedUserRole(user)) {
+        return <Navigate to="/login" replace />;
+    }
+
+    if (!hasRole(role, allowedRoles)) {
+        if (!defaultRoute) {
+            return <Navigate to="/login" replace />;
+        }
+
+        return <Navigate to={defaultRoute} replace />;
+    }
+
+    return <>{children}</>;
+};
+
+const withRoleGuard = (
+    Component:
+        | React.LazyExoticComponent<React.ComponentType>
+        | React.ComponentType,
+    allowedRoles: AppUserRole[]
+) => (
+    <RoleGuard allowedRoles={allowedRoles}>{withSuspense(Component)}</RoleGuard>
+);
 
 // --- Main App ---
 
 function App() {
-  return (
-    <UserProvider>
-      <ThemeProvider>
-        <Router>
-          <Routes>
-            {/* Public Routes */}
-            <Route path="/landing" element={withSuspense(LandingPage)} />
-            <Route path="/login" element={<Login />} />
-            <Route path="/register" element={<Register />} />
+    return (
+        <UserProvider>
+            <ThemeProvider>
+                <Router>
+                    <Routes>
+                        {/* Public Routes */}
+                        <Route
+                            path="/landing"
+                            element={withSuspense(LandingPage)}
+                        />
+                        <Route path="/login" element={<Login />} />
+                        <Route path="/register" element={<Register />} />
 
-            {/* Protected Routes (Wrapped in ProtectedRoute -> MainLayout) */}
-            <Route element={<ProtectedRoute />}>
-              <Route element={<MainLayout />}>
-                {/* Root Dashboard Routes */}
-                <Route index element={<Home />} />
-                <Route
-                  path="dashboard/local-government"
-                  element={withSuspense(LocalGovDashboard)}
-                />
-                <Route
-                  path="monitor"
-                  element={<SimplePage title="Monitor Pipeline" />}
-                />
-                <Route
-                  path="moderate"
-                  element={<SimplePage title="Moderate Feedback" />}
-                />
-                <Route path="feedback" element={withSuspense(Feedback)} />
-                <Route path="forecast">
-                  <Route index element={withSuspense(Forecast)} />
-                  <Route
-                    path="actions"
-                    element={withSuspense(RecommendedAction)}
-                  />
-                </Route>
-                <Route
-                  path="simulation"
-                  element={withSuspense(WhatIfSimulation)}
-                />
+                        {/* Protected Routes (Wrapped in ProtectedRoute -> MainLayout) */}
+                        <Route element={<ProtectedRoute />}>
+                            <Route element={<MainLayout />}>
+                                <Route index element={<RoleBasedHome />} />
+                                <Route
+                                    path="dashboard/local-government"
+                                    element={withRoleGuard(LocalGovDashboard, [
+                                        'citizen',
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route
+                                    path="feedback"
+                                    element={withRoleGuard(Feedback, [
+                                        'citizen',
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route path="forecast">
+                                    <Route
+                                        index
+                                        element={withRoleGuard(Forecast, [
+                                            'citizen',
+                                            'local_government',
+                                        ])}
+                                    />
+                                    <Route
+                                        path="actions"
+                                        element={withRoleGuard(
+                                            RecommendedAction,
+                                            ['local_government']
+                                        )}
+                                    />
+                                    <Route
+                                        path="actions/:id"
+                                        element={withRoleGuard(ActionDetail, [
+                                            'local_government',
+                                        ])}
+                                    />
+                                </Route>
+                                <Route
+                                    path="simulation"
+                                    element={withRoleGuard(WhatIfSimulation, [
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route
+                                    path="reporting"
+                                    element={withRoleGuard(ReportingPage, [
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route
+                                    path="account"
+                                    element={withRoleGuard(
+                                        Settings,
+                                        ALL_APP_ROLES
+                                    )}
+                                />
+                                <Route
+                                    path="admin"
+                                    element={withRoleGuard(AdminDashboard, [
+                                        'admin',
+                                    ])}
+                                />
+                                <Route
+                                    path="users"
+                                    element={withRoleGuard(ManageUsers, [
+                                        'admin',
+                                    ])}
+                                />
 
-                <Route
-                  path="logs"
-                  element={<SimplePage title="View System Log" />}
-                />
-                <Route
-                  path="services"
-                  element={<SimplePage title="Manage System Service" />}
-                />
-                <Route
-                  path="users"
-                  element={<SimplePage title="Manage User" />}
-                />
+                                {/* Agency Routes */}
+                                <Route path="agencies">
+                                    <Route
+                                        index
+                                        element={withRoleGuard(Agencies, [
+                                            'citizen',
+                                            'local_government',
+                                        ])}
+                                    />
+                                    <Route
+                                        path="create"
+                                        element={withRoleGuard(AgencyCreate, [
+                                            'local_government',
+                                        ])}
+                                    />
+                                </Route>
 
-                <Route path="account" element={withSuspense(Settings)} />
+                                {/* Campaign Routes - Nested under 'campaign' path */}
+                                <Route path="campaign">
+                                    <Route
+                                        index
+                                        element={withRoleGuard(
+                                            Campaign_Dashboard,
+                                            ['citizen', 'local_government']
+                                        )}
+                                    />
+                                    <Route
+                                        path="create"
+                                        element={withRoleGuard(
+                                            Campaign_Create,
+                                            ['local_government']
+                                        )}
+                                    />
+                                    <Route
+                                        path=":campaignId"
+                                        element={withRoleGuard(
+                                            Campaign_Activity,
+                                            ['citizen', 'local_government']
+                                        )}
+                                    />
+                                    <Route
+                                        path=":campaignId/activity/create"
+                                        element={withRoleGuard(
+                                            Campaign_Activity_Create,
+                                            ['local_government']
+                                        )}
+                                    />
+                                    <Route
+                                        path=":campaignId/activity/:id"
+                                        element={withRoleGuard(
+                                            Campaign_Activity_Detail,
+                                            ['citizen', 'local_government']
+                                        )}
+                                    />
+                                </Route>
 
-                {/* Agency Routes */}
-                <Route path="agencies">
-                  <Route index element={withSuspense(Agencies)} />
-                  <Route path="create" element={withSuspense(AgencyCreate)} />
-                </Route>
-
-                {/* Campaign Routes - Nested under 'campaign' path */}
-                <Route path="campaign">
-                  <Route index element={withSuspense(Campaign_Dashboard)} />
-                  <Route
-                    path="create"
-                    element={withSuspense(Campaign_Create)}
-                  />
-                  <Route
-                    path=":campaignId"
-                    element={withSuspense(Campaign_Activity)}
-                  />
-                  <Route
-                    path=":campaignId/activity/create"
-                    element={withSuspense(Campaign_Activity_Create)}
-                  />
-                  <Route
-                    path=":campaignId/activity/:id"
-                    element={withSuspense(Campaign_Activity_Detail)}
-                  />
-                </Route>
-
-                <Route path="*" element={<NotFound />} />
-              </Route>
-            </Route>
-          </Routes>
-        </Router>
-      </ThemeProvider>
-    </UserProvider>
-  );
+                                <Route path="*" element={<NotFound />} />
+                            </Route>
+                        </Route>
+                    </Routes>
+                </Router>
+            </ThemeProvider>
+        </UserProvider>
+    );
 }
 
 export default App;
