@@ -7,6 +7,7 @@ import account from "../../assets/account.svg";
 import feedback from "../../assets/feedback.svg";
 import forecast from "../../assets/forecast.svg";
 import campaign from "../../assets/campaign.svg";
+import save from "../../assets/save.svg";
 
 export type UserRole = "local_government" | "admin" | "citizen";
 
@@ -73,6 +74,11 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
       sectionTitle: "OTHERS",
       items: [
         {
+          label: "Local Storage",
+          path: "/saved-scenario",
+          icon: save,
+        },
+        {
           label: "Account Setting",
           path: "/account",
           icon: account,
@@ -99,6 +105,11 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
           label: "Manage User",
           path: "/users",
           icon: manageuser,
+        },
+        {
+          label: "Approve Feedback",
+          path: "/approve-feedback",
+          icon: feedback,
         },
         {
           label: "Manage System Service",

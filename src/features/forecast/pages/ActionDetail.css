@@ -58,6 +58,41 @@
   border-bottom: 2px solid #e8e8e8;
 }
 
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.save-btn {
+  font-family: "Poppins", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  background-color: #1b7b4f;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.save-btn:hover {
+  background-color: #165b3f;
+  transform: translateY(-2px);
+}
+
+.save-btn:active {
+  background-color: #0f4030;
+  transform: translateY(0);
+}
+
 .detail-title {
   font-family: "Poppins", sans-serif;
   font-size: 36px;

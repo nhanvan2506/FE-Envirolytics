@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   LineChart,
   Line,
@@ -190,6 +190,26 @@ const AdminDashboard: React.FC = () => {
   } | null>(null);
   const [userTrendPeriod, setUserTrendPeriod] = useState('6 Months');
 
+  const formatLastUpdated = (date: Date): string => {
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const day = date.getDate();
+    const month = date.getMonth() + 1;
+    const year = date.getFullYear();
+    return `${hours}:${minutes}, ${day}/${month}/${year}`;
+  };
+
+  const [lastUpdated, setLastUpdated] = useState<string>(() => formatLastUpdated(new Date()));
+
+  useEffect(() => {
+    // Update every minute
+    const interval = setInterval(() => {
+      setLastUpdated(formatLastUpdated(new Date()));
+    }, 60000);
+
+    return () => clearInterval(interval);
+  }, []);
+
   const handleApprove = (id: number) => {
     setApprovalAction({ id, action: 'approved' });
     setTimeout(() => setApprovalAction(null), 2000);
@@ -205,6 +225,7 @@ const AdminDashboard: React.FC = () => {
       {/* Header */}
       <div className={styles.header}>
         <h1 className={styles.title}>IT/Admin Dashboard</h1>
+        <p className={styles.lastUpdated}>Last updated: {lastUpdated}</p>
       </div>
 
       {/* Stats Grid */}

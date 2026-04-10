@@ -44,6 +44,9 @@ const ReportingPage = React.lazy(() => import("../features/reporting/pages/Repor
 const LandingPage = React.lazy(() => import("../features/public/pages/LandingPage.tsx"));
 const AdminDashboard = React.lazy(() => import("../features/admin/pages/AdminDashboard.tsx"));
 const ManageUsers = React.lazy(() => import("../features/admin/pages/ManageUsers.tsx"));
+const ApproveFeedback = React.lazy(() => import("../features/admin/pages/ApproveFeedback.tsx"));
+const SavedScenario = React.lazy(() => import("../features/saved-scenario/pages/SavedScenario.tsx"));
+const HazardDetail = React.lazy(() => import("../features/hazard/pages/HazardDetail.tsx"));
 
 // --- Components ---
 
@@ -145,13 +148,17 @@ function App() {
                 <Route path="actions/:id" element={withSuspense(ActionDetail)} />
               </Route>
               
+              <Route path="hazard-detail/:id" element={withSuspense(HazardDetail)} />
+              
               <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
               <Route path="reporting" element={withSuspense(ReportingPage)} />
+              <Route path="saved-scenario" element={withSuspense(SavedScenario)} />
 
               {/* System Management */}
               <Route path="logs" element={<SimplePage title="View System Log" />} />
               <Route path="services" element={<SimplePage title="Manage System Service" />} />
               <Route path="users" element={withSuspense(ManageUsers)} />
+              <Route path="approve-feedback" element={withSuspense(ApproveFeedback)} />
               <Route path="account" element={withSuspense(Settings)} />
 
               {/* Agency Routes */}
