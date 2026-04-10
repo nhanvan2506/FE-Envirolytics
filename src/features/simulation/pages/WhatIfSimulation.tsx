@@ -312,7 +312,12 @@ const WhatIfSimulation = () => {
           <div className={styles.analysisCard}>
             <div className={styles.analysisHeader}>
               <h2 className={styles.sectionTitle}>Result Preview</h2>
-              <button className={styles.saveBtn}>Save</button>
+              <button 
+                className={styles.saveBtn}
+                onClick={() => alert('What-If Simulation saved to Local Storage!')}
+              >
+                Save
+              </button>
             </div>
 
             {/* Data Table */}

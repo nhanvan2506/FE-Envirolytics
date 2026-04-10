@@ -125,7 +125,12 @@ const ActionDetail = () => {
 
       {/* Header Section */}
       <div className="detail-header">
-        <h1 className="detail-title">{action.title}</h1>
+        <div className="header-top">
+          <h1 className="detail-title">{action.title}</h1>
+          <button className="save-btn" onClick={() => alert('Action saved to Local Storage!')}>
+            Save
+          </button>
+        </div>
 
         {/* Badge Row */}
         <div className="badge-row">

@@ -927,7 +927,15 @@ const Forecast = () => {
                     </span>
                   </div>
                   <p className="alert-desc">{alert.description}</p>
-                  <span className="alert-date">{alert.date}</span>
+                  <div className="alert-footer">
+                    <span className="alert-date">{alert.date}</span>
+                    <button 
+                      className="view-detail-btn"
+                      onClick={() => navigate(`/hazard-detail/${alert.id}`)}
+                    >
+                      View Detail
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

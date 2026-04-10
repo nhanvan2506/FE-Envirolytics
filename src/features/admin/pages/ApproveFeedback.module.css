@@ -1,0 +1,482 @@
+.approveFeedback {
+  padding: 32px;
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+/* Header Section */
+.header {
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1a202c;
+  margin: 0 0 0 0;
+  font-family: Poppins, sans-serif;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #718096;
+  margin: 0;
+  font-family: Poppins, sans-serif;
+}
+
+/* Tabs Section */
+.tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid #e8e8e8;
+  margin-bottom: 32px;
+  padding-bottom: 0;
+}
+
+.tab {
+  padding: 12px 4px;
+  cursor: pointer;
+  font-weight: 500;
+  color: #718096;
+  background: transparent;
+  border: none;
+  font-size: 14px;
+  transition: all 0.3s ease;
+  font-family: Poppins, sans-serif;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tab:hover {
+  color: #1b7b4f;
+}
+
+.activeTab {
+  color: #1b7b4f;
+  font-weight: 600;
+}
+
+.activeTab::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: #1b7b4f;
+}
+
+.tabCount {
+  background-color: #1b7b4f;
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Feedback Grid */
+.feedbackGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+/* Card Styles */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  border: 1px solid #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: all 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: #e8e8e8;
+}
+
+/* Card Header */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.userInfo {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1b7b4f 0%, #165b3f 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex-shrink: 0;
+  font-family: Poppins, sans-serif;
+}
+
+.userDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.userName {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a202c;
+  font-family: Poppins, sans-serif;
+}
+
+.userMeta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.roleBadge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: Poppins, sans-serif;
+}
+
+.roleBadgeCitizen {
+  background-color: #f0f0f0;
+  color: #718096;
+}
+
+.roleBadgeGov {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.date {
+  font-size: 12px;
+  color: #a0aec0;
+  font-family: Poppins, sans-serif;
+}
+
+.categoryBadge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: #f3f4f6;
+  color: #4b5563;
+  white-space: nowrap;
+  font-family: Poppins, sans-serif;
+}
+
+/* Category Badge Colors */
+.categoryBadge:contains("Hazard"),
+[class*="Hazard"] {
+  background-color: #ffecec;
+  color: #c0392b;
+}
+
+/* Using data attributes or inline approach - apply via cardHeader logic */
+.catHazard {
+  background-color: #ffecec;
+  color: #c0392b;
+}
+
+.catSystem {
+  background-color: #fff8e6;
+  color: #b08900;
+}
+
+.catForecast {
+  background-color: #f3e8ff;
+  color: #6b21a8;
+}
+
+/* Card Body */
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedbackTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a202c;
+  font-family: Poppins, sans-serif;
+}
+
+.starsContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.star {
+  transition: transform 0.2s ease;
+}
+
+.ratingText {
+  font-size: 12px;
+  color: #a0aec0;
+  font-family: Poppins, sans-serif;
+  font-weight: 500;
+}
+
+.description {
+  margin: 0;
+  font-size: 14px;
+  color: #718096;
+  line-height: 1.6;
+  font-family: Poppins, sans-serif;
+}
+
+/* Attachments */
+.attachments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.attachmentItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+  font-size: 12px;
+  color: #718096;
+  font-family: Poppins, sans-serif;
+}
+
+.attachmentIcon {
+  color: #a0aec0;
+  font-size: 14px;
+}
+
+/* Card Footer - Actions */
+.cardFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid;
+  font-family: Poppins, sans-serif;
+}
+
+.rejectBtn {
+  background-color: transparent;
+  color: #e53e3e;
+  border-color: #e53e3e;
+}
+
+.rejectBtn:hover {
+  background-color: rgba(229, 62, 62, 0.08);
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.approveBtn {
+  background-color: #1b7b4f;
+  color: #ffffff;
+  border-color: #1b7b4f;
+}
+
+.approveBtn:hover {
+  background-color: #165b3f;
+  border-color: #165b3f;
+}
+
+/* Status Badge */
+.statusBadge {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 8px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.status {
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: Poppins, sans-serif;
+}
+
+.statusApproved {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.statusRejected {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* Action Messages */
+.actionMessage {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  font-family: Poppins, sans-serif;
+  animation: slideIn 0.3s ease-in-out;
+}
+
+.approved {
+  background-color: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.rejected {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Empty State */
+.emptyState {
+  grid-column: 1 / -1;
+  padding: 64px 32px;
+  text-align: center;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #f0f0f0;
+}
+
+.emptyState p {
+  margin: 0;
+  font-size: 16px;
+  color: #a0aec0;
+  font-family: Poppins, sans-serif;
+}
+
+/* Responsive Design */
+@media (min-width: 1024px) {
+  .feedbackGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .approveFeedback {
+    padding: 20px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .tabs {
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .tab {
+    font-size: 13px;
+    padding: 10px 0;
+  }
+
+  .cardHeader {
+    flex-direction: column;
+  }
+
+  .categoryBadge {
+    align-self: flex-start;
+  }
+
+  .cardFooter {
+    flex-direction: column-reverse;
+  }
+
+  .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .approveFeedback {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .tabs {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .feedbackGrid {
+    gap: 16px;
+  }
+
+  .card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 12px;
+  }
+
+  .feedbackTitle {
+    font-size: 14px;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+}

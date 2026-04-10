@@ -49,29 +49,18 @@ const AgencyCreate = React.lazy(
 const Feedback = React.lazy(
     () => import('../features/feedback/pages/Feedback')
 );
-const Settings = React.lazy(() => import('../features/settings/Settings'));
-const Forecast = React.lazy(() => import('../features/forecast/Forecast.tsx'));
-const RecommendedAction = React.lazy(
-    () => import('../features/forecast/pages/RecommendedAction.tsx')
-);
-const WhatIfSimulation = React.lazy(
-    () => import('../features/simulation/pages/WhatIfSimulation.tsx')
-);
-const LandingPage = React.lazy(
-    () => import('../features/public/pages/LandingPage.tsx')
-);
-const ReportingPage = React.lazy(
-    () => import('../features/reporting/pages/ReportingPage.tsx')
-);
-const AdminDashboard = React.lazy(
-    () => import('../features/admin/pages/AdminDashboard.tsx')
-);
-const ManageUsers = React.lazy(
-    () => import('../features/admin/pages/ManageUsers.tsx')
-);
-const ActionDetail = React.lazy(
-    () => import('../features/forecast/pages/ActionDetail.tsx')
-);
+const Settings = React.lazy(() => import("../features/settings/Settings"));
+const Forecast = React.lazy(() => import("../features/forecast/Forecast.tsx"));
+const RecommendedAction = React.lazy(() => import("../features/forecast/pages/RecommendedAction.tsx"));
+const ActionDetail = React.lazy(() => import("../features/forecast/pages/ActionDetail.tsx"));
+const WhatIfSimulation = React.lazy(() => import("../features/simulation/pages/WhatIfSimulation.tsx"));
+const ReportingPage = React.lazy(() => import("../features/reporting/pages/ReportingPage.tsx"));
+const LandingPage = React.lazy(() => import("../features/public/pages/LandingPage.tsx"));
+const AdminDashboard = React.lazy(() => import("../features/admin/pages/AdminDashboard.tsx"));
+const ManageUsers = React.lazy(() => import("../features/admin/pages/ManageUsers.tsx"));
+const ApproveFeedback = React.lazy(() => import("../features/admin/pages/ApproveFeedback.tsx"));
+const SavedScenario = React.lazy(() => import("../features/saved-scenario/pages/SavedScenario.tsx"));
+const HazardDetail = React.lazy(() => import("../features/hazard/pages/HazardDetail.tsx"));
 
 // --- Components ---
 
@@ -212,77 +201,42 @@ function App() {
                         <Route path="/login" element={<Login />} />
                         <Route path="/register" element={<Register />} />
 
-                        {/* Protected Routes (Wrapped in ProtectedRoute -> MainLayout) */}
-                        <Route element={<ProtectedRoute />}>
-                            <Route element={<MainLayout />}>
-                                <Route index element={<RoleBasedHome />} />
-                                <Route
-                                    path="dashboard/local-government"
-                                    element={withRoleGuard(LocalGovDashboard, [
-                                        'citizen',
-                                        'local_government',
-                                    ])}
-                                />
-                                <Route
-                                    path="feedback"
-                                    element={withRoleGuard(Feedback, [
-                                        'citizen',
-                                        'local_government',
-                                    ])}
-                                />
-                                <Route path="forecast">
-                                    <Route
-                                        index
-                                        element={withRoleGuard(Forecast, [
-                                            'citizen',
-                                            'local_government',
-                                        ])}
-                                    />
-                                    <Route
-                                        path="actions"
-                                        element={withRoleGuard(
-                                            RecommendedAction,
-                                            ['local_government']
-                                        )}
-                                    />
-                                    <Route
-                                        path="actions/:id"
-                                        element={withRoleGuard(ActionDetail, [
-                                            'local_government',
-                                        ])}
-                                    />
-                                </Route>
-                                <Route
-                                    path="simulation"
-                                    element={withRoleGuard(WhatIfSimulation, [
-                                        'local_government',
-                                    ])}
-                                />
-                                <Route
-                                    path="reporting"
-                                    element={withRoleGuard(ReportingPage, [
-                                        'local_government',
-                                    ])}
-                                />
-                                <Route
-                                    path="account"
-                                    element={withRoleGuard(
-                                        Settings,
-                                        ALL_APP_ROLES
-                                    )}
-                                />
-                                <Route
-                                    path="admin"
-                                    element={withRoleGuard(AdminDashboard, [
-                                        'admin',
-                                    ])}
-                                />
-                                <Route
-                                    path="users"
-                                    element={withRoleGuard(ManageUsers, [
-                                        'admin',
-                                    ])}
-                                />
+{/* --- Protected Routes --- */}
+<Route element={<ProtectedRoute />}>
+  <Route element={<MainLayout />}>
+    {/* Dashboard & Home - Sử dụng RoleBasedHome của Uy hoặc AdminDashboard của bạn tùy logic dự án */}
+    <Route index element={withRoleGuard(AdminDashboard, ['admin', 'local_government'])} />
+    
+    <Route 
+      path="dashboard/local-government" 
+      element={withRoleGuard(LocalGovDashboard, ['citizen', 'local_government'])} 
+    />
+
+    {/* Forecast & Actions */}
+    <Route path="forecast">
+      <Route index element={withRoleGuard(Forecast, ['citizen', 'local_government'])} />
+      <Route path="actions" element={withRoleGuard(RecommendedAction, ['local_government'])} />
+      <Route path="actions/:id" element={withRoleGuard(ActionDetail, ['local_government'])} />
+    </Route>
+
+    <Route path="hazard-detail/:id" element={withRoleGuard(HazardDetail, ['citizen', 'local_government'])} />
+    <Route path="simulation" element={withRoleGuard(WhatIfSimulation, ['local_government'])} />
+    <Route path="reporting" element={withRoleGuard(ReportingPage, ['local_government'])} />
+    <Route path="saved-scenario" element={withRoleGuard(SavedScenario, ['local_government'])} />
+    <Route path="feedback" element={withRoleGuard(Feedback, ['citizen', 'local_government'])} />
+
+    {/* System Management - Chỉ dành cho Admin */}
+    <Route path="admin" element={withRoleGuard(AdminDashboard, ['admin'])} />
+    <Route path="users" element={withRoleGuard(ManageUsers, ['admin'])} />
+    <Route path="approve-feedback" element={withRoleGuard(ApproveFeedback, ['admin'])} />
+    <Route path="monitor" element={withRoleGuard(() => <SimplePage title="Monitor Pipeline" />, ['admin'])} />
+    <Route path="logs" element={withRoleGuard(() => <SimplePage title="View System Log" />, ['admin'])} />
+    <Route path="services" element={withRoleGuard(() => <SimplePage title="Manage System Service" />, ['admin'])} />
+
+    {/* Account */}
+    <Route path="account" element={withRoleGuard(Settings, ALL_APP_ROLES)} />
+  </Route>
+</Route>
 
                                 {/* Agency Routes */}
                                 <Route path="agencies">
