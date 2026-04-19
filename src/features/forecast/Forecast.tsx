@@ -6,22 +6,23 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
+  LineChart,
+  Line,
+  CartesianGrid,
+  Legend,
+  AreaChart,
+  Area,
 } from "recharts";
 import { useMemo, useState, useEffect, type ChangeEvent } from "react";
-import { useNavigate } from "react-router-dom";
+// import { useNavigate } from "react-router-dom";
+import AlertCircle from "lucide-react/dist/esm/icons/alert-circle";
 
 import "./Forecast.css";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
 
-import apiClient from "../../services/apiClient";
 import { normalizeProvinceName } from "../../config/vietnam-province";
 
-// TODO: change these to your real routes (or swap to react-router useNavigate).
-const TAB_ROUTES = {
-  environmentalQuality: "/forecast/environmental-quality",
-  weatherForecast: "/forecast/weather",
-  hazardForecast: "/forecast/hazard",
-};
+import { getForecast, postForecast } from "./forecast";
 
 
 const rainfallData = [
@@ -34,14 +35,14 @@ const rainfallData = [
   { time: "18:00", value: 6 },
 ];
 
-const weeklyForecast = [
-  { day: "Tue", chance: 80, weather: "cloudy-rain" },
-  { day: "Wed", chance: 75, weather: "cloudy-rain" },
-  { day: "Thu", chance: 90, weather: "thunder" },
-  { day: "Fri", chance: 70, weather: "cloudy-rain" },
-  { day: "Sat", chance: 60, weather: "cloudy-rain" },
-  { day: "Sun", chance: 55, weather: "cloudy-rain" },
-];
+// const weeklyForecast = [
+//   { day: "Tue", chance: 80, weather: "cloudy-rain" },
+//   { day: "Wed", chance: 75, weather: "cloudy-rain" },
+//   { day: "Thu", chance: 90, weather: "thunder" },
+//   { day: "Fri", chance: 70, weather: "cloudy-rain" },
+//   { day: "Sat", chance: 60, weather: "cloudy-rain" },
+//   { day: "Sun", chance: 55, weather: "cloudy-rain" },
+// ];
 
 const weeklyTemperature = [
   { day: "Mon", high: 32, low: 25 },
@@ -60,17 +61,71 @@ const nearbyCities = [
   { name: "Phan Thiết", chance: 10, weather: "rain" },
 ];
 
-const additionalMetrics = {
-  uvIndex: 8.5,
-  visibility: 10,
-  pressure: 1013,
-  dewPoint: 24,
-  sunrise: "05:45",
-  sunset: "18:20",
-  humidity: 68,
-  windKph: 12,
-  feelsLike: 34,
-};
+// const additionalMetrics = {
+//   uvIndex: 8.5,
+//   visibility: 10,
+//   pressure: 1013,
+//   dewPoint: 24,
+//   sunrise: "05:45",
+//   sunset: "18:20",
+//   humidity: 68,
+//   windKph: 12,
+//   feelsLike: 34,
+// };
+
+const historicalAccuracyData = [
+  { date: "Mon", predictedAQI: 45, actualAQI: 48 },
+  { date: "Tue", predictedAQI: 52, actualAQI: 50 },
+  { date: "Wed", predictedAQI: 58, actualAQI: 60 },
+  { date: "Thu", predictedAQI: 65, actualAQI: 63 },
+  { date: "Fri", predictedAQI: 75, actualAQI: 77 },
+  { date: "Sat", predictedAQI: 68, actualAQI: 70 },
+  { date: "Sun", predictedAQI: 55, actualAQI: 54 },
+];
+
+// Air Quality Forecast Data (7-day)
+const aqiForecastData = [
+  { day: "Mon", aqi: 45 },
+  { day: "Tue", aqi: 52 },
+  { day: "Wed", aqi: 58 },
+  { day: "Thu", aqi: 65 },
+  { day: "Fri", aqi: 75 },
+  { day: "Sat", aqi: 68 },
+  { day: "Sun", aqi: 55 },
+];
+
+// Hazard Alerts Mock Data
+interface HazardAlert {
+  id: string;
+  type: string;
+  severity: "Critical" | "Warning";
+  date: string;
+  description: string;
+}
+
+const hazardAlerts: HazardAlert[] = [
+  {
+    id: "1",
+    type: "Typhoon",
+    severity: "Critical",
+    date: "2026-03-20 14:30",
+    description: "Typhoon approaching with wind speed up to 150 km/h. Evacuate low-lying areas immediately.",
+  },
+  {
+    id: "2",
+    type: "Flash Flood",
+    severity: "Warning",
+    date: "2026-03-20 12:15",
+    description: "Heavy rainfall expected in the next 6 hours. Flash flood warning for valley regions.",
+  },
+  {
+    id: "3",
+    type: "Air Pollution",
+    severity: "Warning",
+    date: "2026-03-20 10:00",
+    description: "Air quality index reaching hazardous levels. Limit outdoor activities.",
+  },
+];
 
 const SunIcon = ({ small }: { small?: boolean }) => (
   <svg
@@ -221,14 +276,14 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
   return null;
 };
 
-type ViewMode = "forecast" | "history";
+// type ViewMode = "forecast" | "history";
 
 const Forecast = () => {
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const [selectedProvince, setSelectedProvince] = useState("79"); // HCMC
-  const [viewMode, setViewMode] = useState<ViewMode>("forecast");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  // const [viewMode, setViewMode] = useState<ViewMode>("forecast");
+  // const [startDate, setStartDate] = useState("");
+  // const [endDate, setEndDate] = useState("");
 
   // server data
   const [apiTemperature, setApiTemperature] = useState<number[] | null>(null);
@@ -254,26 +309,17 @@ const Forecast = () => {
     const apiProvince = normalizeProvinceName(provinceName);
     setLoadingApi(true);
     setApiError(null);
-    apiClient
-      .get<{
-        province: string;
-        timestamps: string[];
-        temperature: number[];
-        rain_prob: number[];
-        rain_class: number[];
-      }>("/forecast/", {
-        params: { province_name: apiProvince }
-      })
-      .then((resp) => {
-        const forecast = resp.data;
-
+    
+    postForecast(apiProvince)  // Use your function here
+      .then((forecast) => {
+        const timestamps = forecast.predictions.map(p => p.target_timestamp);
         const roundedTemp = forecast.temperature.map((t) =>
           Number(t.toFixed(1))
         );
 
         setApiTemperature(roundedTemp);
-        setApiRainProb(forecast.rain_prob);
-        setApiTimestamps(forecast.timestamps);
+        setApiRainProb(forecast.rain_probability);
+        setApiTimestamps(timestamps);
       })
       .catch((err) => {
         console.error(err);
@@ -289,11 +335,6 @@ const Forecast = () => {
     setSelectedProvince(e.target.value);
     setSelectedDayIndex(0);
     setSelectedHourIndex(0);
-  };
-
-  const navigateTab = (path: string) => {
-    // Replace with useNavigate() if using react-router
-    window.location.assign(path);
   };
 
   const rainProbabilityData = useMemo(() => {
@@ -396,8 +437,8 @@ const Forecast = () => {
     ];
   }, [apiTemperature, apiRainProb, apiTimestamps]);
 
-  const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
-  const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
+  // const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
+  // const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
 
   const handleCityQuickJump = (cityName: string) => {
     // Simple heuristic to jump to a province label; adjust mapping to your own data.
@@ -431,118 +472,29 @@ const Forecast = () => {
       {loadingApi && <div className="loading">Loading forecast...</div>}
       {apiError && <div className="error">{apiError}</div>}
 
-      {/* Header Tabs */}
-      <div className="header-tabs" role="navigation" aria-label="Forecast tabs">
-        <span className="tab-title">Forecast</span>
+      
 
-        <button
-          type="button"
-          className="tab"
-          onClick={() => navigateTab(TAB_ROUTES.environmentalQuality)}
-        >
-          Environmental Quality
-        </button>
-
-        <button type="button" className="tab active" aria-current="page">
-          Weather Forecast
-        </button>
-
-        <button
-          type="button"
-          className="tab"
-          onClick={() => navigateTab(TAB_ROUTES.hazardForecast)}
-        >
-          Hazard Forecast
-        </button>
-      </div>
-
-      {/* Controls */}
-      <div className="controls-bar">
-        <div className="location-meta">
-          <h1 className="page-title">{provinceName}</h1>
-          <p className="page-subtitle">
-            {viewMode === "forecast" ? "Next 7 days" : "Historical range"} •
-            Mock data
-          </p>
-        </div>
-
-        <div className="header-controls">
-          {/* View Mode Toggle */}
-          <div className="view-toggle" role="tablist" aria-label="View mode">
-            <button
-              type="button"
-              className={`toggle-btn ${viewMode === "forecast" ? "active" : ""}`}
-              onClick={() => setViewMode("forecast")}
-              aria-pressed={viewMode === "forecast"}
-            >
-              Forecast
-            </button>
-            <button
-              type="button"
-              className={`toggle-btn ${viewMode === "history" ? "active" : ""}`}
-              onClick={() => setViewMode("history")}
-              aria-pressed={viewMode === "history"}
-            >
-              Historical
-            </button>
-          </div>
-
-          {/* Date Range Picker (only in historical mode) */}
-          {viewMode === "history" && (
-            <div className="date-picker-container" aria-label="Date range">
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="date-input"
-              />
-              <span className="date-separator">to</span>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="date-input"
-              />
-            </div>
-          )}
-
-          {/* Province Dropdown */}
-          <div className="city-dropdown">
-            <select
-              name="region_id"
-              className="province-select"
-              value={selectedProvince}
-              onChange={handleProvinceChange}
-              aria-label="Province"
-            >
-              <option value="">Select a province</option>
-              {VIETNAM_PROVINCES.map((province) => (
-                <option key={province.code} value={province.code}>
-                  {province.name}
-                </option>
-              ))}
-            </select>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              aria-hidden="true"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </div>
-
-          {/* View Recommended Actions Button */}
-          <button
-            type="button"
-            className="view-actions-btn"
-            onClick={() => navigate("/forecast/actions")}
+      {/* Rain Possibilities Header */}
+      <div className="rain-header">
+        <h2 className="section-title">Rain Possibilities</h2>
+        <div className="city-dropdown">
+          <select
+            name="region_id"
+            className="province-select"
+            value={selectedProvince}
+            onChange={handleProvinceChange}
           >
-            View Recommended Actions
-          </button>
+            <option value="">Select a province</option>
+            {VIETNAM_PROVINCES.map((province) => (
+              <option key={province.code} value={province.code}>
+                {province.name}
+              </option>
+            ))}
+          </select>
+          {/* Custom Arrow Icon */}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </div>
       </div>
 
@@ -818,6 +770,109 @@ const Forecast = () => {
           </div>
         </div>
 
+        <div className="air-quality-section">
+          <div className="section-head">
+            <h3 className="air-quality-title">Air Quality Forecast</h3>
+          </div>
+
+          <div className="air-quality-chart">
+            <ResponsiveContainer width="100%" height={250}>
+              <AreaChart
+                data={aqiForecastData}
+                margin={{ top: 20, right: 20, left: -10, bottom: 5 }}
+              >
+                <defs>
+                  <linearGradient id="aqi-gradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#FFB74D" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="#FFB74D" stopOpacity={0.1} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                <XAxis
+                  dataKey="day"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                  domain={[0, 100]}
+                />
+                <Tooltip
+                  content={({ active, payload }) =>
+                    active && payload?.length ? (
+                      <div className="aqi-tooltip">AQI: {payload[0].value}</div>
+                    ) : null
+                  }
+                  cursor={false}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="aqi"
+                  stroke="#FFB74D"
+                  strokeWidth={2}
+                  fill="url(#aqi-gradient)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        <div className="accuracy-section">
+          <div className="accuracy-header">
+            <h3 className="accuracy-title">Forecast Accuracy Analysis</h3>
+            <span className="accuracy-badge">Avg Accuracy: 94%</span>
+          </div>
+
+          <div className="accuracy-chart">
+            <ResponsiveContainer width="100%" height={300}>
+              <LineChart
+                data={historicalAccuracyData}
+                margin={{ top: 20, right: 20, left: 0, bottom: 5 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" stroke="#e0e0e0" />
+                <XAxis
+                  dataKey="date"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fontSize: 12, fill: "#666" }}
+                  domain={[0, 100]}
+                />
+                <Tooltip content={<CustomTooltip />} cursor={false} />
+                <Legend
+                  wrapperStyle={{ paddingTop: "20px", fontSize: "12px" }}
+                />
+                <Line
+                  type="monotone"
+                  dataKey="actualAQI"
+                  stroke="#1B5E20"
+                  strokeWidth={3}
+                  dot={{ fill: "#1B5E20", r: 4 }}
+                  activeDot={{ r: 6 }}
+                  name="Actual AQI"
+                />
+                <Line
+                  type="monotone"
+                  dataKey="predictedAQI"
+                  stroke="#81C784"
+                  strokeWidth={2}
+                  strokeDasharray="5 5"
+                  dot={{ fill: "#81C784", r: 4 }}
+                  activeDot={{ r: 6 }}
+                  name="Predicted AQI"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
         <div className="nearby-section">
           <div className="section-head">
             <h3 className="nearby-title">Nearby Cities</h3>
@@ -841,7 +896,36 @@ const Forecast = () => {
             ))}
           </div>
         </div>
+        
       </div>
+      {/* Hazard Warnings Section */}
+      {hazardAlerts.length > 0 && (
+        <section className="hazard-section">
+          <h2 className="section-title">Hazard Warnings</h2>
+          <div className="hazard-alerts-container">
+            {hazardAlerts.map((alert) => (
+              <div
+                key={alert.id}
+                className={`alert-card alert-${alert.severity.toLowerCase()}`}
+              >
+                <div className="alert-icon">
+                  <AlertCircle size={20} />
+                </div>
+                <div className="alert-content">
+                  <div className="alert-header">
+                    <h3 className="alert-title">{alert.type}</h3>
+                    <span className={`alert-severity alert-severity-${alert.severity.toLowerCase()}`}>
+                      {alert.severity}
+                    </span>
+                  </div>
+                  <p className="alert-desc">{alert.description}</p>
+                  <span className="alert-date">{alert.date}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 };
