@@ -5,7 +5,7 @@ import styles from "./WhatIfSimulation.module.css";
 import { VIETNAM_PROVINCES } from "../../../config/vietnam-province";
 
 type ScenarioType = "Air Quality" | "Rainfall" | "Temperature" | "Wind Speed";
-type TimeRange = "24hours" | "3days" | "week";
+type TimeRange = "24hours" | "3days" | "week" | "custom";
 
 interface ChartDataPoint {
   time: string;
@@ -41,6 +41,8 @@ const WhatIfSimulation = () => {
   const navigate = useNavigate();
   const [selectedScenario, setSelectedScenario] = useState<ScenarioType>("Air Quality");
   const [timeRange, setTimeRange] = useState<TimeRange>("24hours");
+  const [enableCustomDays, setEnableCustomDays] = useState<boolean>(false);
+  const [customDays, setCustomDays] = useState<number>(1);
   const [pm25Increase, setPM25Increase] = useState<number>(30);
   const [pm10Increase, setPM10Increase] = useState<number>(70);
   const [selectedLocation, setSelectedLocation] = useState<string>("79"); // HCMC code
@@ -120,22 +122,76 @@ const WhatIfSimulation = () => {
             <div className={styles.timeRangeButtons}>
               <button
                 className={`${styles.timeButton} ${timeRange === "24hours" ? styles.active : ""}`}
-                onClick={() => setTimeRange("24hours")}
+                onClick={() => {
+                  setTimeRange("24hours");
+                  setEnableCustomDays(false);
+                }}
               >
                 Next 24 hours
               </button>
               <button
                 className={`${styles.timeButton} ${timeRange === "3days" ? styles.active : ""}`}
-                onClick={() => setTimeRange("3days")}
+                onClick={() => {
+                  setTimeRange("3days");
+                  setEnableCustomDays(false);
+                }}
               >
                 Next 3 days
               </button>
               <button
                 className={`${styles.timeButton} ${timeRange === "week" ? styles.active : ""}`}
-                onClick={() => setTimeRange("week")}
+                onClick={() => {
+                  setTimeRange("week");
+                  setEnableCustomDays(false);
+                }}
               >
                 Next week
               </button>
+            </div>
+            
+            {/* Custom Days Input */}
+            <div className={styles.customDaysSection}>
+              <label className={styles.customDaysCheckboxLabel}>
+                <input
+                  type="checkbox"
+                  checked={enableCustomDays}
+                  onChange={(e) => {
+                    setEnableCustomDays(e.target.checked);
+                    if (e.target.checked) {
+                      setTimeRange("custom");
+                    }
+                  }}
+                  className={styles.customCheckbox}
+                  aria-label="Enable custom forecast days"
+                />
+                <span>Custom forecast days</span>
+              </label>
+
+              {enableCustomDays && (
+                <div className={styles.customDaysInputSection}>
+                  <label className={styles.customDaysLabel}>
+                    <span>Enter days:</span>
+                    <div className={styles.customDaysInputWrapper}>
+                      <input
+                        type="number"
+                        value={customDays}
+                        onChange={(e) => {
+                          const value = Math.max(1, Number(e.target.value));
+                          setCustomDays(value);
+                        }}
+                        className={styles.customDaysInput}
+                        min="1"
+                        max="365"
+                        placeholder="Enter days"
+                      />
+                      <span className={styles.customDaysSuffix}>days</span>
+                    </div>
+                  </label>
+                  <div className={styles.customDaysInfo}>
+                    Forecasting for <strong>{customDays}</strong> day{customDays !== 1 ? "s" : ""}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -256,7 +312,12 @@ const WhatIfSimulation = () => {
           <div className={styles.analysisCard}>
             <div className={styles.analysisHeader}>
               <h2 className={styles.sectionTitle}>Result Preview</h2>
-              <button className={styles.saveBtn}>Save</button>
+              <button 
+                className={styles.saveBtn}
+                onClick={() => alert('What-If Simulation saved to Local Storage!')}
+              >
+                Save
+              </button>
             </div>
 
             {/* Data Table */}

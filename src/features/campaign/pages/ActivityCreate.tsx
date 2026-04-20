@@ -9,6 +9,7 @@ import dayjs from "dayjs";
 import customParseFormat from "dayjs/plugin/customParseFormat";
 import type { Dayjs } from "dayjs";
 import apiClient from "../../../services/apiClient";
+import { uploadAttachments } from "../../../services/attachmentService";
 
 dayjs.extend(customParseFormat);
 
@@ -28,8 +29,19 @@ interface ActivityFormData {
   endDate: Dayjs | null;
   maxParticipants: number;
 
-  // Attachments UI only (NOT sent to BE yet)
+  // Attachments - will be uploaded after activity creation
   files: File[];
+}
+
+interface CreateActivityResponse {
+  id: string;
+  title: string;
+  description: string;
+  campaign: string;
+  max_participants: number;
+  category: ActivityCategory;
+  start_at: string;
+  end_at: string;
 }
 
 interface FilePreview {
@@ -56,7 +68,10 @@ const ActivityCreate: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [filePreviews, setFilePreviews] = useState<FilePreview[]>([]);
 
-  const handleInputChange = (field: keyof ActivityFormData, value: any) => {
+  const handleInputChange = (
+    field: keyof ActivityFormData,
+    value: string | number | File[] | ActivityCategory,
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
 
     if (errors[field]) {
@@ -64,7 +79,10 @@ const ActivityCreate: React.FC = () => {
     }
   };
 
-  const handleDateChange = (field: "startDate" | "endDate", date: Dayjs | null) => {
+  const handleDateChange = (
+    field: "startDate" | "endDate",
+    date: Dayjs | null,
+  ) => {
     setFormData((prev) => ({ ...prev, [field]: date }));
 
     if (errors[field]) {
@@ -158,7 +176,10 @@ const ActivityCreate: React.FC = () => {
   };
 
   const handleRemoveFile = (index: number) => {
-    setFormData((prev) => ({ ...prev, files: prev.files.filter((_, i) => i !== index) }));
+    setFormData((prev) => ({
+      ...prev,
+      files: prev.files.filter((_, i) => i !== index),
+    }));
     setFilePreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
@@ -166,16 +187,24 @@ const ActivityCreate: React.FC = () => {
     const newErrors: Record<string, string> = {};
 
     if (!formData.name.trim()) newErrors.name = "Activity name is required";
-    if (!formData.description.trim()) newErrors.description = "Description is required";
+    if (!formData.description.trim())
+      newErrors.description = "Description is required";
 
     if (!formData.startDate) newErrors.startDate = "Start date is required";
     if (!formData.endDate) newErrors.endDate = "End date is required";
 
-    if (formData.startDate && formData.endDate && formData.endDate.isBefore(formData.startDate)) {
+    if (
+      formData.startDate &&
+      formData.endDate &&
+      formData.endDate.isBefore(formData.startDate)
+    ) {
       newErrors.endDate = "End date must be after start date";
     }
 
-    if (!Number.isFinite(formData.maxParticipants) || formData.maxParticipants < 1) {
+    if (
+      !Number.isFinite(formData.maxParticipants) ||
+      formData.maxParticipants < 1
+    ) {
       newErrors.maxParticipants = "Max participants must be at least 1";
     }
 
@@ -187,7 +216,10 @@ const ActivityCreate: React.FC = () => {
     e.preventDefault();
 
     if (!campaignId) {
-      setErrors((prev) => ({ ...prev, submit: "Missing campaignId in route." }));
+      setErrors((prev) => ({
+        ...prev,
+        submit: "Missing campaignId in route.",
+      }));
       return;
     }
 
@@ -207,13 +239,45 @@ const ActivityCreate: React.FC = () => {
         end_at: formData.endDate!.format("YYYY-MM-DD"),
       };
 
-      await apiClient.post(`/campaign/${campaignId}/activity/create/`, payload);
+      const response = await apiClient.post<CreateActivityResponse>(
+        `/campaign/${campaignId}/activity/create/`,
+        payload,
+      );
+
+      const createdActivityId = response.data.id;
+
+      // Upload attachments if any files were selected
+      if (formData.files.length > 0 && createdActivityId) {
+        const uploadResult = await uploadAttachments(
+          formData.files,
+          "activity",
+          createdActivityId,
+        );
+
+        if (uploadResult.success.length > 0) {
+          console.log(
+            `${uploadResult.success.length} attachments uploaded successfully`,
+          );
+        }
+
+        if (uploadResult.failed.length > 0) {
+          console.error(
+            `${uploadResult.failed.length} attachments failed to upload:`,
+            uploadResult.failed.map((f) => `${f.file.name}: ${f.error}`),
+          );
+          // Activity created but some attachments failed - still navigate
+          // The user can upload failed attachments later from the activity detail page
+        }
+      }
 
       navigate(`/campaign/${campaignId}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const axiosError = error as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
       const msg =
-        error?.response?.data?.detail ||
-        error?.response?.data?.message ||
+        axiosError?.response?.data?.detail ||
+        axiosError?.response?.data?.message ||
         "Failed to create activity";
       setErrors((prev) => ({ ...prev, submit: msg }));
     } finally {
@@ -230,7 +294,11 @@ const ActivityCreate: React.FC = () => {
         <div className={styles["createMain"]}>
           {/* Header */}
           <div className={styles["createHeader"]}>
-            <button className={styles["backBtn"]} onClick={handleBack} type="button">
+            <button
+              className={styles["backBtn"]}
+              onClick={handleBack}
+              type="button"
+            >
               <ArrowBackIcon sx={{ fontSize: 20 }} />
               <span>Back</span>
             </button>
@@ -257,7 +325,11 @@ const ActivityCreate: React.FC = () => {
                     value={formData.name}
                     onChange={(e) => handleInputChange("name", e.target.value)}
                   />
-                  {errors.name && <span className={styles["errorMessage"]}>{errors.name}</span>}
+                  {errors.name && (
+                    <span className={styles["errorMessage"]}>
+                      {errors.name}
+                    </span>
+                  )}
                 </div>
 
                 {/* Description */}
@@ -273,10 +345,14 @@ const ActivityCreate: React.FC = () => {
                     placeholder="Enter activity description"
                     rows={5}
                     value={formData.description}
-                    onChange={(e) => handleInputChange("description", e.target.value)}
+                    onChange={(e) =>
+                      handleInputChange("description", e.target.value)
+                    }
                   />
                   {errors.description && (
-                    <span className={styles["errorMessage"]}>{errors.description}</span>
+                    <span className={styles["errorMessage"]}>
+                      {errors.description}
+                    </span>
                   )}
                 </div>
 
@@ -289,7 +365,12 @@ const ActivityCreate: React.FC = () => {
                     id="category"
                     className={styles["formSelect"]}
                     value={formData.category}
-                    onChange={(e) => handleInputChange("category", e.target.value as ActivityCategory)}
+                    onChange={(e) =>
+                      handleInputChange(
+                        "category",
+                        e.target.value as ActivityCategory,
+                      )
+                    }
                   >
                     <option value="community_support">Community Support</option>
                     <option value="charity">Charity</option>
@@ -318,7 +399,9 @@ const ActivityCreate: React.FC = () => {
                       }}
                     />
                     {errors.startDate && (
-                      <span className={styles["errorMessage"]}>{errors.startDate}</span>
+                      <span className={styles["errorMessage"]}>
+                        {errors.startDate}
+                      </span>
                     )}
                   </div>
 
@@ -339,14 +422,19 @@ const ActivityCreate: React.FC = () => {
                       }}
                     />
                     {errors.endDate && (
-                      <span className={styles["errorMessage"]}>{errors.endDate}</span>
+                      <span className={styles["errorMessage"]}>
+                        {errors.endDate}
+                      </span>
                     )}
                   </div>
                 </div>
 
                 {/* Max Participants */}
                 <div className={styles["formGroup"]}>
-                  <label htmlFor="maxParticipants" className={styles["formLabel"]}>
+                  <label
+                    htmlFor="maxParticipants"
+                    className={styles["formLabel"]}
+                  >
                     Maximum Participants
                   </label>
                   <input
@@ -358,21 +446,28 @@ const ActivityCreate: React.FC = () => {
                     placeholder="Enter maximum participants"
                     min={1}
                     value={formData.maxParticipants}
-                    onChange={(e) => handleInputChange("maxParticipants", Number(e.target.value))}
+                    onChange={(e) =>
+                      handleInputChange(
+                        "maxParticipants",
+                        Number(e.target.value),
+                      )
+                    }
                   />
                   {errors.maxParticipants && (
-                    <span className={styles["errorMessage"]}>{errors.maxParticipants}</span>
+                    <span className={styles["errorMessage"]}>
+                      {errors.maxParticipants}
+                    </span>
                   )}
                 </div>
               </div>
 
-              {/* Attachments Section (UI only for now) */}
+              {/* Attachments Section */}
               <div className={styles["formSection"]}>
                 <h2 className={styles["sectionTitle"]}>Attachments</h2>
 
                 <div className={styles["formGroup"]}>
                   <label htmlFor="fileInput" className={styles["formLabel"]}>
-                    Upload Files (not saved yet)
+                    Upload Files
                   </label>
                   <div className={styles["fileUploadWrapper"]}>
                     <input
@@ -383,7 +478,10 @@ const ActivityCreate: React.FC = () => {
                       onChange={handleFileSelect}
                       accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx"
                     />
-                    <label htmlFor="fileInput" className={styles["fileUploadLabel"]}>
+                    <label
+                      htmlFor="fileInput"
+                      className={styles["fileUploadLabel"]}
+                    >
                       <span className={styles["uploadIcon"]}>📎</span>
                       <span className={styles["uploadText"]}>
                         Click to select files or drag and drop
@@ -394,12 +492,18 @@ const ActivityCreate: React.FC = () => {
                     </label>
                   </div>
 
-                  {errors.files && <span className={styles["errorMessage"]}>{errors.files}</span>}
+                  {errors.files && (
+                    <span className={styles["errorMessage"]}>
+                      {errors.files}
+                    </span>
+                  )}
                 </div>
 
                 {filePreviews.length > 0 && (
                   <div className={styles["filePreviewsContainer"]}>
-                    <h3 className={styles["previewTitle"]}>Files ({filePreviews.length})</h3>
+                    <h3 className={styles["previewTitle"]}>
+                      Files ({filePreviews.length})
+                    </h3>
                     <div className={styles["filePreviewsGrid"]}>
                       {filePreviews.map((fp, index) => (
                         <div key={index} className={styles["filePreviewItem"]}>
@@ -437,10 +541,18 @@ const ActivityCreate: React.FC = () => {
 
               {/* Actions */}
               <div className={styles["formActions"]}>
-                <button type="button" className={styles["cancelBtn"]} onClick={handleCancel}>
+                <button
+                  type="button"
+                  className={styles["cancelBtn"]}
+                  onClick={handleCancel}
+                >
                   Cancel
                 </button>
-                <button type="submit" className={styles["submitBtn"]} disabled={isSubmitting}>
+                <button
+                  type="submit"
+                  className={styles["submitBtn"]}
+                  disabled={isSubmitting}
+                >
                   {isSubmitting ? "Creating..." : "Create Activity"}
                 </button>
               </div>

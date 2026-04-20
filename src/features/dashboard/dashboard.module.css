@@ -2,7 +2,7 @@
 .dashboardContainer {
   font-family: 'Poppins', sans-serif;
   padding: 32px;
-  background: #ffffff;
+  background: var(--bg-card, #ffffff);
   min-height: 100vh;
 }
 
@@ -54,7 +54,7 @@
 
 /* Card Styles */
 .card {
-  background: #ffffff;
+  background: var(--bg-card, #ffffff);
   border: 1px solid #e8e8e8;
   border-radius: 16px;
   padding: 24px;

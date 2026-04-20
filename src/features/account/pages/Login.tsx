@@ -1,10 +1,13 @@
 import "./Login.css";
 import full_logo from "../../../assets/full_logo.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import apiClient from "../../../services/apiClient";
+import { useUser } from "../../../context/UserContext";
 
 function Login() {
+  const navigate = useNavigate();
+  const { fetchUser } = useUser();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -14,25 +17,45 @@ function Login() {
     e.preventDefault();
     setError("");
     setLoading(true);
-    
+
     try {
-      const response = await apiClient.post("/auth/token/", {
+      const response = await apiClient.post("/auth/login/", {
         username,
         password,
       });
       console.log("Login successful:", response.data);
-      
-      // Save tokens to localStorage
-      // localStorage.setItem("accessToken", response.data.access);
-      // localStorage.setItem("refreshToken", response.data.refresh);
-      
-      // Navigate to home
-      window.location.href = "/";
-    } catch (error: any) {
+
+      // Fetch user profile after successful login to populate context
+      await fetchUser();
+
+      // Navigate to home without page reload
+      navigate("/dashboard/local-government", { replace: true });
+    } catch (error) {
       console.error("Login failed:", error);
-      setError(
-        error.response?.data?.message || "Login failed. Please try again."
-      );
+
+      // Extract error message from backend response
+      let errorMessage = "Login failed. Please try again.";
+
+      const errorObj = error as Record<string, unknown>;
+      if (errorObj.response && typeof errorObj.response === "object") {
+        const data = errorObj.response as Record<string, unknown>;
+        // Handle different error response formats
+        if (data.detail && typeof data.detail === "string") {
+          errorMessage = data.detail;
+        } else if (data.message && typeof data.message === "string") {
+          errorMessage = data.message;
+        } else if (data.non_field_errors) {
+          errorMessage = Array.isArray(data.non_field_errors)
+            ? (data.non_field_errors as string[]).join(", ")
+            : String(data.non_field_errors);
+        } else if (typeof data === "string") {
+          errorMessage = data;
+        }
+      } else if (errorObj.message && typeof errorObj.message === "string") {
+        errorMessage = errorObj.message;
+      }
+
+      setError(errorMessage);
       setLoading(false);
     }
   };
@@ -40,7 +63,7 @@ function Login() {
   return (
     <div className="login">
       <div className="login-left">
-        <Link to="/">
+        <Link to="/dashboard/local-government">
           <div className="login-image">
             <img src={full_logo} alt="Envirolytics" />
           </div>
@@ -73,17 +96,11 @@ function Login() {
             required
           />
 
-          <a href="#" className="login-forgot-password">
-            Forgot Password?
-          </a>
+          <div className="login-forgot-password">Forgot Password?</div>
 
           {error && <div className="error-message">{error}</div>}
 
-          <button 
-            className="btn-primary" 
-            type="submit"
-            disabled={loading}
-          >
+          <button className="btn-primary" type="submit" disabled={loading}>
             {loading ? "Logging in..." : "Login"}
           </button>
 

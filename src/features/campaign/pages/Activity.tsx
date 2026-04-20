@@ -5,6 +5,15 @@ import styles from "./Activity.module.css";
 import { FiSearch, FiPlus } from "react-icons/fi";
 import FilterAltOutlinedIcon from "@mui/icons-material/FilterAltOutlined";
 import CategoryOutlinedIcon from "@mui/icons-material/CategoryOutlined";
+import DownloadIcon from "@mui/icons-material/Download";
+import DeleteIcon from "@mui/icons-material/Delete";
+import UploadFileIcon from "@mui/icons-material/UploadFile";
+import AttachFileIcon from "@mui/icons-material/AttachFile";
+import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
+import PictureAsPdfIcon from "@mui/icons-material/PictureAsPdf";
+import DescriptionIcon from "@mui/icons-material/Description";
+import TableChartIcon from "@mui/icons-material/TableChart";
+import ImageIcon from "@mui/icons-material/Image";
 
 import type { Dayjs } from "dayjs";
 import dayjs from "dayjs";
@@ -12,6 +21,16 @@ import customParseFormat from "dayjs/plugin/customParseFormat";
 
 import apiClient from "../../../services/apiClient";
 import { getProvinceName } from "../../../config/vietnam-province";
+import {
+  listCampaignAttachments,
+  uploadAttachment,
+  deleteAttachment,
+  formatFileSize,
+  getFileIconType,
+  getAttachmentFileType,
+  type Attachment,
+} from "../../../services/attachmentService";
+import { getUserDisplayInfo } from "../../../services/userService";
 
 dayjs.extend(customParseFormat);
 
@@ -21,6 +40,7 @@ dayjs.extend(customParseFormat);
 interface BackendCampaign {
   id: string;
   creator_gov_id: string;
+  creator_id?: string; // User ID of the creator
   creator_name: string;
   title: string;
   description: string;
@@ -38,6 +58,7 @@ interface BackendCampaign {
   created_at: string;
   updated_at: string;
   activities_count?: number;
+  attachments_count?: number;
 }
 
 type ActivityCategory =
@@ -63,9 +84,11 @@ interface BackendActivity {
   start_at: string;
   end_at: string;
   creator_name: string;
+  creator_id?: string; // User ID of the creator
   max_participants: number;
   current_participants?: number;
   participants_count?: number;
+  attachments_count?: number;
   created_at: string;
 }
 
@@ -82,19 +105,22 @@ interface ApiListResponse<T> {
 interface CampaignDetail {
   id: string;
   title: string;
-  createdBy: { name: string; avatar: string };
+  createdBy: { name: string; avatar: string; avatarUrl: string | null };
   location: string;
   category: BackendCampaign["categories"];
   status: BackendCampaign["status"];
   timeRange: string;
   description: string;
   tags: { name: string; className: string }[]; // Category first, then Location
+  attachmentsCount: number;
+  creatorId?: string;
 }
 
 interface ActivityItem {
   id: string;
   title: string;
-  createdBy: { name: string; avatar: string };
+  createdBy: { name: string; avatar: string; avatarUrl: string | null };
+  creatorId?: string;
   category: ActivityCategory;
   status: ActivityStatus;
   maxParticipants: number;
@@ -218,9 +244,21 @@ const Activity: React.FC = () => {
   const [myActivities, setMyActivities] = useState(false);
   const [sortBy, setSortBy] = useState<"newest" | "hottest" | "your">("newest");
 
+  // ===== Tabs =====
+  const [activeTab, setActiveTab] = useState<"activities" | "files">(
+    "activities",
+  );
+
+  // ===== Attachments =====
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const [attachmentsLoading, setAttachmentsLoading] = useState(false);
+  const [attachmentsError, setAttachmentsError] = useState<string | null>(null);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // ===== Infinite scroll refs =====
   const observerTarget = useRef<HTMLDivElement>(null);
-  const listContainerRef = useRef<HTMLDivElement>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
 
   const inFlightRef = useRef(false);
@@ -246,7 +284,7 @@ const Activity: React.FC = () => {
       try {
         setCampaignLoading(true);
         setCampaignError(null);
-
+        
         const res = await apiClient.get<BackendCampaign>(
           `/campaign/${campaignId}/`,
         );
@@ -265,7 +303,11 @@ const Activity: React.FC = () => {
         setCampaignData({
           id: c.id,
           title: c.title,
-          createdBy: { name: creatorName, avatar: creatorAvatar },
+          createdBy: {
+            name: creatorName,
+            avatar: creatorAvatar,
+            avatarUrl: null,
+          },
           location: locationName,
           category: c.categories,
           status: c.status,
@@ -278,7 +320,27 @@ const Activity: React.FC = () => {
             },
             { name: locationName, className: "lightBlue" },
           ],
+          attachmentsCount: c.attachments_count ?? 0,
+          creatorId: c.creator_id,
         });
+
+        // Fetch creator avatar info
+        if (c.creator_id) {
+          getUserDisplayInfo(c.creator_id).then((info) => {
+            setCampaignData((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    createdBy: {
+                      name: info.name || prev.createdBy.name,
+                      avatar: info.avatarInitial || prev.createdBy.avatar,
+                      avatarUrl: info.avatarUrl,
+                    },
+                  }
+                : prev,
+            );
+          });
+        }
       } catch (e) {
         console.error(e);
         setCampaignError("Failed to load campaign details.");
@@ -306,7 +368,8 @@ const Activity: React.FC = () => {
     return {
       id: a.id,
       title: a.title || "Untitled Activity",
-      createdBy: { name: creatorName, avatar },
+      createdBy: { name: creatorName, avatar, avatarUrl: null },
+      creatorId: a.creator_id,
       category: a.category,
       status: a.status,
       maxParticipants: a.max_participants ?? 0,
@@ -321,7 +384,7 @@ const Activity: React.FC = () => {
   // =====================
   const buildQueryParams = useCallback(
     (page: number) => {
-      const params: Record<string, any> = {
+      const params: Record<string, string | number | boolean> = {
         page,
         page_size: pageSize,
       };
@@ -399,11 +462,15 @@ const Activity: React.FC = () => {
 
         attemptsRef.current = 0;
         setFetchAttempts(0);
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.error(e);
 
         // If auth fails, apiClient may redirect; stop scroll to avoid spam.
-        if (e?.response?.status === 401 || e?.response?.status === 403) {
+        const axiosError = e as { response?: { status?: number } };
+        if (
+          axiosError?.response?.status === 401 ||
+          axiosError?.response?.status === 403
+        ) {
           authBlockedRef.current = true;
           stopInfiniteScroll();
           return;
@@ -470,8 +537,6 @@ const Activity: React.FC = () => {
   useEffect(() => {
     if (authBlockedRef.current) return;
 
-    const root = listContainerRef.current ?? null;
-
     const observer = new IntersectionObserver(
       (entries) => {
         if (authBlockedRef.current) return;
@@ -486,7 +551,7 @@ const Activity: React.FC = () => {
           fetchActivities(currentPage + 1, true);
         }
       },
-      { threshold: 0.1, root },
+      { threshold: 0.1 },
     );
 
     observerRef.current = observer;
@@ -522,6 +587,153 @@ const Activity: React.FC = () => {
     setSelectedCategories((prev) =>
       prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat],
     );
+  };
+
+  // =====================
+  // Fetch attachments
+  // =====================
+  const fetchAttachments = useCallback(async () => {
+    if (!campaignId) return;
+
+    try {
+      setAttachmentsLoading(true);
+      setAttachmentsError(null);
+
+      const data = await listCampaignAttachments(campaignId);
+      setAttachments(data);
+      // Update the count in campaignData
+      setCampaignData((prev) =>
+        prev ? { ...prev, attachmentsCount: data.length } : prev,
+      );
+    } catch (e) {
+      console.error("Failed to load attachments:", e);
+      setAttachmentsError("Failed to load attachments.");
+    } finally {
+      setAttachmentsLoading(false);
+    }
+  }, [campaignId]);
+
+  // Fetch attachments when tab changes to files
+  useEffect(() => {
+    if (activeTab !== "files") return;
+    fetchAttachments();
+  }, [activeTab, campaignId, fetchAttachments]);
+
+  // =====================
+  // Upload attachment
+  // =====================
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0 || !campaignId) return;
+
+    const maxFileSize = 50 * 1024 * 1024; // 50MB
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "application/pdf",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.ms-excel",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ];
+
+    setUploadingFiles(true);
+    setUploadError(null);
+
+    try {
+      for (const file of Array.from(files)) {
+        if (file.size > maxFileSize) {
+          setUploadError(
+            `File "${file.name}" is too large. Maximum size is 50MB.`,
+          );
+          continue;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+          setUploadError(`File type "${file.type}" is not allowed.`);
+          continue;
+        }
+
+        await uploadAttachment({
+          file,
+          owner_type: "campaign",
+          owner_id: campaignId,
+        });
+      }
+
+      // Refresh attachments list
+      await fetchAttachments();
+    } catch (err: unknown) {
+      console.error("Upload failed:", err);
+      const axiosError = err as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
+      setUploadError(
+        axiosError?.response?.data?.detail ||
+          axiosError?.response?.data?.message ||
+          "Failed to upload file.",
+      );
+    } finally {
+      setUploadingFiles(false);
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    }
+  };
+
+  // =====================
+  // Delete attachment
+  // =====================
+  const handleDeleteAttachment = async (attachmentId: string) => {
+    if (!window.confirm("Are you sure you want to delete this attachment?")) {
+      return;
+    }
+
+    try {
+      await deleteAttachment(attachmentId);
+      setAttachments((prev) => {
+        const newAttachments = prev.filter((a) => a.id !== attachmentId);
+        // Update the count in campaignData
+        setCampaignData((prevCampaign) =>
+          prevCampaign
+            ? { ...prevCampaign, attachmentsCount: newAttachments.length }
+            : prevCampaign,
+        );
+        return newAttachments;
+      });
+    } catch (err: unknown) {
+      console.error("Delete failed:", err);
+      const axiosError = err as {
+        response?: { data?: { detail?: string; message?: string } };
+      };
+      setAttachmentsError(
+        axiosError?.response?.data?.detail ||
+          axiosError?.response?.data?.message ||
+          "Failed to delete attachment.",
+      );
+    }
+  };
+
+  // =====================
+  // Get file icon component
+  // =====================
+  const getFileIcon = (attachment: Attachment) => {
+    const fileType = getAttachmentFileType(attachment);
+    const iconType = getFileIconType(fileType);
+    switch (iconType) {
+      case "image":
+        return <ImageIcon />;
+      case "pdf":
+        return <PictureAsPdfIcon />;
+      case "doc":
+        return <DescriptionIcon />;
+      case "excel":
+        return <TableChartIcon />;
+      default:
+        return <InsertDriveFileIcon />;
+    }
   };
 
   const totalParticipants =
@@ -633,301 +845,457 @@ const Activity: React.FC = () => {
           </div>
         </div>
 
-        {/* Activities Section */}
-        <div>
-          <div className={styles.activitiesSectionHeader}>
-            <div>
-              <h2 className={styles.sectionTitle}>Activities</h2>
-              <p
-                className={styles.campaignDescriptionText}
-                style={{ marginTop: "4px" }}
-              >
-                {activities.length} loaded • {activitiesCount} total •{" "}
-                {totalParticipants} participants
-              </p>
-            </div>
+        {/* Tabs Navigation */}
+        <div className={styles.tabsNavigation}>
+          <button
+            className={`${styles.tabBtn} ${activeTab === "activities" ? styles.active : ""}`}
+            onClick={() => setActiveTab("activities")}
+          >
+            Activities ({activitiesCount})
+          </button>
+          <button
+            className={`${styles.tabBtn} ${activeTab === "files" ? styles.active : ""}`}
+            onClick={() => setActiveTab("files")}
+          >
+            Files ({campaignData.attachmentsCount})
+          </button>
+        </div>
 
-            <button
-              className={styles.downloadBtn}
-              onClick={handleCreateActivity}
-              style={{ marginLeft: "auto" }}
-              type="button"
-            >
-              <FiPlus size={16} />
-              Create Activity
-            </button>
-          </div>
-
-          {/* Search + Filters (Dashboard layout) */}
-          <div className={styles.controlsContainer}>
-            {/* Search Bar */}
-            <div className={styles.searchBar}>
-              <FiSearch className={styles.searchIcon} />
-              <input
-                type="text"
-                placeholder="Search Activity by keyword"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-              <button className={styles.searchBtn} type="button">
-                <FiSearch size={16} />
-                Search
-              </button>
-            </div>
-
-            {/* Filters Row */}
-            <div className={styles.filtersRow}>
-              {/* Status Filter */}
-              <div className={styles.filterGroup}>
-                <FilterAltOutlinedIcon className={styles.filterIconMui} />
-                <label className={styles.filterLabel}>Status</label>
-                <select
-                  className={styles.filterDropdown}
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as any)}
-                  aria-label="Filter by status"
+        {/* Activities Tab */}
+        {activeTab === "activities" && (
+          <div>
+            <div className={styles.activitiesSectionHeader}>
+              <div>
+                <h2 className={styles.sectionTitle}>Activities</h2>
+                <p
+                  className={styles.campaignDescriptionText}
+                  style={{ marginTop: "4px" }}
                 >
-                  <option value="All">All</option>
-                  <option value="planned">Planned</option>
-                  <option value="open">Open</option>
-                  <option value="in_progress">In Progress</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
-                </select>
+                  {activities.length} loaded • {activitiesCount} total •{" "}
+                  {totalParticipants} participants
+                </p>
               </div>
 
-              {/* Time Range */}
-              <div className={styles.filterGroup}>
-                <label className={styles.filterLabel}>Time Range</label>
-
-                <div className={styles.dateInputGroup}>
-                  <input
-                    type="date"
-                    className={styles.filterInputDate}
-                    value={fromFilter ? fromFilter.format("YYYY-MM-DD") : ""}
-                    onChange={(e) =>
-                      setFromFilter(
-                        e.target.value ? dayjs(e.target.value) : undefined,
-                      )
-                    }
-                    aria-label="Filter from date"
-                  />
-                </div>
-
-                <div className={styles.dateInputGroup}>
-                  <span>-</span>
-                  <input
-                    type="date"
-                    className={styles.filterInputDate}
-                    value={toFilter ? toFilter.format("YYYY-MM-DD") : ""}
-                    onChange={(e) =>
-                      setToFilter(
-                        e.target.value ? dayjs(e.target.value) : undefined,
-                      )
-                    }
-                    aria-label="Filter to date"
-                  />
-                </div>
-              </div>
-
-              {/* Category Filter */}
-              <div className={styles.filterGroup}>
-                <CategoryOutlinedIcon className={styles.filterIconMui} />
-                <label className={styles.filterLabel}>Category</label>
-
-                <button
-                  type="button"
-                  className={`${styles.filterTag} ${styles.orange} ${
-                    selectedCategories.includes("community_support")
-                      ? styles.active
-                      : ""
-                  }`}
-                  onClick={() => toggleCategory("community_support")}
-                >
-                  Community Support
-                </button>
-
-                <button
-                  type="button"
-                  className={`${styles.filterTag} ${styles.pink} ${
-                    selectedCategories.includes("charity") ? styles.active : ""
-                  }`}
-                  onClick={() => toggleCategory("charity")}
-                >
-                  Charity
-                </button>
-
-                <button
-                  type="button"
-                  className={`${styles.filterTag} ${styles.green} ${
-                    selectedCategories.includes("environment")
-                      ? styles.active
-                      : ""
-                  }`}
-                  onClick={() => toggleCategory("environment")}
-                >
-                  Environment
-                </button>
-
-                <button
-                  type="button"
-                  className={`${styles.filterTag} ${styles.lightBlue} ${
-                    selectedCategories.includes("education")
-                      ? styles.active
-                      : ""
-                  }`}
-                  onClick={() => toggleCategory("education")}
-                >
-                  Education
-                </button>
-
-                <button
-                  type="button"
-                  className={`${styles.filterTag} ${styles.purple} ${
-                    selectedCategories.includes("healthcare")
-                      ? styles.active
-                      : ""
-                  }`}
-                  onClick={() => toggleCategory("healthcare")}
-                >
-                  Healthcare
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Sort section (like Dashboard) */}
-          <div className={styles.sortSection}>
-            <span className={styles.sortLabel}>Sort by</span>
-
-            <button
-              className={`${styles.filterTag} ${sortBy === "newest" ? styles.active : ""}`}
-              onClick={() => {
-                setMyActivities(false);
-                setSortBy("newest");
-              }}
-              type="button"
-            >
-              Newest
-            </button>
-
-            <button
-              className={`${styles.filterTag} ${sortBy === "hottest" ? styles.active : ""}`}
-              onClick={() => {
-                setMyActivities(false);
-                setSortBy("hottest");
-              }}
-              type="button"
-            >
-              Hottest
-            </button>
-
-            <button
-              className={`${styles.filterTag} ${sortBy === "your" ? styles.active : ""}`}
-              onClick={() => {
-                setMyActivities(true);
-                setSortBy("your");
-              }}
-              type="button"
-            >
-              Your Activities
-            </button>
-          </div>
-
-          {/* Error */}
-          {error && (
-            <div className={styles.campaignInfoSection}>
-              <p className={styles.campaignDescriptionText}>{error}</p>
               <button
                 className={styles.downloadBtn}
-                onClick={handleRetry}
+                onClick={handleCreateActivity}
+                style={{ marginLeft: "auto" }}
                 type="button"
               >
-                Try Again
+                <FiPlus size={16} />
+                Create Activity
               </button>
             </div>
-          )}
 
-          {/* Activities list */}
-          <div className={styles.activitiesList} ref={listContainerRef}>
-            {activities.map((a) => (
-              <div key={a.id} className={styles.activityCard}>
-                <div className={styles.activityCardHeader}>
-                  <div className={styles.activityTitleSection}>
-                    <h3 className={styles.activityTitle}>{a.title}</h3>
+            {/* Search + Filters (Dashboard layout) */}
+            <div className={styles.controlsContainer}>
+              {/* Search Bar */}
+              <div className={styles.searchBar}>
+                <FiSearch className={styles.searchIcon} />
+                <input
+                  type="text"
+                  placeholder="Search Activity by keyword"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                />
+                <button className={styles.searchBtn} type="button">
+                  <FiSearch size={16} />
+                  Search
+                </button>
+              </div>
 
-                    <div className={styles.activityMeta}>
-                      {/*<div className={styles.creatorAvatar}>{a.createdBy.avatar}</div>
+              {/* Filters Row */}
+              <div className={styles.filtersRow}>
+                {/* Status Filter */}
+                <div className={styles.filterGroup}>
+                  <FilterAltOutlinedIcon className={styles.filterIconMui} />
+                  <label className={styles.filterLabel}>Status</label>
+                  <select
+                    className={styles.filterDropdown}
+                    value={statusFilter}
+                    onChange={(e) =>
+                      setStatusFilter(e.target.value as "All" | ActivityStatus)
+                    }
+                    aria-label="Filter by status"
+                  >
+                    <option value="All">All</option>
+                    <option value="planned">Planned</option>
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </div>
+
+                {/* Time Range */}
+                <div className={styles.filterGroup}>
+                  <label className={styles.filterLabel}>Time Range</label>
+
+                  <div className={styles.dateInputGroup}>
+                    <input
+                      type="date"
+                      className={styles.filterInputDate}
+                      value={fromFilter ? fromFilter.format("YYYY-MM-DD") : ""}
+                      onChange={(e) =>
+                        setFromFilter(
+                          e.target.value ? dayjs(e.target.value) : undefined,
+                        )
+                      }
+                      aria-label="Filter from date"
+                    />
+                  </div>
+
+                  <div className={styles.dateInputGroup}>
+                    <span>-</span>
+                    <input
+                      type="date"
+                      className={styles.filterInputDate}
+                      value={toFilter ? toFilter.format("YYYY-MM-DD") : ""}
+                      onChange={(e) =>
+                        setToFilter(
+                          e.target.value ? dayjs(e.target.value) : undefined,
+                        )
+                      }
+                      aria-label="Filter to date"
+                    />
+                  </div>
+                </div>
+
+                {/* Category Filter */}
+                <div className={styles.filterGroup}>
+                  <CategoryOutlinedIcon className={styles.filterIconMui} />
+                  <label className={styles.filterLabel}>Category</label>
+
+                  <button
+                    type="button"
+                    className={`${styles.filterTag} ${styles.orange} ${
+                      selectedCategories.includes("community_support")
+                        ? styles.active
+                        : ""
+                    }`}
+                    onClick={() => toggleCategory("community_support")}
+                  >
+                    Community Support
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.filterTag} ${styles.pink} ${
+                      selectedCategories.includes("charity")
+                        ? styles.active
+                        : ""
+                    }`}
+                    onClick={() => toggleCategory("charity")}
+                  >
+                    Charity
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.filterTag} ${styles.green} ${
+                      selectedCategories.includes("environment")
+                        ? styles.active
+                        : ""
+                    }`}
+                    onClick={() => toggleCategory("environment")}
+                  >
+                    Environment
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.filterTag} ${styles.lightBlue} ${
+                      selectedCategories.includes("education")
+                        ? styles.active
+                        : ""
+                    }`}
+                    onClick={() => toggleCategory("education")}
+                  >
+                    Education
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`${styles.filterTag} ${styles.purple} ${
+                      selectedCategories.includes("healthcare")
+                        ? styles.active
+                        : ""
+                    }`}
+                    onClick={() => toggleCategory("healthcare")}
+                  >
+                    Healthcare
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Sort section (like Dashboard) */}
+            <div className={styles.sortSection}>
+              <span className={styles.sortLabel}>Sort by</span>
+
+              <button
+                className={`${styles.filterTag} ${sortBy === "newest" ? styles.active : ""}`}
+                onClick={() => {
+                  setMyActivities(false);
+                  setSortBy("newest");
+                }}
+                type="button"
+              >
+                Newest
+              </button>
+
+              <button
+                className={`${styles.filterTag} ${sortBy === "hottest" ? styles.active : ""}`}
+                onClick={() => {
+                  setMyActivities(false);
+                  setSortBy("hottest");
+                }}
+                type="button"
+              >
+                Hottest
+              </button>
+
+              <button
+                className={`${styles.filterTag} ${sortBy === "your" ? styles.active : ""}`}
+                onClick={() => {
+                  setMyActivities(true);
+                  setSortBy("your");
+                }}
+                type="button"
+              >
+                Your Activities
+              </button>
+            </div>
+
+            {/* Error */}
+            {error && (
+              <div className={styles.campaignInfoSection}>
+                <p className={styles.campaignDescriptionText}>{error}</p>
+                <button
+                  className={styles.downloadBtn}
+                  onClick={handleRetry}
+                  type="button"
+                >
+                  Try Again
+                </button>
+              </div>
+            )}
+
+            {/* Activities list */}
+            <div className={styles.activitiesList}>
+              {activities.map((a) => (
+                <div key={a.id} className={styles.activityCard}>
+                  <div className={styles.activityCardHeader}>
+                    <div className={styles.activityTitleSection}>
+                      <h3 className={styles.activityTitle}>{a.title}</h3>
+
+                      <div className={styles.activityMeta}>
+                        {/*<div className={styles.creatorAvatar}>{a.createdBy.avatar}</div>
                       <span>Created by: {a.createdBy.name}</span>
                       <span>•</span>*/}
-                      <span className={styles.detailValue}>
-                        {a.currentParticipants}/{a.maxParticipants} Participants
+                        <span className={styles.detailValue}>
+                          {a.currentParticipants}/{a.maxParticipants}{" "}
+                          Participants
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Tags: Category + Status (Status replaces old Location tag) */}
+                    <div className={styles.activityTags}>
+                      <span
+                        className={`${styles.filterTag} ${styles[getActivityCategoryClassName(a.category)]}`}
+                      >
+                        {getActivityCategoryDisplay(a.category)}
+                      </span>
+
+                      <span
+                        className={`${styles.statusBadge} ${styles[`status_${a.status}`]}`}
+                      >
+                        {getActivityStatusDisplay(a.status)}
                       </span>
                     </div>
                   </div>
 
-                  {/* Tags: Category + Status (Status replaces old Location tag) */}
-                  <div className={styles.activityTags}>
-                    <span
-                      className={`${styles.filterTag} ${styles[getActivityCategoryClassName(a.category)]}`}
-                    >
-                      {getActivityCategoryDisplay(a.category)}
-                    </span>
+                  <div className={styles.activityDetails}>
+                    <div className={styles.detailItem}>
+                      <span
+                        className={`${styles.detailValue} ${styles.dateValue}`}
+                      >
+                        {a.timeRange}
+                      </span>
+                    </div>
+                  </div>
 
-                    <span
-                      className={`${styles.statusBadge} ${styles[`status_${a.status}`]}`}
+                  <p className={styles.activityDescription}>{a.description}</p>
+
+                  <div className={styles.activityActions}>
+                    <button
+                      className={styles.viewActivityBtn}
+                      onClick={() => handleViewActivity(a.id)}
+                      type="button"
                     >
-                      {getActivityStatusDisplay(a.status)}
-                    </span>
+                      View Details
+                    </button>
                   </div>
                 </div>
+              ))}
 
-                <div className={styles.activityDetails}>
-                  <div className={styles.detailItem}>
-                    <span
-                      className={`${styles.detailValue} ${styles.dateValue}`}
-                    >
-                      {a.timeRange}
-                    </span>
-                  </div>
+              {/* Sentinel */}
+              <div ref={observerTarget} style={{ height: 20, marginTop: 20 }} />
+
+              {/* Loading */}
+              {isLoading && !error && (
+                <div
+                  style={{ padding: 16, textAlign: "center", color: "#909090" }}
+                >
+                  <p>Loading more activities...</p>
                 </div>
+              )}
 
-                <p className={styles.activityDescription}>{a.description}</p>
-
-                <div className={styles.activityActions}>
-                  <button
-                    className={styles.viewActivityBtn}
-                    onClick={() => handleViewActivity(a.id)}
-                    type="button"
-                  >
-                    View Details
-                  </button>
+              {/* Empty */}
+              {!isLoading && !error && activities.length === 0 && (
+                <div
+                  style={{ padding: 32, textAlign: "center", color: "#909090" }}
+                >
+                  <p>No activities found.</p>
                 </div>
-              </div>
-            ))}
-
-            {/* Sentinel */}
-            <div ref={observerTarget} style={{ height: 20, marginTop: 20 }} />
-
-            {/* Loading */}
-            {isLoading && !error && (
-              <div
-                style={{ padding: 16, textAlign: "center", color: "#909090" }}
-              >
-                <p>Loading more activities...</p>
-              </div>
-            )}
-
-            {/* Empty */}
-            {!isLoading && !error && activities.length === 0 && (
-              <div
-                style={{ padding: 32, textAlign: "center", color: "#909090" }}
-              >
-                <p>No activities found.</p>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Files Tab */}
+        {activeTab === "files" && (
+          <div className={styles.attachmentsContent}>
+            <div className={styles.attachmentsHeader}>
+              <h3 className={styles.sectionTitle}>
+                Campaign Files ({attachments.length})
+              </h3>
+              <div className={styles.uploadSection}>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                  multiple
+                  accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx"
+                  style={{ display: "none" }}
+                  id="campaign-attachment-upload"
+                />
+                <label
+                  htmlFor="campaign-attachment-upload"
+                  className={styles.uploadBtn}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "8px 16px",
+                    background: "#1890ff",
+                    color: "#fff",
+                    borderRadius: "8px",
+                    cursor: uploadingFiles ? "not-allowed" : "pointer",
+                    opacity: uploadingFiles ? 0.7 : 1,
+                    fontSize: "14px",
+                    fontWeight: 500,
+                  }}
+                >
+                  <UploadFileIcon sx={{ fontSize: 18 }} />
+                  {uploadingFiles ? "Uploading..." : "Upload Files"}
+                </label>
+              </div>
+            </div>
+
+            {uploadError && (
+              <div style={{ color: "#e74c3c", marginBottom: "12px" }}>
+                {uploadError}
+              </div>
+            )}
+
+            {attachmentsLoading && (
+              <div style={{ color: "#909090" }}>Loading files...</div>
+            )}
+
+            {attachmentsError && (
+              <div style={{ color: "#e74c3c" }}>{attachmentsError}</div>
+            )}
+
+            <div className={styles.attachmentsList}>
+              {attachments.length === 0 && !attachmentsLoading ? (
+                <div className={styles.attachmentCard} style={{ opacity: 0.6 }}>
+                  <div className={styles.attachmentIcon}>
+                    <AttachFileIcon />
+                  </div>
+                  <div className={styles.attachmentInfo}>
+                    <div className={styles.attachmentName}>No files yet</div>
+                    <div className={styles.attachmentMeta}>
+                      Upload files to get started
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                attachments.map((attachment) => (
+                  <div key={attachment.id} className={styles.attachmentCard}>
+                    <div className={styles.attachmentIcon}>
+                      {getFileIcon(attachment)}
+                    </div>
+                    <div className={styles.attachmentInfo}>
+                      <div className={styles.attachmentName}>
+                        {attachment.file_name}
+                      </div>
+                      <div className={styles.attachmentMeta}>
+                        {formatFileSize(attachment.file_size)}
+                        <span className={styles.divider}>•</span>
+                        {dayjs(attachment.created_at).format("DD/MM/YYYY")}
+                        {attachment.uploaded_by_name && (
+                          <>
+                            <span className={styles.divider}>•</span>
+                            {attachment.uploaded_by_name}
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                      }}
+                    >
+                      <a
+                        href={attachment.file}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.downloadBtn}
+                        download
+                      >
+                        <DownloadIcon sx={{ fontSize: 20 }} />
+                        Download
+                      </a>
+                      <button
+                        className={styles.deleteAttachmentBtn}
+                        onClick={() => handleDeleteAttachment(attachment.id)}
+                        title="Delete file"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          width: "36px",
+                          height: "36px",
+                          border: "1px solid #e8e8e8",
+                          borderRadius: "8px",
+                          background: "#fff",
+                          cursor: "pointer",
+                          color: "#909090",
+                        }}
+                      >
+                        <DeleteIcon sx={{ fontSize: 18 }} />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

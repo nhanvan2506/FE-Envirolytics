@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import { useMemo, useState, useEffect, type ChangeEvent } from "react";
 // import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import AlertCircle from "lucide-react/dist/esm/icons/alert-circle";
 
 import "./Forecast.css";
@@ -72,6 +73,60 @@ const nearbyCities = [
 //   windKph: 12,
 //   feelsLike: 34,
 // };
+
+const historicalAccuracyData = [
+  { date: "Mon", predictedAQI: 45, actualAQI: 48 },
+  { date: "Tue", predictedAQI: 52, actualAQI: 50 },
+  { date: "Wed", predictedAQI: 58, actualAQI: 60 },
+  { date: "Thu", predictedAQI: 65, actualAQI: 63 },
+  { date: "Fri", predictedAQI: 75, actualAQI: 77 },
+  { date: "Sat", predictedAQI: 68, actualAQI: 70 },
+  { date: "Sun", predictedAQI: 55, actualAQI: 54 },
+];
+
+// Air Quality Forecast Data (7-day)
+const aqiForecastData = [
+  { day: "Mon", aqi: 45 },
+  { day: "Tue", aqi: 52 },
+  { day: "Wed", aqi: 58 },
+  { day: "Thu", aqi: 65 },
+  { day: "Fri", aqi: 75 },
+  { day: "Sat", aqi: 68 },
+  { day: "Sun", aqi: 55 },
+];
+
+// Hazard Alerts Mock Data
+interface HazardAlert {
+  id: string;
+  type: string;
+  severity: "Critical" | "Warning";
+  date: string;
+  description: string;
+}
+
+const hazardAlerts: HazardAlert[] = [
+  {
+    id: "1",
+    type: "Typhoon",
+    severity: "Critical",
+    date: "2026-03-20 14:30",
+    description: "Typhoon approaching with wind speed up to 150 km/h. Evacuate low-lying areas immediately.",
+  },
+  {
+    id: "2",
+    type: "Flash Flood",
+    severity: "Warning",
+    date: "2026-03-20 12:15",
+    description: "Heavy rainfall expected in the next 6 hours. Flash flood warning for valley regions.",
+  },
+  {
+    id: "3",
+    type: "Air Pollution",
+    severity: "Warning",
+    date: "2026-03-20 10:00",
+    description: "Air quality index reaching hazardous levels. Limit outdoor activities.",
+  },
+];
 
 const historicalAccuracyData = [
   { date: "Mon", predictedAQI: 45, actualAQI: 48 },
@@ -920,6 +975,15 @@ const Forecast = () => {
                   </div>
                   <p className="alert-desc">{alert.description}</p>
                   <span className="alert-date">{alert.date}</span>
+                  <div className="alert-footer">
+                    <span className="alert-date">{alert.date}</span>
+                    <button 
+                      className="view-detail-btn"
+                      onClick={() => navigate(`/hazard-detail/${alert.id}`)}
+                    >
+                      View Detail
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}

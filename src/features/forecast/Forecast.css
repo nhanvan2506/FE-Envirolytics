@@ -1,7 +1,7 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap");
 
 :root {
-    --bg: #f8f9fa;
+    --bg: #ffffff;
     --text: #1a1a2e;
     --muted: #6b7280;
     --card: #ffffff;
@@ -29,56 +29,13 @@ body {
 
 /* Page wrapper */
 .weather-container {
-    width: min(1120px, 100%);
     margin: 0 auto;
     padding: clamp(16px, 2vw, 24px);
+    background-color: var(--bg);
 }
 
-/* Header Tabs */
-.header-tabs {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-    padding-bottom: 10px;
-    margin-bottom: 18px;
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-.header-tabs::-webkit-scrollbar {
-    display: none;
-}
-
-.tab-title {
-    font-size: 20px;
-    font-weight: 800;
-    color: var(--text);
-    white-space: nowrap;
-}
-
-.tab {
-    font-size: 14px;
-    color: #888;
-    cursor: pointer;
-    transition: color 0.2s;
-    white-space: nowrap;
-
-    background: transparent;
-    border: none;
-    padding: 0;
-    font: inherit;
-}
-.tab:hover {
-    color: var(--green);
-}
-.tab.active {
-    color: var(--green);
-    font-weight: 700;
-}
-.tab:focus-visible {
-    outline: 2px solid rgba(76, 175, 80, 0.35);
-    outline-offset: 4px;
-    border-radius: 10px;
-}
+/* Header Tabs - REMOVED */
+/* Tab styles removed as tabs have been consolidated */
 
 /* Controls */
 .controls-bar {
@@ -330,8 +287,8 @@ body {
 }
 
 .section-title {
-    font-size: 16px;
-    font-weight: 900;
+    font-size: 18px;
+    font-weight: 600;
 }
 
 .section-note {
@@ -361,7 +318,8 @@ body {
 
 .hourly-card {
     scroll-snap-align: start;
-    min-width: 96px;
+    flex: 1;
+    min-width: 80px;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
@@ -688,8 +646,8 @@ body {
 
 .rainfall-title,
 .nearby-title {
-    font-size: 16px;
-    font-weight: 900;
+    font-size: 18px;
+    font-weight: 600;
     margin-bottom: 12px;
 }
 
@@ -780,6 +738,35 @@ body {
     outline-offset: 2px;
 }
 
+/* View Recommended Actions Button */
+.view-actions-btn {
+    padding: 10px 20px;
+    background-color: #1b7b4f;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: "Poppins", "DM Sans", sans-serif;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.view-actions-btn:hover {
+    background-color: #155d3b;
+    box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
+}
+
+.view-actions-btn:active {
+    background-color: #0f4a2d;
+}
+
+.view-actions-btn:focus-visible {
+    outline: 2px solid rgba(27, 123, 79, 0.35);
+    outline-offset: 2px;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
     .now-grid {
@@ -799,6 +786,43 @@ body {
     .daily-compact-item {
         min-width: 100px;
     }
+}
+
+/* Accuracy Section */
+.accuracy-section {
+    background-color: var(--card);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 16px;
+}
+
+.accuracy-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.accuracy-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+}
+
+.accuracy-badge {
+    background-color: #e8f5e9;
+    color: var(--green-dark);
+    font-weight: 600;
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 12px;
+    display: inline-block;
+}
+
+.accuracy-chart {
+    width: 100%;
 }
 
 @media (max-width: 480px) {
@@ -825,4 +849,178 @@ body {
         padding: 10px 8px;
         gap: 6px;
     }
+}
+
+/* Hazard Warnings Section */
+.hazard-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: var(--card);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+}
+
+.hazard-section .section-title {
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.hazard-alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.alert-card {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    transition: all 0.2s;
+}
+
+.alert-card.alert-critical {
+    background-color: #ffebee;
+    border-left-color: #d32f2f;
+}
+
+.alert-card.alert-warning {
+    background-color: #fff3e0;
+    border-left-color: #f57c00;
+}
+
+.alert-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 2px;
+}
+
+.alert-card.alert-critical .alert-icon {
+    color: #d32f2f;
+}
+
+.alert-card.alert-warning .alert-icon {
+    color: #f57c00;
+}
+
+.alert-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.alert-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.alert-title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.alert-severity {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.alert-severity-critical {
+    background-color: rgba(211, 47, 47, 0.15);
+    color: #d32f2f;
+}
+
+.alert-severity-warning {
+    background-color: rgba(245, 124, 0, 0.15);
+    color: #f57c00;
+}
+
+.alert-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.4;
+}
+
+.alert-date {
+    font-size: 11px;
+    color: #999;
+}
+
+.alert-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+}
+
+.view-detail-btn {
+    padding: 8px 16px;
+    background: linear-gradient(135deg, #1b7b4f 0%, #165b3f 100%);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.view-detail-btn:hover {
+    background: linear-gradient(135deg, #165b3f 0%, #0f4030 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(27, 123, 79, 0.25);
+}
+
+.view-detail-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(27, 123, 79, 0.15);
+}
+
+/* Air Quality Forecast Section */
+.air-quality-section {
+    margin-bottom: 24px;
+    padding: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.air-quality-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 16px 0;
+}
+
+.air-quality-chart {
+    width: 100%;
+    height: 250px;
+}
+
+.aqi-tooltip {
+    background-color: #FFB74D;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
 }

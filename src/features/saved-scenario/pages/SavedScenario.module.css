@@ -1,0 +1,255 @@
+:root {
+  --primary-green: #1b7b4f;
+  --bg: #f9f9f9;
+  --light-badge: #D8FFDD;
+  --text-dark: #064E3B;
+  --text-regular: #333;
+}
+
+.container {
+  font-family: 'Poppins', sans-serif;
+  padding: 32px;
+  background: #ffffff;
+  min-height: 100vh;
+}
+
+/* Page Header */
+.header {
+  margin-bottom: 30px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 32px;
+  color: var(--text-regular);
+  margin: 0 0 8px 0;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #666;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Section */
+.section {
+  margin-bottom: 48px;
+}
+
+.sectionTitle {
+  font-weight: 600;
+  font-size: 24px;
+  color: var(--text-regular);
+  margin: 0 0 24px 0;
+  display: inline-block;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  width: 100%;
+}
+
+/* Card */
+.card {
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #e8e8e8;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  transition: box-shadow 180ms ease, transform 180ms ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card:hover {
+  box-shadow: 0 8px 20px rgba(10, 10, 10, 0.06);
+  transform: translateY(-4px);
+}
+
+/* Card Header */
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.itemName {
+  font-weight: 600;
+  font-size: 18px;
+  color: var(--text-regular);
+}
+
+.badge {
+  background: #D1FAE5;
+  color: #069669;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Row */
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.labelPill {
+  background: var(--light-badge);
+  color: var(--text-dark);
+  font-weight: 600;
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  width: 100px;
+  text-align: center;
+  flex: 0 0 100px;
+}
+
+.content {
+  color: var(--text-regular);
+  font-size: 14px;
+  padding: 6px 0px;
+  line-height: 1.4;
+}
+
+/* Row Split */
+.rowSplit {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.leftGroup,
+.rightGroup {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex: 1;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 0px;
+  gap: 6px;
+  color: var(--text-regular);
+  font-size: 14px;
+}
+
+/* Action Row */
+.actionRow {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+}
+
+.sendButton {
+  background: #00724C;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+}
+
+.sendButton:hover {
+  filter: brightness(0.95);
+}
+
+.deleteButton {
+  background: #f5f5f5;
+  color: #c0392b;
+  border: 1px solid #e8e8e8;
+  padding: 8px 14px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.deleteButton:hover {
+  background: #fee2e2;
+  border-color: #c0392b;
+  color: #a93226;
+}
+
+.deleteButton:active {
+  transform: scale(0.95);
+}
+
+.iconImg {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    margin-bottom: 24px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+  }
+
+  .sectionTitle {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+
+  .section {
+    margin-bottom: 32px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .card {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .rowSplit {
+    flex-direction: column;
+  }
+
+  .leftGroup,
+  .rightGroup {
+    width: 100%;
+  }
+
+  .labelPill {
+    flex: 0 0 90px;
+    width: 90px;
+  }
+}
