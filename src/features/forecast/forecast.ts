@@ -42,7 +42,7 @@ export interface AirForecastResponse {
 }
 
 export const getForecast = async (province: string): Promise<ForecastResponse> => {
-  const response = await apiClient.get<ForecastResponse>(`/forecast/`, {
+  const response = await apiClient.get<ForecastResponse>("/forecast/weather/", {
     params: { province_name: province },
   });
 
@@ -50,7 +50,7 @@ export const getForecast = async (province: string): Promise<ForecastResponse> =
 };
 
 export const postForecast = async (province: string): Promise<ForecastResponse> => {
-  const response = await apiClient.post<ForecastResponse>("/forecast/", {
+  const response = await apiClient.post<ForecastResponse>("/forecast/weather/", {
     province: province,
   });
 
