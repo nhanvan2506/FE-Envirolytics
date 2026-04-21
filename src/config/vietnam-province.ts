@@ -15,7 +15,7 @@ export interface Province {
 
 export const VIETNAM_PROVINCES: Province[] = [
   // === RED RIVER DELTA ===
-  { code: 1, name: "Hanoi", slug: "hanoi", type: "municipality" },
+  { code: 1, name: "Ha Noi", slug: "hanoi", type: "municipality" },
   { code: 26, name: "Vinh Phuc", slug: "vinh-phuc", type: "province" },
   { code: 27, name: "Bac Ninh", slug: "bac-ninh", type: "province" },
   { code: 22, name: "Quang Ninh", slug: "quang-ninh", type: "province" },

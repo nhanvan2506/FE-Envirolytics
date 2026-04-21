@@ -23,7 +23,7 @@ import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
 
 import { normalizeProvinceName } from "../../config/vietnam-province";
 
-import { getForecast, postForecast } from "./forecast";
+import { postAirForecast, postForecast } from "./forecast";
 
 
 const rainfallData = [
@@ -84,8 +84,7 @@ const historicalAccuracyData = [
   { date: "Sun", predictedAQI: 55, actualAQI: 54 },
 ];
 
-// Air Quality Forecast Data (7-day)
-const aqiForecastData = [
+const fallbackAqiForecastData = [
   { day: "Mon", aqi: 45 },
   { day: "Tue", aqi: 52 },
   { day: "Wed", aqi: 58 },
@@ -95,92 +94,23 @@ const aqiForecastData = [
   { day: "Sun", aqi: 55 },
 ];
 
-// Hazard Alerts Mock Data
 interface HazardAlert {
   id: string;
-  type: string;
+  type: "Air Quality" | "Temperature";
   severity: "Critical" | "Warning";
+  timestamp: string;
   date: string;
   description: string;
 }
 
-const hazardAlerts: HazardAlert[] = [
-  {
-    id: "1",
-    type: "Typhoon",
-    severity: "Critical",
-    date: "2026-03-20 14:30",
-    description: "Typhoon approaching with wind speed up to 150 km/h. Evacuate low-lying areas immediately.",
-  },
-  {
-    id: "2",
-    type: "Flash Flood",
-    severity: "Warning",
-    date: "2026-03-20 12:15",
-    description: "Heavy rainfall expected in the next 6 hours. Flash flood warning for valley regions.",
-  },
-  {
-    id: "3",
-    type: "Air Pollution",
-    severity: "Warning",
-    date: "2026-03-20 10:00",
-    description: "Air quality index reaching hazardous levels. Limit outdoor activities.",
-  },
-];
-
-const historicalAccuracyData = [
-  { date: "Mon", predictedAQI: 45, actualAQI: 48 },
-  { date: "Tue", predictedAQI: 52, actualAQI: 50 },
-  { date: "Wed", predictedAQI: 58, actualAQI: 60 },
-  { date: "Thu", predictedAQI: 65, actualAQI: 63 },
-  { date: "Fri", predictedAQI: 75, actualAQI: 77 },
-  { date: "Sat", predictedAQI: 68, actualAQI: 70 },
-  { date: "Sun", predictedAQI: 55, actualAQI: 54 },
-];
-
-// Air Quality Forecast Data (7-day)
-const aqiForecastData = [
-  { day: "Mon", aqi: 45 },
-  { day: "Tue", aqi: 52 },
-  { day: "Wed", aqi: 58 },
-  { day: "Thu", aqi: 65 },
-  { day: "Fri", aqi: 75 },
-  { day: "Sat", aqi: 68 },
-  { day: "Sun", aqi: 55 },
-];
-
-// Hazard Alerts Mock Data
-interface HazardAlert {
-  id: string;
-  type: string;
-  severity: "Critical" | "Warning";
-  date: string;
-  description: string;
-}
-
-const hazardAlerts: HazardAlert[] = [
-  {
-    id: "1",
-    type: "Typhoon",
-    severity: "Critical",
-    date: "2026-03-20 14:30",
-    description: "Typhoon approaching with wind speed up to 150 km/h. Evacuate low-lying areas immediately.",
-  },
-  {
-    id: "2",
-    type: "Flash Flood",
-    severity: "Warning",
-    date: "2026-03-20 12:15",
-    description: "Heavy rainfall expected in the next 6 hours. Flash flood warning for valley regions.",
-  },
-  {
-    id: "3",
-    type: "Air Pollution",
-    severity: "Warning",
-    date: "2026-03-20 10:00",
-    description: "Air quality index reaching hazardous levels. Limit outdoor activities.",
-  },
-];
+const formatAlertTimestamp = (timestamp: string) =>
+  new Date(timestamp).toLocaleString([], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 
 const SunIcon = ({ small }: { small?: boolean }) => (
   <svg
@@ -334,7 +264,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps) => {
 // type ViewMode = "forecast" | "history";
 
 const Forecast = () => {
-  // const navigate = useNavigate();
+  const navigate = useNavigate();
   const [selectedProvince, setSelectedProvince] = useState("79"); // HCMC
   // const [viewMode, setViewMode] = useState<ViewMode>("forecast");
   // const [startDate, setStartDate] = useState("");
@@ -344,6 +274,8 @@ const Forecast = () => {
   const [apiTemperature, setApiTemperature] = useState<number[] | null>(null);
   const [apiRainProb, setApiRainProb] = useState<number[] | null>(null);
   const [apiTimestamps, setApiTimestamps] = useState<string[] | null>(null);
+  const [apiAqi, setApiAqi] = useState<number[] | null>(null);
+  const [apiAqiTimestamps, setApiAqiTimestamps] = useState<string[] | null>(null);
   const [loadingApi, setLoadingApi] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -362,28 +294,52 @@ const Forecast = () => {
   useEffect(() => {
     if (!provinceName || provinceName === "Select a province") return;
     const apiProvince = normalizeProvinceName(provinceName);
-    setLoadingApi(true);
-    setApiError(null);
-    
-    postForecast(apiProvince)  // Use your function here
-      .then((forecast) => {
-        const timestamps = forecast.predictions.map(p => p.target_timestamp);
-        const roundedTemp = forecast.temperature.map((t) =>
-          Number(t.toFixed(1))
-        );
+    let isCancelled = false;
+
+    const loadForecastData = async () => {
+      setLoadingApi(true);
+      setApiError(null);
+
+      try {
+        const [forecast, airForecast] = await Promise.all([
+          postForecast(apiProvince),
+          postAirForecast(apiProvince),
+        ]);
+
+        if (isCancelled) return;
+
+        const timestamps = forecast.predictions.map((p) => p.target_timestamp);
+        const roundedTemp = forecast.temperature.map((t) => Number(t.toFixed(1)));
+        const airTimestamps = airForecast.predictions.map((p) => p.target_timestamp);
+        const roundedAqi = airForecast.aqi.map((value) => Number(value.toFixed(1)));
 
         setApiTemperature(roundedTemp);
         setApiRainProb(forecast.rain_probability);
         setApiTimestamps(timestamps);
-      })
-      .catch((err) => {
+        setApiAqi(roundedAqi);
+        setApiAqiTimestamps(airTimestamps);
+      } catch (err) {
+        if (isCancelled) return;
+
         console.error(err);
         setApiError("Failed to load forecast");
         setApiTemperature(null);
         setApiRainProb(null);
         setApiTimestamps(null);
-      })
-      .finally(() => setLoadingApi(false));
+        setApiAqi(null);
+        setApiAqiTimestamps(null);
+      } finally {
+        if (!isCancelled) {
+          setLoadingApi(false);
+        }
+      }
+    };
+
+    void loadForecastData();
+
+    return () => {
+      isCancelled = true;
+    };
   }, [provinceName]);
 
   const handleProvinceChange = (e: ChangeEvent<HTMLSelectElement>) => {
@@ -453,6 +409,24 @@ const Forecast = () => {
   }));
 }, [apiTemperature, apiRainProb, apiTimestamps]);
 
+  const aqiForecastData = useMemo(() => {
+    if (apiAqi && apiAqiTimestamps) {
+      return apiAqi
+        .map((value, idx) => {
+          const date = new Date(apiAqiTimestamps[idx]);
+
+          return {
+            day: date.toLocaleDateString([], { weekday: "short" }),
+            aqi: Math.round(value),
+          };
+        })
+        .filter((_, idx) => idx % 24 === 0)
+        .slice(0, 7);
+    }
+
+    return fallbackAqiForecastData;
+  }, [apiAqi, apiAqiTimestamps]);
+
   const hourlyForecast = useMemo(() => {
     // use API data if available; otherwise fallback to mock
     if (apiTemperature && apiRainProb && apiTimestamps) {
@@ -491,6 +465,68 @@ const Forecast = () => {
       }),
     ];
   }, [apiTemperature, apiRainProb, apiTimestamps]);
+
+  const hazardAlerts = useMemo(() => {
+    const alerts: HazardAlert[] = [];
+
+    if (apiAqi && apiAqiTimestamps) {
+      apiAqi.forEach((aqi, idx) => {
+        if (aqi <= 100) return;
+
+        const timestamp = apiAqiTimestamps[idx];
+        if (!timestamp) return;
+
+        alerts.push({
+          id: `aqi-${timestamp}`,
+          type: "Air Quality",
+          severity: aqi > 150 ? "Critical" : "Warning",
+          timestamp,
+          date: formatAlertTimestamp(timestamp),
+          description: `Predicted AQI is ${Math.round(
+            aqi,
+          )} at ${formatAlertTimestamp(
+            timestamp,
+          )}. Limit outdoor activities and consider a mask if sensitive.`,
+        });
+      });
+    }
+
+    if (apiTemperature && apiTimestamps) {
+      apiTemperature.forEach((temperature, idx) => {
+        const isHeatWarning = temperature > 35;
+        const isColdWarning = temperature < 20;
+
+        if (!isHeatWarning && !isColdWarning) return;
+
+        const timestamp = apiTimestamps[idx];
+        if (!timestamp) return;
+
+        alerts.push({
+          id: `temp-${timestamp}`,
+          type: "Temperature",
+          severity: "Warning",
+          timestamp,
+          date: formatAlertTimestamp(timestamp),
+          description: isHeatWarning
+            ? `Predicted temperature reaches ${temperature.toFixed(
+                1,
+              )}°C at ${formatAlertTimestamp(
+                timestamp,
+              )}. High-temperature conditions are expected.`
+            : `Predicted temperature drops to ${temperature.toFixed(
+                1,
+              )}°C at ${formatAlertTimestamp(
+                timestamp,
+              )}. Low-temperature conditions are expected.`,
+        });
+      });
+    }
+
+    return alerts.sort(
+      (left, right) =>
+        new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime(),
+    );
+  }, [apiAqi, apiAqiTimestamps, apiTemperature, apiTimestamps]);
 
   // const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
   // const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
@@ -802,7 +838,7 @@ const Forecast = () => {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 12, fill: "#666" }}
-                  domain={[0, 100]}
+                  domain={[0, "dataMax + 20"]}
                 />
 
                 <Tooltip content={<CustomTooltip />} cursor={false} />
@@ -853,7 +889,7 @@ const Forecast = () => {
                   axisLine={false}
                   tickLine={false}
                   tick={{ fontSize: 12, fill: "#666" }}
-                  domain={[0, 100]}
+                  domain={[0, "dataMax + 20"]}
                 />
                 <Tooltip
                   content={({ active, payload }) =>
@@ -974,7 +1010,6 @@ const Forecast = () => {
                     </span>
                   </div>
                   <p className="alert-desc">{alert.description}</p>
-                  <span className="alert-date">{alert.date}</span>
                   <div className="alert-footer">
                     <span className="alert-date">{alert.date}</span>
                     <button 
