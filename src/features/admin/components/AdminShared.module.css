@@ -1,0 +1,648 @@
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.badgeDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.85;
+}
+
+.status-healthy {
+    background: rgba(34, 197, 94, 0.12);
+    color: #15803d;
+}
+
+.status-degraded {
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+}
+
+.status-unhealthy {
+    background: rgba(239, 68, 68, 0.14);
+    color: #b91c1c;
+}
+
+.status-unknown {
+    background: rgba(100, 116, 139, 0.14);
+    color: #475569;
+}
+
+.alertBanner {
+    display: grid;
+    gap: 12px;
+    padding: 18px 20px;
+    margin-bottom: 20px;
+    border: 1px solid #fde68a;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #fffdf5 0%, #fff8db 100%);
+    color: #92400e;
+    box-shadow: 0 10px 30px rgba(146, 64, 14, 0.08);
+}
+
+.alertHeader {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.alertHeaderIcon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 18px;
+}
+
+.alertHeader h2 {
+    margin: 0;
+    font-size: 16px;
+    color: #7c2d12;
+}
+
+.alertHeader p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #9a3412;
+}
+
+.alertGroupList {
+    display: grid;
+    gap: 10px;
+}
+
+.alertGroup,
+.alertDisclosure {
+    border: 1px solid rgba(180, 83, 9, 0.16);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.alertGroup {
+    padding: 12px 14px;
+}
+
+.alertSummaryRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.alertSummaryText {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #7c2d12;
+}
+
+.alertCount {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(180, 83, 9, 0.12);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #9a3412;
+}
+
+.alertDisclosure summary,
+.disclosure summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #7c2d12;
+}
+
+.alertDisclosure summary::-webkit-details-marker,
+.disclosure summary::-webkit-details-marker {
+    display: none;
+}
+
+.alertDisclosureBody,
+.disclosureBody {
+    padding: 0 14px 14px;
+}
+
+.alertDetailList,
+.detailList,
+.compactDependencyList {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.alertDetailItem,
+.detailList li,
+.compactDependencyItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.alertDetailItem strong,
+.detailItemTitle {
+    display: block;
+    font-size: 13px;
+    color: #102a43;
+}
+
+.alertDetailItem span,
+.detailItemMeta,
+.hiddenNoiseNote,
+.inlineNotes,
+.italicNote,
+.subduedValue {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #829ab1;
+}
+
+.italicNote,
+.subduedValue {
+    font-style: italic;
+}
+
+.servicesGridWrapper {
+    overflow-x: auto;
+    border: 1px solid #d9e2ec;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.servicesTable {
+    width: 100%;
+    min-width: 920px;
+    border-collapse: collapse;
+}
+
+.servicesTable th,
+.servicesTable td {
+    padding: 16px 18px;
+    border-bottom: 1px solid #e5edf5;
+    vertical-align: top;
+    text-align: left;
+}
+
+.servicesTable th {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #829ab1;
+    background: #f8fbff;
+}
+
+.servicesTable tbody tr:hover {
+    background: #fbfdff;
+}
+
+.servicesTable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.serviceCellTitle {
+    font-size: 14px;
+    font-weight: 700;
+    color: #102a43;
+}
+
+.serviceCellMeta,
+.dependencySummary,
+.latencyValue,
+.notesCell {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #52606d;
+}
+
+.serviceCellMeta {
+    margin-top: 4px;
+}
+
+.dependencySummary {
+    margin-top: 8px;
+}
+
+.latencyValue {
+    font-weight: 600;
+    color: #243b53;
+}
+
+.notesCell {
+    max-width: 320px;
+}
+
+.disclosure {
+    margin-top: 12px;
+    border: 1px solid #d9e2ec;
+    border-radius: 14px;
+    background: #f8fbff;
+}
+
+.disclosure summary {
+    color: #1f2937;
+}
+
+.detailStack {
+    display: grid;
+    gap: 12px;
+}
+
+.detailGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.detailItem {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.filterBar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filterActions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.filterButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid #d9e2ec;
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    color: #486581;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.filterButton:hover {
+    border-color: #1b7b4f;
+    color: #166534;
+    transform: translateY(-1px);
+}
+
+.filterButtonActive {
+    border-color: #1b7b4f;
+    background: #ecfdf3;
+    color: #166534;
+}
+
+.filterCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(27, 123, 79, 0.12);
+    font-size: 11px;
+    font-weight: 700;
+    color: inherit;
+}
+
+.resultMeta {
+    font-size: 13px;
+    color: #52606d;
+}
+
+.emptyFilterState {
+    padding: 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    background: #f8fafc;
+    font-size: 14px;
+    color: #64748b;
+    text-align: center;
+}
+
+.panelEyebrow {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #829ab1;
+}
+
+.pipelineFlowCard {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+}
+
+.pipelineCardSurface {
+    display: grid;
+    gap: 18px;
+}
+
+.pipelineFlowHeader,
+.pipelinePanelHeader,
+.freshnessHeader,
+.pipelineFlowFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.pipelineTitleBlock {
+    min-width: 0;
+}
+
+.pipelineFlowHeader h3 {
+    margin: 0;
+    font-size: 18px;
+    color: #102a43;
+}
+
+.pipelineFlowHeader p,
+.pipelineDescription {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #52606d;
+}
+
+.pipelineFlowStageGroup {
+    display: grid;
+    gap: 8px;
+}
+
+.pipelineFlowSequence {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pipelineFlowStep {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.pipelineFlowStepIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+.pipelineFlowStepIcon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.pipelineFlowStepLabel {
+    max-width: 160px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #243b53;
+}
+
+.pipelineFlowArrow {
+    color: #94a3b8;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.pipelineFlowFallbackNote {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.pipelineKpiGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pipelineKpiCard {
+    display: grid;
+    gap: 4px;
+    padding: 14px 0 0;
+    border-top: 1px solid #e5edf5;
+}
+
+.pipelineKpiLabel {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #829ab1;
+}
+
+.pipelineKpiValue {
+    font-size: 20px;
+    line-height: 1.2;
+    color: #102a43;
+}
+
+.pipelineFlowBody {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px;
+}
+
+.freshnessPanel,
+.ingestionPanel,
+.pipelineSectionBlock {
+    padding: 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.86);
+}
+
+.freshnessProgressTrack {
+    position: relative;
+    height: 10px;
+    margin: 16px 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: #e5edf5;
+}
+
+.freshnessProgressBar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    min-width: 6px;
+    border-radius: inherit;
+    transition: width 0.2s ease;
+}
+
+.freshness-healthy {
+    background: #22c55e;
+}
+
+.freshness-degraded {
+    background: #f59e0b;
+}
+
+.freshness-unhealthy {
+    background: #ef4444;
+}
+
+.freshness-unknown {
+    background: #94a3b8;
+}
+
+.compactMetricList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.compactMetricList div,
+.pipelineMetricCard {
+    padding: 12px;
+    border-radius: 14px;
+    background: #f8fbff;
+}
+
+.compactMetricList dt,
+.pipelineMetricCard span,
+.pipelineMetricCard small {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #829ab1;
+}
+
+.compactMetricList dd {
+    margin: 6px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #243b53;
+}
+
+.pipelineMetricGrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.pipelineMetricCard strong {
+    display: block;
+    margin-top: 6px;
+    font-size: 18px;
+    color: #102a43;
+}
+
+.pipelineMetricCard small {
+    margin-top: 6px;
+    text-transform: none;
+    letter-spacing: 0;
+}
+
+.pipelineFlowFooter {
+    flex-wrap: wrap;
+    padding-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #52606d;
+}
+
+.pipelineNote {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #fff7ed;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #9a3412;
+}
+
+@media (max-width: 960px) {
+    .alertSummaryRow,
+    .alertDetailItem,
+    .detailList li,
+    .compactDependencyItem,
+    .filterBar,
+    .pipelineFlowHeader,
+    .pipelinePanelHeader,
+    .freshnessHeader,
+    .pipelineFlowFooter {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .detailGrid,
+    .pipelineFlowBody,
+    .compactMetricList,
+    .pipelineMetricGrid,
+    .pipelineKpiGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .pipelineFlowSequence {
+        align-items: flex-start;
+    }
+
+    .pipelineFlowStepLabel {
+        max-width: none;
+    }
+}

@@ -1,0 +1,57 @@
+# ===== Default: normalize text files =====
+* text=auto
+
+# ===== Force LF (Unix style) =====
+*.py text eol=lf
+*.js text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.jsx text eol=lf
+*.json text eol=lf
+*.css text eol=lf
+*.scss text eol=lf
+*.html text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.env text eol=lf
+*.sh text eol=lf
+
+# ===== Windows scripts (if any) =====
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# ===== Binary files (no diff, no conversion) =====
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.svg binary
+
+*.zip binary
+*.tar binary
+*.gz binary
+*.rar binary
+
+*.pdf binary
+
+# ===== ML / model files =====
+*.pkl binary
+*.joblib binary
+*.h5 binary
+*.pt binary
+*.pth binary
+*.onnx binary
+
+# ===== Database =====
+*.sqlite3 binary
+
+# ===== Logs =====
+*.log text eol=lf
+
+# ===== Ignore diff for lock files (optional) =====
+package-lock.json -diff
+yarn.lock -diff
+poetry.lock -diff
