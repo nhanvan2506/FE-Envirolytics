@@ -8,6 +8,7 @@ import React, {
 } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import UserAvatar from '../../../components/UserAvatar';
 import { getProvinceName } from '../../../config/vietnam-province';
 import { useUser } from '../../../context/UserContext';
 import {
@@ -30,6 +31,7 @@ import {
     getUsersDisplayInfo,
     type UserDisplayInfo,
 } from '../../../services/userService';
+import { getUserAvatarInitial } from '../../../utils/userAvatar';
 import styles from './ActivityDetail.module.css';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -484,7 +486,7 @@ const ActivityDetail: React.FC = () => {
         const creatorName =
             creatorInfo?.name || activity.creator_name || 'Unknown';
         const creatorAvatar =
-            creatorInfo?.avatarInitial || creatorName.charAt(0).toUpperCase();
+            creatorInfo?.avatarInitial || getUserAvatarInitial(creatorName);
         const creatorAvatarUrl = creatorInfo?.avatarUrl || null;
 
         const currentParticipants =
@@ -506,8 +508,7 @@ const ActivityDetail: React.FC = () => {
                     joinDate: formatDateToDisplay(p.joined_at),
                     status: p.status,
                     avatarInitial:
-                        avatarInfo?.avatarInitial ||
-                        name.charAt(0).toUpperCase(),
+                        avatarInfo?.avatarInitial || getUserAvatarInitial(name),
                     avatarUrl: avatarInfo?.avatarUrl || null,
                 };
             }
@@ -749,23 +750,13 @@ const ActivityDetail: React.FC = () => {
                         </h1>
                         <div className={styles.activityMetaDetail}>
                             <div className={styles.metaItem}>
-                                {ui.createdBy.avatarUrl ? (
-                                    <img
-                                        src={ui.createdBy.avatarUrl}
-                                        alt={ui.createdBy.name}
-                                        className={styles.creatorAvatarDetail}
-                                        style={{
-                                            width: 32,
-                                            height: 32,
-                                            borderRadius: '50%',
-                                            objectFit: 'cover',
-                                        }}
-                                    />
-                                ) : (
-                                    <div className={styles.creatorAvatarDetail}>
-                                        {ui.createdBy.avatar}
-                                    </div>
-                                )}
+                                <UserAvatar
+                                    name={ui.createdBy.name}
+                                    src={ui.createdBy.avatarUrl}
+                                    size={32}
+                                    className={styles.creatorAvatarDetail}
+                                    initial={ui.createdBy.avatar}
+                                />
                                 <span>Created by: {ui.createdBy.name}</span>
                                 <span className={styles.divider}>•</span>
                                 <span>{ui.createdDate}</span>
@@ -943,29 +934,17 @@ const ActivityDetail: React.FC = () => {
                                             key={participant.id}
                                             className={styles.participantCard}
                                         >
-                                            {participant.avatarUrl ? (
-                                                <img
-                                                    src={participant.avatarUrl}
-                                                    alt={participant.name}
-                                                    className={
-                                                        styles.participantAvatar
-                                                    }
-                                                    style={{
-                                                        width: 40,
-                                                        height: 40,
-                                                        borderRadius: '50%',
-                                                        objectFit: 'cover',
-                                                    }}
-                                                />
-                                            ) : (
-                                                <div
-                                                    className={
-                                                        styles.participantAvatar
-                                                    }
-                                                >
-                                                    {participant.avatarInitial}
-                                                </div>
-                                            )}
+                                            <UserAvatar
+                                                name={participant.name}
+                                                src={participant.avatarUrl}
+                                                size={40}
+                                                className={
+                                                    styles.participantAvatar
+                                                }
+                                                initial={
+                                                    participant.avatarInitial
+                                                }
+                                            />
                                             <div
                                                 className={
                                                     styles.participantInfo

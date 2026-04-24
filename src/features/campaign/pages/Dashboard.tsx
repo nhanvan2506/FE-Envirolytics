@@ -3,6 +3,7 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FiPlus, FiSearch } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import UserAvatar from '../../../components/UserAvatar';
 import {
     VIETNAM_PROVINCES,
     getProvinceName,
@@ -11,6 +12,7 @@ import { useUser } from '../../../context/UserContext';
 import { canManageCampaign, getUserRole } from '../../../lib/rbac';
 import apiClient from '../../../services/apiClient';
 import { getUserDisplayInfo } from '../../../services/userService';
+import { getUserAvatarInitial } from '../../../utils/userAvatar';
 import styles from './Dashboard.module.css';
 
 interface BackendCampaign {
@@ -89,7 +91,7 @@ const transformBackendCampaign = (campaign: BackendCampaign): Campaign => {
         title: campaign.title,
         createdBy: {
             name: creatorName,
-            avatar: creatorName.charAt(0).toUpperCase(),
+            avatar: getUserAvatarInitial(creatorName),
             avatarUrl: null,
         },
         creatorId: campaign.created_by.id,
@@ -600,34 +602,17 @@ const Dashboard: React.FC = () => {
                                         </h3>
                                         <div className={styles.campaignMeta}>
                                             <span>Created by</span>
-                                            {campaign.createdBy.avatarUrl ? (
-                                                <img
-                                                    src={
-                                                        campaign.createdBy
-                                                            .avatarUrl
-                                                    }
-                                                    alt={
-                                                        campaign.createdBy.name
-                                                    }
-                                                    className={
-                                                        styles.creatorAvatar
-                                                    }
-                                                    style={{
-                                                        width: 24,
-                                                        height: 24,
-                                                        borderRadius: '50%',
-                                                        objectFit: 'cover',
-                                                    }}
-                                                />
-                                            ) : (
-                                                <div
-                                                    className={
-                                                        styles.creatorAvatar
-                                                    }
-                                                >
-                                                    {campaign.createdBy.avatar}
-                                                </div>
-                                            )}
+                                            <UserAvatar
+                                                name={campaign.createdBy.name}
+                                                src={
+                                                    campaign.createdBy.avatarUrl
+                                                }
+                                                size={24}
+                                                className={styles.creatorAvatar}
+                                                initial={
+                                                    campaign.createdBy.avatar
+                                                }
+                                            />
                                             <span
                                                 className={styles.creatorName}
                                             >

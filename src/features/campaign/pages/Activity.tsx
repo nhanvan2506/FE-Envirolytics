@@ -33,6 +33,7 @@ import {
     type Attachment,
 } from '../../../services/attachmentService';
 import { getUserDisplayInfo } from '../../../services/userService';
+import { getUserAvatarInitial } from '../../../utils/userAvatar';
 
 dayjs.extend(customParseFormat);
 
@@ -306,7 +307,7 @@ const Activity: React.FC = () => {
                 const endDate = formatDateToDisplay(c.end_at);
 
                 const creatorName = c.creator_name || 'Unknown';
-                const creatorAvatar = creatorName.charAt(0).toUpperCase();
+                const creatorAvatar = getUserAvatarInitial(creatorName);
 
                 // Category tag should be before Location tag
                 const categoryDisplay = getCampaignCategoryDisplay(
@@ -375,7 +376,7 @@ const Activity: React.FC = () => {
     // =====================
     const transformActivity = (a: BackendActivity): ActivityItem => {
         const creatorName = a.creator_name || 'Unknown';
-        const avatar = creatorName.charAt(0).toUpperCase();
+        const avatar = getUserAvatarInitial(creatorName);
 
         const start = formatDateToDisplay(a.start_at);
         const end = formatDateToDisplay(a.end_at);

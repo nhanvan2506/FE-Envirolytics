@@ -103,7 +103,7 @@ export const canManageCampaign = (role?: AppUserRole | null): boolean => {
 };
 
 export const canManageAgencies = (role?: AppUserRole | null): boolean => {
-    return isLocalGovernmentRole(role);
+    return hasRole(role, ['admin', 'local_government']);
 };
 
 export const canModerateFeedback = (role?: AppUserRole | null): boolean => {
@@ -160,7 +160,7 @@ export const canAccessPath = (
     }
 
     if (path.startsWith('/agencies')) {
-        return hasRole(role, ['citizen', 'local_government']);
+        return hasRole(role, ['admin', 'citizen', 'local_government']);
     }
 
     if (path.startsWith('/simulation')) {

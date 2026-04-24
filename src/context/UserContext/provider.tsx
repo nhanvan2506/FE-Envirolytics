@@ -1,4 +1,10 @@
-import React, { useEffect, useState, type ReactNode } from 'react';
+import React, {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
 import { normalizeUserRole } from '../../lib/rbac';
 import apiClient from '../../services/apiClient';
 import {
@@ -9,19 +15,13 @@ import {
 
 const STORAGE_KEY = 'envirolytics_user';
 
-const getStoredUser = (): UserProfile | null => {
-    try {
-        const rawUser = localStorage.getItem(STORAGE_KEY);
-        if (!rawUser) {
-            return null;
-        }
+const clearStoredUser = (): void => {
+    localStorage.removeItem(STORAGE_KEY);
+};
 
-        return JSON.parse(rawUser) as UserProfile;
-    } catch (error) {
-        console.error('Failed to parse cached user:', error);
-        localStorage.removeItem(STORAGE_KEY);
-        return null;
-    }
+const getStoredUser = (): UserProfile | null => {
+    clearStoredUser();
+    return null;
 };
 
 export const UserProvider: React.FC<{ children: ReactNode }> = ({
@@ -30,111 +30,174 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     const [user, setUser] = useState<UserProfile | null>(() => getStoredUser());
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const userRef = useRef<UserProfile | null>(user);
+    const profileRequestRef = useRef<Promise<UserProfile | null> | null>(null);
+    const profileRequestVersionRef = useRef(0);
+    const hasFetchedProfileRef = useRef(false);
 
     // ============================================================
     // TOKEN VALIDATION & SYNC STRATEGY
     // ============================================================
-    // Problem: If token expires, UserProvider would still show cached user
+    // Problem: If token expires, UserProvider would still show cached user.
     // Solution:
-    // 1. On app mount: Always validate token with API (not localStorage)
-    // 2. During session: Subscribe to apiClient logout events
-    // 3. When logout triggered: Clear user state + localStorage
-    // Result: User state is always in sync with actual token validity
+    // 1. On app mount: Always validate token with API.
+    // 2. During session: Subscribe to apiClient logout events.
+    // 3. Keep user data in React memory only, never in cookies or storage.
+    // Result: User state is always in sync with actual token validity.
     // ============================================================
 
-    const persistUser = (nextUser: UserProfile | null) => {
-        if (!nextUser) {
-            localStorage.removeItem(STORAGE_KEY);
-            return;
-        }
+    const persistUser = useCallback((nextUser: UserProfile | null) => {
+        void nextUser;
+        clearStoredUser();
+    }, []);
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextUser));
-    };
+    const invalidateProfileRequest = useCallback(() => {
+        profileRequestVersionRef.current += 1;
+        profileRequestRef.current = null;
+    }, []);
 
-    const mergeUserProfile = (
-        payload: Partial<UserProfile> | LoginUserPayload,
-        previousUser?: UserProfile | null
-    ): UserProfile => {
-        return {
-            id: payload.id ?? previousUser?.id,
-            username: payload.username ?? previousUser?.username,
-            first_name: payload.first_name ?? previousUser?.first_name ?? '',
-            last_name: payload.last_name ?? previousUser?.last_name ?? '',
-            email: payload.email ?? previousUser?.email,
-            phone: payload.phone ?? previousUser?.phone,
-            region_id: payload.region_id ?? previousUser?.region_id ?? null,
-            role:
-                normalizeUserRole(payload.role ?? previousUser?.role ?? null) ??
-                previousUser?.role ??
-                null,
-            avatar_url: payload.avatar_url ?? previousUser?.avatar_url ?? null,
-        };
-    };
+    const mergeUserProfile = useCallback(
+        (
+            payload: Partial<UserProfile> | LoginUserPayload,
+            previousUser?: UserProfile | null
+        ): UserProfile => {
+            return {
+                id: payload.id ?? previousUser?.id,
+                username: payload.username ?? previousUser?.username,
+                first_name:
+                    payload.first_name ?? previousUser?.first_name ?? '',
+                last_name: payload.last_name ?? previousUser?.last_name ?? '',
+                email: payload.email ?? previousUser?.email,
+                phone: payload.phone ?? previousUser?.phone,
+                region_id: payload.region_id ?? previousUser?.region_id ?? null,
+                role:
+                    normalizeUserRole(
+                        payload.role ?? previousUser?.role ?? null
+                    ) ??
+                    previousUser?.role ??
+                    null,
+                avatar_url:
+                    payload.avatar_url ?? previousUser?.avatar_url ?? null,
+            };
+        },
+        []
+    );
 
-    const setAuthenticatedUser = (payload: LoginUserPayload) => {
-        setUser((prevUser) => {
-            const nextUser = mergeUserProfile(payload, prevUser);
+    const setAuthenticatedUser = useCallback(
+        (payload: LoginUserPayload) => {
+            invalidateProfileRequest();
+            hasFetchedProfileRef.current = false;
+            setError(null);
+            setLoading(false);
+
+            const nextUser = mergeUserProfile(payload, userRef.current);
+            userRef.current = nextUser;
             persistUser(nextUser);
-            return nextUser;
-        });
-    };
+            setUser(nextUser);
+        },
+        [invalidateProfileRequest, mergeUserProfile, persistUser]
+    );
 
     // Fetch and validate user profile from API
     // Returns user data if token is valid, clears user if token expired (401/403)
-    const fetchUser = async (): Promise<UserProfile | null> => {
-        try {
-            setLoading(true);
-            setError(null);
-            const response = await apiClient.get('/auth/users/profile/');
-            const nextUser = mergeUserProfile(
-                response.data as Partial<UserProfile>,
-                getStoredUser() ?? user
-            );
-
-            setUser(nextUser);
-            persistUser(nextUser);
-            return nextUser;
-        } catch (err) {
-            // Check if it's a 401 (unauthenticated) - this is normal for first load
-            const errorObj = err as Record<string, unknown>;
-            const response = errorObj?.response as
-                | Record<string, unknown>
-                | undefined;
-            const status = response?.status as number | undefined;
-
-            if (status === 401 || status === 403) {
-                // User is not authenticated - this is expected on first load
-                // Don't set error, just leave user as null
-                setUser(null);
-                persistUser(null);
-                return null;
-            }
-
-            // Other errors should be logged
-            console.error('Failed to fetch user profile:', err);
-            setError('Failed to load user profile');
-            return null;
-        } finally {
-            setLoading(false);
+    const fetchUser = useCallback(async (): Promise<UserProfile | null> => {
+        if (profileRequestRef.current) {
+            return profileRequestRef.current;
         }
-    };
+
+        if (hasFetchedProfileRef.current) {
+            return userRef.current;
+        }
+
+        setLoading(true);
+        setError(null);
+
+        const requestVersion = profileRequestVersionRef.current;
+        const request = apiClient
+            .get<Partial<UserProfile>>('/auth/users/profile/', {
+                suppressAuthRedirect: true,
+            })
+            .then((response) => {
+                const nextUser = mergeUserProfile(
+                    response.data,
+                    userRef.current
+                );
+
+                if (requestVersion !== profileRequestVersionRef.current) {
+                    return userRef.current;
+                }
+
+                userRef.current = nextUser;
+                hasFetchedProfileRef.current = true;
+                setUser(nextUser);
+                persistUser(nextUser);
+                return nextUser;
+            })
+            .catch((err: unknown) => {
+                const errorObj = err as Record<string, unknown>;
+                const response = errorObj.response as
+                    | Record<string, unknown>
+                    | undefined;
+                const status = response?.status as number | undefined;
+
+                if (requestVersion !== profileRequestVersionRef.current) {
+                    return userRef.current;
+                }
+
+                if (status === 401 || status === 403) {
+                    userRef.current = null;
+                    hasFetchedProfileRef.current = true;
+                    setUser(null);
+                    persistUser(null);
+                    return null;
+                }
+
+                console.error('Failed to fetch user profile:', err);
+                hasFetchedProfileRef.current = false;
+                setError('Failed to load user profile');
+                return null;
+            })
+            .finally(() => {
+                if (profileRequestRef.current === request) {
+                    profileRequestRef.current = null;
+                }
+
+                if (requestVersion === profileRequestVersionRef.current) {
+                    setLoading(false);
+                }
+            });
+
+        profileRequestRef.current = request;
+        return request;
+    }, [mergeUserProfile, persistUser]);
 
     // Clear user (for logout)
-    const clearUser = () => {
+    const clearUser = useCallback(() => {
+        invalidateProfileRequest();
+        userRef.current = null;
+        hasFetchedProfileRef.current = true;
         setUser(null);
+        setLoading(false);
         setError(null);
         persistUser(null);
-    };
+    }, [invalidateProfileRequest, persistUser]);
 
     // Update user profile in context
-    const updateUser = (newData: Partial<UserProfile>) => {
-        setUser((prevUser) => {
-            if (!prevUser) return null;
-            const updated = mergeUserProfile(newData, prevUser);
+    const updateUser = useCallback(
+        (newData: Partial<UserProfile>) => {
+            if (!userRef.current) {
+                return;
+            }
+
+            invalidateProfileRequest();
+            const updated = mergeUserProfile(newData, userRef.current);
+            userRef.current = updated;
+            hasFetchedProfileRef.current = true;
             persistUser(updated);
-            return updated;
-        });
-    };
+            setUser(updated);
+        },
+        [invalidateProfileRequest, mergeUserProfile, persistUser]
+    );
 
     // ============================================================
     // EFFECT 1: Initialize user on app mount
@@ -142,21 +205,27 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     // Validate token with API to ensure we never show a logged-in state
     // if the token is actually expired.
     //
-    // OLD BEHAVIOR (Bug): Loaded user from localStorage without validation
-    // Result: User appeared logged in even if token was expired
+    // OLD BEHAVIOR (Bug): Loaded user from localStorage without validation.
+    // Result: User appeared logged in even if token was expired.
     //
-    // NEW BEHAVIOR (Fix): Always validate token first
+    // NEW BEHAVIOR (Fix): Always validate token first.
     // Steps:
-    // 1. Calls fetchUser() to validate /auth/users/profile/
-    // 2. If valid (200): loads user data + caches in localStorage
-    // 3. If expired (401): clears user state + removes localStorage
-    // 4. Other errors: sets error state but doesn't redirect
-    //
-    // localStorage is now a CACHE ONLY, not the source of truth
+    // 1. Calls fetchUser() to validate /auth/users/profile/.
+    // 2. If valid (200): loads user data into React memory only.
+    // 3. If expired (401): clears user state and removes legacy storage.
+    // 4. Other errors: sets error state but doesn't redirect.
     // ============================================================
     useEffect(() => {
-        fetchUser();
-    }, []);
+        const profileFetchTimer = window.setTimeout(() => {
+            // Initial profile validation intentionally runs after mount.
+
+            void fetchUser();
+        }, 0);
+
+        return () => {
+            window.clearTimeout(profileFetchTimer);
+        };
+    }, [fetchUser]);
 
     // ============================================================
     // EFFECT 2: Subscribe to logout events from apiClient
@@ -186,7 +255,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         return () => {
             unsubscribe();
         };
-    }, []);
+    }, [clearUser]);
 
     const value = {
         user,

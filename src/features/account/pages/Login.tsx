@@ -1,29 +1,52 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import full_logo from '../../../assets/full_logo.png';
 import { useUser } from '../../../context/UserContext';
 import { getDefaultRouteForRole, normalizeUserRole } from '../../../lib/rbac';
 import apiClient from '../../../services/apiClient';
+import {
+    getErrorStatus,
+    getFirstFieldError,
+    parseBackendValidation,
+    type FieldErrors,
+} from '../../../utils/authValidation';
 import './Login.css';
 
 function Login() {
     const navigate = useNavigate();
-    const { clearUser, fetchUser, setAuthenticatedUser } = useUser();
+    const location = useLocation();
+    const { clearUser, setAuthenticatedUser } = useUser();
+    const loginState = (location.state as { message?: string } | null) ?? null;
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
+    const [error, setError] = useState(loginState?.message?.trim() ?? '');
+    const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [loading, setLoading] = useState(false);
+
+    const clearFieldError = (fieldName: string) => {
+        setFieldErrors((previousErrors) => {
+            if (!previousErrors[fieldName]) {
+                return previousErrors;
+            }
+
+            const nextErrors = { ...previousErrors };
+            delete nextErrors[fieldName];
+            return nextErrors;
+        });
+    };
 
     const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         setError('');
+        setFieldErrors({});
         setLoading(true);
 
         try {
+            await apiClient.ensureCsrfReady();
             const response = await apiClient.post<Record<string, unknown>>(
                 '/auth/login/',
                 {
-                    username,
+                    username: username.trim(),
                     password,
                 }
             );
@@ -34,7 +57,9 @@ function Login() {
 
             if (!loginRole) {
                 clearUser();
-                setError('Server login response did not include a valid role.');
+                setError(
+                    'Login succeeded, but your account could not be loaded. Please try again.'
+                );
                 setLoading(false);
                 return;
             }
@@ -42,7 +67,8 @@ function Login() {
             setAuthenticatedUser({
                 id: (response.data.id as string | undefined) ?? undefined,
                 username:
-                    (response.data.username as string | undefined) ?? username,
+                    (response.data.username as string | undefined) ??
+                    username.trim(),
                 first_name:
                     (response.data.first_name as string | undefined) ?? '',
                 last_name:
@@ -53,52 +79,64 @@ function Login() {
                     null,
             });
 
-            // Fetch user profile after successful login to populate context
-            const fetchedUser = await fetchUser();
-            const resolvedRole = fetchedUser?.role ?? loginRole;
-            const defaultRoute = getDefaultRouteForRole(resolvedRole);
+            const defaultRoute = getDefaultRouteForRole(loginRole);
 
             if (!defaultRoute) {
                 clearUser();
-                setError(
-                    'Unable to resolve a default route for the authenticated role.'
-                );
+                setError('Unable to continue after login. Please try again.');
                 setLoading(false);
                 return;
             }
 
-            // Navigate to role-based default page
             navigate(defaultRoute, { replace: true });
-        } catch (error) {
-            // Extract error message from backend response
-            let errorMessage = 'Login failed. Please try again.';
+        } catch (loginError) {
+            const errorStatus = getErrorStatus(loginError);
 
-            const errorObj = error as Record<string, unknown>;
-            if (errorObj.response && typeof errorObj.response === 'object') {
-                const data = errorObj.response as Record<string, unknown>;
-                // Handle different error response formats
-                if (data.detail && typeof data.detail === 'string') {
-                    errorMessage = data.detail;
-                } else if (data.message && typeof data.message === 'string') {
-                    errorMessage = data.message;
-                } else if (data.non_field_errors) {
-                    errorMessage = Array.isArray(data.non_field_errors)
-                        ? (data.non_field_errors as string[]).join(', ')
-                        : String(data.non_field_errors);
-                } else if (typeof data === 'string') {
-                    errorMessage = data;
-                }
-            } else if (
-                errorObj.message &&
-                typeof errorObj.message === 'string'
-            ) {
-                errorMessage = errorObj.message;
+            if (errorStatus === 401) {
+                setFieldErrors({});
+                setError('Incorrect username or password.');
+                setLoading(false);
+                return;
             }
 
-            setError(errorMessage);
+            if (errorStatus === 403) {
+                const parsedError = parseBackendValidation(
+                    loginError,
+                    'Email activation is required before login.'
+                );
+                const activationEmail =
+                    parsedError.fieldErrors.email?.[0] ?? username.trim();
+
+                setFieldErrors({});
+                setLoading(false);
+                navigate('/activate-account', {
+                    state: {
+                        email: activationEmail,
+                        message:
+                            parsedError.generalErrors[0] ??
+                            'Email activation is required before login.',
+                    },
+                });
+                return;
+            }
+
+            const parsedError = parseBackendValidation(
+                loginError,
+                'Login failed. Please try again.'
+            );
+
+            setFieldErrors(parsedError.fieldErrors);
+            setError(
+                parsedError.generalErrors.length > 0
+                    ? parsedError.generalErrors.join('\n')
+                    : parsedError.message
+            );
             setLoading(false);
         }
     };
+
+    const usernameError = getFirstFieldError(fieldErrors, 'username');
+    const passwordError = getFirstFieldError(fieldErrors, 'password');
 
     return (
         <div className="login">
@@ -115,30 +153,69 @@ function Login() {
                     Data-Driven Environmental Insights
                 </div>
 
-                <form className="login-form" onSubmit={handleLogin}>
-                    <label className="login-label-username">Username</label>
+                <form className="login-form" onSubmit={handleLogin} noValidate>
+                    <label
+                        className="login-label-username"
+                        htmlFor="login-username"
+                    >
+                        Username
+                    </label>
                     <input
+                        id="login-username"
                         className="text-field-input"
                         type="text"
                         placeholder="Enter your username"
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        onChange={(e) => {
+                            setUsername(e.target.value);
+                            clearFieldError('username');
+                            setError('');
+                        }}
+                        aria-invalid={Boolean(usernameError)}
                         required
                     />
+                    {usernameError && (
+                        <div className="field-meta">
+                            <div className="field-error-text">
+                                {usernameError}
+                            </div>
+                        </div>
+                    )}
 
-                    <label className="login-label-password">Password</label>
+                    <label
+                        className="login-label-password"
+                        htmlFor="login-password"
+                    >
+                        Password
+                    </label>
                     <input
+                        id="login-password"
                         className="password-field-input"
                         type="password"
                         placeholder="Enter your password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                            setPassword(e.target.value);
+                            clearFieldError('password');
+                            setError('');
+                        }}
+                        aria-invalid={Boolean(passwordError)}
                         required
                     />
+                    {passwordError && (
+                        <div className="field-meta">
+                            <div className="field-error-text">
+                                {passwordError}
+                            </div>
+                        </div>
+                    )}
 
-                    <div className="login-forgot-password">
+                    <Link
+                        className="login-forgot-password"
+                        to="/forgot-password"
+                    >
                         Forgot Password?
-                    </div>
+                    </Link>
 
                     {error && <div className="error-message">{error}</div>}
 

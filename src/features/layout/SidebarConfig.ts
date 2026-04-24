@@ -6,8 +6,8 @@ import home from '../../assets/home.svg';
 import managesystem from '../../assets/managesystem.svg';
 import manageuser from '../../assets/manageuser.svg';
 import monitor from '../../assets/monitor.svg';
+import save from '../../assets/save.svg';
 import systemlog from '../../assets/systemlog.svg';
-import save from '../../assets/save.svg'; // Lấy icon này từ nhánh của Uy
 import type { AppUserRole } from '../../lib/rbac';
 
 export type UserRole = AppUserRole;
@@ -34,12 +34,24 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
         {
             sectionTitle: 'MENU',
             items: [
-                { label: 'Dashboard', path: '/dashboard/local-government', icon: home },
+                {
+                    label: 'Dashboard',
+                    path: '/dashboard/local-government',
+                    icon: home,
+                },
                 { label: 'Feedback Page', path: '/feedback', icon: feedback },
                 { label: 'Forecast', path: '/forecast', icon: forecast },
-                { label: 'Campaign & Activity', path: '/campaign', icon: campaign },
+                {
+                    label: 'Campaign & Activity',
+                    path: '/campaign',
+                    icon: campaign,
+                },
                 { label: 'Agencies', path: '/agencies', icon: managesystem },
-                { label: 'What-If Simulation', path: '/simulation', icon: monitor },
+                {
+                    label: 'What-If Simulation',
+                    path: '/simulation',
+                    icon: monitor,
+                },
                 { label: 'Reporting', path: '/reporting', icon: systemlog },
             ],
         },
@@ -55,12 +67,46 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
         {
             sectionTitle: 'MENU',
             items: [
-                { label: 'Admin Dashboard', path: '/admin', icon: home },
-                { label: 'Monitor Pipeline', path: '/monitor', icon: monitor },
-                { label: 'Manage User', path: '/users', icon: manageuser },
-                { label: 'Approve Feedback', path: '/approve-feedback', icon: feedback },
-                { label: 'Manage System Service', path: '/services', icon: managesystem },
-                { label: 'View System Log', path: '/logs', icon: systemlog },
+                {
+                    label: 'System Overview',
+                    path: '/admin/overview',
+                    icon: home,
+                },
+                {
+                    label: 'Services Control',
+                    path: '/admin/services',
+                    icon: managesystem,
+                },
+                {
+                    label: 'Pipelines Monitoring',
+                    path: '/admin/pipelines',
+                    icon: monitor,
+                },
+                {
+                    label: 'System Metrics',
+                    path: '/admin/metrics',
+                    icon: monitor,
+                },
+                {
+                    label: 'Approve Feedback',
+                    path: '/admin/approve-feedback',
+                    icon: feedback,
+                },
+                {
+                    label: 'Agencies',
+                    path: '/agencies',
+                    icon: managesystem,
+                },
+                {
+                    label: 'Manage User',
+                    path: '/users',
+                    icon: manageuser,
+                },
+                {
+                    label: 'Audit Logs',
+                    path: '/admin/audit-logs',
+                    icon: systemlog,
+                },
             ],
         },
         {
@@ -74,10 +120,18 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
         {
             sectionTitle: 'MENU',
             items: [
-                { label: 'Dashboard', path: '/dashboard/local-government', icon: home },
+                {
+                    label: 'Dashboard',
+                    path: '/dashboard/local-government',
+                    icon: home,
+                },
                 { label: 'Feedback Page', path: '/feedback', icon: feedback },
                 { label: 'Forecast', path: '/forecast', icon: forecast },
-                { label: 'Campaign & Activity', path: '/campaign', icon: campaign },
+                {
+                    label: 'Campaign & Activity',
+                    path: '/campaign',
+                    icon: campaign,
+                },
                 { label: 'Agencies', path: '/agencies', icon: managesystem },
             ],
         },
