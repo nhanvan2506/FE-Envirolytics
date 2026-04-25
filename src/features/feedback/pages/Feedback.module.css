@@ -1,8 +1,40 @@
+:root {
+  /* Light mode */
+  --fb-bg-page: #ffffff;
+  --fb-bg-card: #ffffff;
+  --fb-border: #e8e8e8;
+  --fb-text-title: #000000;
+  --fb-text-body: #000000;
+  --fb-text-muted: #888888;
+  --fb-text-meta: #666666;
+  --fb-btn-bg: #1b7b4f;
+  --fb-input-bg: #ffffff;
+  --fb-input-border: #e6e6e6;
+  --fb-pill-bg: #f1f1f1;
+  --fb-comments-bg: #ffffff;
+}
+
+html[data-theme="dark"] {
+  /* Dark mode */
+  --fb-bg-page: #111827;
+  --fb-bg-card: #1f2937;
+  --fb-border: #374151;
+  --fb-text-title: #f9fafb;
+  --fb-text-body: #f3f4f6;
+  --fb-text-muted: #9ca3af;
+  --fb-text-meta: #d1d5db;
+  --fb-btn-bg: #059669;
+  --fb-input-bg: #111827;
+  --fb-input-border: #4b5563;
+  --fb-pill-bg: #374151;
+  --fb-comments-bg: #1f2937;
+}
+
 .page {
   display: flex;
   gap: 24px;
   padding: 32px;
-  background: #ffffff; /* page background */
+  background: var(--fb-bg-page); /* page background */
   font-family: "Poppins", sans-serif;
   flex-direction: column;
 }
@@ -10,7 +42,7 @@
 .pageTitle {
   font-weight: 600;
   font-size: 32px;
-  color: #000;
+  color: var(--fb-text-title);
   margin-bottom: 12px;
 }
 
@@ -38,10 +70,10 @@
 .postComments { flex: 0 0 360px; }
 
 .card {
-  background: #fff;
+  background: var(--fb-bg-card);
   border-radius: 24px;
   padding: 20px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--fb-border);
   box-shadow: 0 1px 2px rgba(0,0,0,0.03);
 }
 
@@ -66,8 +98,10 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1px solid #e6e6e6;
+  border: 1px solid var(--fb-input-border);
   font-family: inherit;
+  background: var(--fb-input-bg);
+  color: var(--fb-text-body);
 }
 
 .createFooter {
@@ -86,9 +120,10 @@
 .pill {
   padding:6px 10px;
   border-radius:999px;
-  background: #f1f1f1;
+  background: var(--fb-pill-bg);
   font-size:12px;
   cursor:pointer;
+  color: var(--fb-text-body);
 }
 
 .pill.active {
@@ -98,7 +133,7 @@
 }
 
 .postBtn {
-  background:#1b7b4f;
+  background: var(--fb-btn-bg);
   color:#fff;
   border:none;
   padding:8px 14px;
@@ -116,7 +151,7 @@
 
 .postInner { display:flex; gap:16px; align-items:stretch; width: 100%; }
 
-.verticalDivider { width:1px; background:#e8e8e8; border-radius:10px; align-self:stretch; /* extend past inner padding to touch card edges */
+.verticalDivider { width:1px; background: var(--fb-border); border-radius:10px; align-self:stretch; /* extend past inner padding to touch card edges */
   margin: -16px 0; }
 
 .postComments { flex: 0 0 360px; display: flex; flex-direction: column; }

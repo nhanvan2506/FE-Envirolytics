@@ -8,7 +8,7 @@
 .svgWrapper {
   position: relative;
   width: 100%;
-  padding-bottom: 100%; /* Maintain aspect ratio */
+  padding-bottom: 100%;
 }
 
 .compassBg {
@@ -18,6 +18,7 @@
   width: 100%;
   height: 100%;
   display: block;
+  transition: filter 0.3s ease;
 }
 
 .arrowOverlay {
@@ -44,6 +45,11 @@
   font-weight: 500;
   color: #0F6045;
   line-height: 1;
+  transition: color 0.3s ease;
+}
+
+html[data-theme="dark"] .windSpeedNumber {
+  color: #34d399;
 }
 
 .windSpeedUnit {
@@ -51,4 +57,9 @@
   color: #1b7b4f;
   font-weight: 600;
   margin-top: 2px;
+  transition: color 0.3s ease;
+}
+
+html[data-theme="dark"] .windSpeedUnit {
+  color: #6ee7b7;
 }

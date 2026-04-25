@@ -1,9 +1,43 @@
 /* Campaign Create Container */
+:root {
+  /* Light mode */
+  --cc-bg-page: #f9f9f9;
+  --cc-bg-main: #ffffff;
+  --cc-border: #e8e8e8;
+  --cc-text-title: #000000;
+  --cc-text-body: #333333;
+  --cc-text-muted: #909090;
+  --cc-btn-bg: #1b7b4f;
+  --cc-btn-hover: #f0f0f0;
+  --cc-card-bg: #ffffff;
+  --cc-input-bg: #ffffff;
+  --cc-input-border: #d0d0d0;
+  --cc-error-bg: #fff5f5;
+  --cc-error-border: #e74c3c;
+}
+
+html[data-theme="dark"] {
+  /* Dark mode */
+  --cc-bg-page: #111827;
+  --cc-bg-main: #1f2937;
+  --cc-border: #374151;
+  --cc-text-title: #f9fafb;
+  --cc-text-body: #f3f4f6;
+  --cc-text-muted: #d1d5db;
+  --cc-btn-bg: #059669;
+  --cc-btn-hover: #374151;
+  --cc-card-bg: #1f2937;
+  --cc-input-bg: #111827;
+  --cc-input-border: #4b5563;
+  --cc-error-bg: #512626;
+  --cc-error-border: #f87171;
+}
+
 .campaignCreateContainer {
     display: flex;
     width: 100%;
     min-height: 100vh;
-    background: #f9f9f9;
+    background: var(--cc-bg-page);
 }
 
 /* Create Main Content */
@@ -12,7 +46,7 @@
     display: flex;
     flex-direction: column;
     padding: 32px;
-    background: #ffffff;
+    background: var(--cc-bg-main);
     gap: 24px;
 }
 
@@ -29,7 +63,7 @@
     gap: 6px;
     padding: 10px 16px;
     background: transparent;
-    color: #1b7b4f;
+    color: var(--cc-btn-bg);
     border: none;
     border-radius: 6px;
     font-size: 13px;
@@ -40,14 +74,14 @@
 }
 
 .backBtn:hover {
-    background: #f0f0f0;
+    background: var(--cc-btn-hover);
 }
 
 .headerTitle {
     font-family: "Poppins", sans-serif;
     font-size: 32px;
     font-weight: 600;
-    color: #000000;
+    color: var(--cc-text-title);
     margin: 0;
 }
 
@@ -56,8 +90,8 @@
     display: flex;
     flex-direction: column;
     padding: 32px;
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
+    background: var(--cc-card-bg);
+    border: 1px solid var(--cc-border);
     border-radius: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
@@ -74,10 +108,10 @@
     font-family: "Poppins", sans-serif;
     font-size: 18px;
     font-weight: 600;
-    color: #000000;
+    color: var(--cc-text-title);
     margin: 0;
     padding-bottom: 12px;
-    border-bottom: 2px solid #e8e8e8;
+    border-bottom: 2px solid var(--cc-border);
 }
 
 /* Form Group */
@@ -91,7 +125,7 @@
     font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #000000;
+    color: var(--cc-text-title);
     margin: 0;
 }
 
@@ -107,12 +141,12 @@
 .formSelect,
 .formDateInput {
     padding: 12px 16px;
-    border: 1px solid #d0d0d0;
+    border: 1px solid var(--cc-input-border);
     border-radius: 8px;
     font-family: "Poppins", sans-serif;
     font-size: 14px;
-    color: #333333;
-    background: #ffffff;
+    color: var(--cc-text-body);
+    background: var(--cc-input-bg);
     transition: all 0.3s ease;
 }
 
@@ -120,48 +154,48 @@
 .formSelect:focus,
 .formDateInput:focus {
     outline: none;
-    border-color: #1b7b4f;
+    border-color: var(--cc-btn-bg);
     box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
 }
 
 .formInput::placeholder,
 .formDateInput::placeholder {
-    color: #909090;
+    color: var(--cc-text-muted);
 }
 
 .formInput.inputError,
 .formSelect.inputError,
 .formDateInput.inputError {
-    border-color: #e74c3c;
-    background: #fff5f5;
+    border-color: var(--cc-error-border);
+    background: var(--cc-error-bg);
 }
 
 /* Form Textarea */
 .formTextarea {
     padding: 12px 16px;
-    border: 1px solid #d0d0d0;
+    border: 1px solid var(--cc-input-border);
     border-radius: 8px;
     font-family: "Poppins", sans-serif;
     font-size: 14px;
-    color: #333333;
-    background: #ffffff;
+    color: var(--cc-text-body);
+    background: var(--cc-input-bg);
     resize: vertical;
     transition: all 0.3s ease;
 }
 
 .formTextarea:focus {
     outline: none;
-    border-color: #1b7b4f;
+    border-color: var(--cc-btn-bg);
     box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
 }
 
 .formTextarea::placeholder {
-    color: #909090;
+    color: var(--cc-text-muted);
 }
 
 .formTextarea.inputError {
-    border-color: #e74c3c;
-    background: #fff5f5;
+    border-color: var(--cc-error-border);
+    background: var(--cc-error-bg);
 }
 
 /* Error Message */
@@ -178,7 +212,7 @@
     justify-content: flex-end;
     gap: 12px;
     padding-top: 24px;
-    border-top: 1px solid #e8e8e8;
+    border-top: 1px solid var(--cc-border);
 }
 
 .submitBtn {
@@ -186,7 +220,7 @@
     align-items: center;
     justify-content: center;
     padding: 12px 32px;
-    background: #1b7b4f;
+    background: var(--cc-btn-bg);
     color: #ffffff;
     border: none;
     border-radius: 6px;
@@ -211,9 +245,9 @@
     align-items: center;
     justify-content: center;
     padding: 12px 32px;
-    background: #f0f0f0;
-    color: #333333;
-    border: 1px solid #d0d0d0;
+    background: var(--cc-btn-hover);
+    color: var(--cc-text-body);
+    border: 1px solid var(--cc-input-border);
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
@@ -223,8 +257,8 @@
 }
 
 .cancelBtn:hover {
-    background: #e8e8e8;
-    border-color: #b0b0b0;
+    background: var(--cc-border);
+    border-color: var(--cc-text-muted);
 }
 
 /* File Upload */
@@ -246,16 +280,16 @@
     gap: 8px;
     width: 100%;
     padding: 40px 24px;
-    border: 2px dashed #d0d0d0;
+    border: 2px dashed var(--cc-input-border);
     border-radius: 8px;
-    background: #fafafa;
+    background: var(--cc-input-bg);
     cursor: pointer;
     transition: all 0.3s ease;
     font-family: "Poppins", sans-serif;
 }
 
 .fileUploadLabel:hover {
-    border-color: #1b7b4f;
+    border-color: var(--cc-btn-bg);
     background: #f0f8f4;
 }
 
@@ -266,12 +300,12 @@
 .uploadText {
     font-size: 14px;
     font-weight: 600;
-    color: #333333;
+    color: var(--cc-text-body);
 }
 
 .uploadHint {
     font-size: 12px;
-    color: #909090;
+    color: var(--cc-text-muted);
 }
 
 /* File Previews Container */
@@ -285,7 +319,7 @@
     font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #000000;
+    color: var(--cc-text-title);
     margin: 0;
 }
 
@@ -301,15 +335,15 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px;
-    background: #f9f9f9;
-    border: 1px solid #e8e8e8;
+    background: var(--cc-bg-page);
+    border: 1px solid var(--cc-border);
     border-radius: 8px;
     overflow: hidden;
     transition: all 0.3s ease;
 }
 
 .filePreviewItem:hover {
-    border-color: #1b7b4f;
+    border-color: var(--cc-btn-bg);
     box-shadow: 0 2px 8px rgba(27, 123, 79, 0.1);
 }
 
@@ -326,7 +360,7 @@
     justify-content: center;
     width: 100%;
     height: 80px;
-    background: #e8e8e8;
+    background: var(--cc-border);
     border-radius: 4px;
 }
 
@@ -346,7 +380,7 @@
     font-family: "Poppins", sans-serif;
     font-size: 12px;
     font-weight: 600;
-    color: #333333;
+    color: var(--cc-text-body);
     margin: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -356,7 +390,7 @@
 .fileSize {
     font-family: "Poppins", sans-serif;
     font-size: 11px;
-    color: #909090;
+    color: var(--cc-text-muted);
     margin: 0;
 }
 
@@ -390,8 +424,8 @@
     align-items: center;
     gap: 12px;
     padding: 12px 16px;
-    background: #fff5f5;
-    border: 1px solid #e74c3c;
+    background: var(--cc-error-bg);
+    border: 1px solid var(--cc-error-border);
     border-radius: 6px;
     margin-top: 16px;
 }
@@ -399,7 +433,7 @@
 .submitError span {
     font-family: "Poppins", sans-serif;
     font-size: 13px;
-    color: #e74c3c;
+    color: var(--cc-error-border);
     margin: 0;
 }
 

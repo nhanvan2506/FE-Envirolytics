@@ -1,13 +1,53 @@
-/* Recommended Action Page Styles */
+/* ================================================
+   RecommendedAction — CSS Variables (Dark Mode Ready)
+   ================================================ */
 
+:root {
+  --ra-bg-page: #ffffff;
+  --ra-bg-card: #ffffff;
+  --ra-bg-sort-btn: #e2e8f0;
+  --ra-border: #e8e8e8;
+  --ra-text-heading: #1a202c;
+  --ra-text-sub: #718096;
+  --ra-text-body: #4a5568;
+  --ra-text-grid: #2d3748;
+  --ra-text-sort-label: #000000;
+  --ra-text-sort-btn: #4a5568;
+  --ra-sort-btn-hover: #cbd5e0;
+  --ra-card-shadow: rgba(0, 0, 0, 0.05);
+  --ra-card-shadow-hover: rgba(0, 0, 0, 0.1);
+  --ra-pill-bg: #d8ffdd;
+  --ra-pill-color: #0f6045;
+}
+
+html[data-theme="dark"] {
+  --ra-bg-page: #111827;
+  --ra-bg-card: #1f2937;
+  --ra-bg-sort-btn: #374151;
+  --ra-border: #374151;
+  --ra-text-heading: #f9fafb;
+  --ra-text-sub: #9ca3af;
+  --ra-text-body: #d1d5db;
+  --ra-text-grid: #e5e7eb;
+  --ra-text-sort-label: #f9fafb;
+  --ra-text-sort-btn: #d1d5db;
+  --ra-sort-btn-hover: #4b5563;
+  --ra-card-shadow: rgba(0, 0, 0, 0.2);
+  --ra-card-shadow-hover: rgba(0, 0, 0, 0.4);
+  --ra-pill-bg: #064e3b;
+  --ra-pill-color: #6ee7b7;
+}
+
+/* ---- Page Container ---- */
 .recommended-action-container {
   margin: 0 auto;
   padding: 24px;
-  background-color: #ffffff;
+  background-color: var(--ra-bg-page);
   min-height: 100vh;
+  transition: background-color 0.3s ease;
 }
 
-/* Header Section */
+/* ---- Header ---- */
 .action-header {
   display: flex;
   justify-content: space-between;
@@ -27,19 +67,21 @@
   font-family: "Poppins", sans-serif;
   font-size: 32px;
   font-weight: 700;
-  color: #1a202c;
+  color: var(--ra-text-heading);
   margin: 0 0 8px 0;
+  transition: color 0.3s ease;
 }
 
 .page-subtitle {
   font-family: "Poppins", sans-serif;
   font-size: 16px;
-  color: #718096;
+  color: var(--ra-text-sub);
   font-weight: 600;
   margin: 0;
+  transition: color 0.3s ease;
 }
 
-/* Sort Controls */
+/* ---- Sort Controls ---- */
 .sort-controls {
   display: flex;
   align-items: center;
@@ -51,7 +93,8 @@
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 700;
-  color: #000000;
+  color: var(--ra-text-sort-label);
+  transition: color 0.3s ease;
 }
 
 .sort-button {
@@ -61,14 +104,14 @@
   padding: 8px 16px;
   border: none;
   border-radius: 6px;
-  background-color: #e2e8f0;
-  color: #4a5568;
+  background-color: var(--ra-bg-sort-btn);
+  color: var(--ra-text-sort-btn);
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .sort-button:hover {
-  background-color: #cbd5e0;
+  background-color: var(--ra-sort-btn-hover);
 }
 
 .sort-button.active {
@@ -76,28 +119,32 @@
   color: #ffffff;
 }
 
-/* Action Cards List */
+html[data-theme="dark"] .sort-button.active {
+  background-color: #059669;
+}
+
+/* ---- Action Cards List ---- */
 .action-cards-list {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-/* Action Card */
+/* ---- Action Card ---- */
 .action-card {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--ra-bg-card);
+  border: 1px solid var(--ra-border);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.3s ease;
+  box-shadow: 0 1px 3px var(--ra-card-shadow);
+  transition: box-shadow 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .action-card:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px var(--ra-card-shadow-hover);
 }
 
-/* Row 1: Title + Effectiveness Badge */
+/* ---- Row 1: Title + Badges ---- */
 .card-row-1 {
   display: flex;
   justify-content: space-between;
@@ -111,13 +158,14 @@
   font-family: "Poppins", sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #1a202c;
+  color: var(--ra-text-heading);
   margin: 0;
   flex: 1;
   min-width: 250px;
+  transition: color 0.3s ease;
 }
 
-/* Badge Container for Multiple Badges */
+/* ---- Badge Container ---- */
 .badge-container {
   display: flex;
   gap: 8px;
@@ -125,7 +173,7 @@
   flex-wrap: wrap;
 }
 
-/* Urgency Badges */
+/* ---- Urgency Badges ---- */
 .urgency-badge {
   font-family: "Poppins", sans-serif;
   font-size: 12px;
@@ -140,9 +188,19 @@
   color: #c62828;
 }
 
+html[data-theme="dark"] .urgency-critical {
+  background-color: rgba(198, 40, 40, 0.2);
+  color: #f87171;
+}
+
 .urgency-high {
   background-color: #fff3e0;
   color: #e65100;
+}
+
+html[data-theme="dark"] .urgency-high {
+  background-color: rgba(230, 81, 0, 0.2);
+  color: #fb923c;
 }
 
 .urgency-medium {
@@ -150,12 +208,22 @@
   color: #f57f17;
 }
 
+html[data-theme="dark"] .urgency-medium {
+  background-color: rgba(245, 127, 23, 0.2);
+  color: #fbbf24;
+}
+
 .urgency-low {
   background-color: #e8f5e9;
   color: #1b5e20;
 }
 
-/* Effectiveness Badges */
+html[data-theme="dark"] .urgency-low {
+  background-color: rgba(27, 94, 32, 0.25);
+  color: #86efac;
+}
+
+/* ---- Effectiveness Badges ---- */
 .effectiveness-badge {
   font-family: "Poppins", sans-serif;
   font-size: 12px;
@@ -170,17 +238,31 @@
   color: #ffffff;
 }
 
+html[data-theme="dark"] .badge-high {
+  background-color: #059669;
+}
+
 .badge-effective {
   background-color: #d8ffdd;
   color: #0f6045;
 }
 
+html[data-theme="dark"] .badge-effective {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+}
+
 .badge-limited {
-  background-color: #FEF9C3;
+  background-color: #fef9c3;
   color: #8b5c00;
 }
 
-/* Row 2: Description */
+html[data-theme="dark"] .badge-limited {
+  background-color: rgba(234, 179, 8, 0.15);
+  color: #fde047;
+}
+
+/* ---- Row 2: Description ---- */
 .card-row-2 {
   display: flex;
   gap: 12px;
@@ -192,33 +274,34 @@
 .pill-label {
   flex-shrink: 0;
   display: inline-block;
-  background-color: #d8ffdd;
-  color: #0f6045;
+  background-color: var(--ra-pill-bg);
+  color: var(--ra-pill-color);
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 20px;
   white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .action-description {
   font-family: "Poppins", sans-serif;
   font-size: 14px;
-  color: #4a5568;
+  color: var(--ra-text-body);
   margin: 0;
   line-height: 1.5;
   padding: 6px 0;
   flex: 1;
+  transition: color 0.3s ease;
 }
 
-/* Row 3: Grid Layout */
+/* ---- Row 3: Grid ---- */
 .card-row-3 {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 20px;
   align-items: flex-start;
-  
 }
 
 .grid-col-1,
@@ -237,13 +320,14 @@
 .grid-text {
   font-family: "Poppins", sans-serif;
   font-size: 14px;
-  color: #2d3748;
+  color: var(--ra-text-grid);
   margin: 0;
   line-height: 1.5;
   padding: 6px 0;
+  transition: color 0.3s ease;
 }
 
-/* View Details Button */
+/* ---- View Details Button ---- */
 .view-details-btn {
   font-family: "Poppins", sans-serif;
   font-size: 14px;
@@ -257,16 +341,25 @@
   transition: all 0.3s ease;
 }
 
+html[data-theme="dark"] .view-details-btn {
+  background-color: #059669;
+}
+
 .view-details-btn:hover {
   background-color: #155d3b;
   box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
+}
+
+html[data-theme="dark"] .view-details-btn:hover {
+  background-color: #047857;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
 
 .view-details-btn:active {
   background-color: #0f4a2d;
 }
 
-/* Responsive Design */
+/* ---- Responsive ---- */
 @media (max-width: 768px) {
   .recommended-action-container {
     padding: 16px;

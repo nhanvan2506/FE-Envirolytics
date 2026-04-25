@@ -9,29 +9,51 @@
 }
 
 :root {
-  /* Màu nền Sidebar xanh nhạt */
-  --sidebar-bg: #EFFFEC; 
-  /* Màu chữ chính: Xanh đen đậm (để nổi trên nền sáng) */
-  --sidebar-fg: #064E3B; 
-  /* Màu chữ phụ (cho các mục Section): Xanh rêu nhạt hơn */
-  --sidebar-text-muted: #64748B; 
-  /* Màu xanh điểm nhấn (Active state) */
-  --accent: #10B981; 
+  --sidebar-bg: #EFFFEC;
+  --sidebar-fg: #064E3B;
+  --sidebar-text-muted: #64748B;
+  --accent: #10B981;
   --header-bg: #ffffff;
+ 
+  /* Sidebar nav link tokens */
+  --nav-link-color: #909090;
+  --nav-link-hover-bg: rgba(16, 185, 129, 0.1);
+  --nav-link-hover-color: #10B981;
+  --nav-active-bg: #D8FFDD;
+  --nav-active-color: #00724C;
+  --nav-active-icon-filter: invert(34%) sepia(40%) saturate(500%) hue-rotate(95deg) brightness(95%) contrast(90%);
+ 
+  /* Content / page */
+  --bg-primary: #ffffff;
+  --text-primary: #1a202c;
+  --border-color: rgba(0, 0, 0, 0.05);
 }
-
+ 
 html[data-theme="dark"] {
-  --sidebar-bg: #1f2937;
-  --sidebar-fg: #34d399;
-  --sidebar-text-muted: #9ca3af;
+  --sidebar-bg: #111827;
+  --sidebar-fg: #6ee7b7;
+  --sidebar-text-muted: #6b7280;
   --accent: #10b981;
   --header-bg: #111827;
+ 
+  /* Sidebar nav link tokens — dark */
+  --nav-link-color: #9ca3af;
+  --nav-link-hover-bg: rgba(16, 185, 129, 0.12);
+  --nav-link-hover-color: #34d399;
+  --nav-active-bg: rgba(16, 185, 129, 0.18);
+  --nav-active-color: #34d399;
+  --nav-active-icon-filter: invert(72%) sepia(50%) saturate(400%) hue-rotate(110deg) brightness(110%) contrast(90%);
+ 
+  /* Content / page */
+  --bg-primary: #111827;
+  --text-primary: #f9fafb;
+  --border-color: rgba(255, 255, 255, 0.07);
 }
 
 .layout {
   display: flex;
   min-height: 100vh;
-  background: var(--bg-primary, #ffffff);
+  background: var(--sidebar-bg);
   transition: background-color 0.3s ease;
 }
 
@@ -49,7 +71,7 @@ html[data-theme="dark"] {
 
   display: flex;
   flex-direction: column;
-  border-right: 1px solid rgba(0,0,0,0.05); /* Thêm đường viền nhẹ ngăn cách */
+  border-right: 1px solid var(--border-color); /* Thêm đường viền nhẹ ngăn cách */
   transition: margin-left 0.3s ease, width 0.3s ease;
   overflow: hidden;
   flex-shrink: 0;
@@ -67,7 +89,7 @@ html[data-theme="dark"] {
   align-items: center;
   justify-content: center;
   height: 70px;
-  border-bottom: 1px solid rgba(0,0,0,0.05);
+  border-bottom: 1px solid var(--border-color);
 }
 
 .sidebar__nav {
@@ -108,7 +130,7 @@ html[data-theme="dark"] {
   align-items: center;
   gap: 0.2rem;
   padding: 0.75rem;
-  color: #909090; /* SỬA: Màu chữ đậm */
+  color: var(--nav-link-color); /* SỬA: Màu chữ đậm */
   text-decoration: none;
   border-radius: 8px;
   font-weight: 500; /* lighter weight as requested */
@@ -126,8 +148,8 @@ html[data-theme="dark"] {
 
 /* Active State: Đang được chọn */
 .sidebar__nav a.active {
-  background-color: #D8FFDD; /* SỬA: Nền trắng để nổi bật trên nền xanh nhạt */
-  color: #00724C;
+  background-color: var(--nav-active-bg); /* SỬA: Nền trắng để nổi bật trên nền xanh nhạt */
+  color: var(--nav-active-color);
   font-weight: 600;
 }
 
@@ -147,9 +169,9 @@ html[data-theme="dark"] {
   filter: none; /* default */
 }
 
-/* Active: tint icon to desired green (#00724C) using a colorizing filter */
+/* Active: tint icon to desired green (var(--nav-active-color)) using a colorizing filter */
 .sidebar__nav a.active .icon img {
-  /* This filter approximates tinting the icon to #00724C */
+  /* This filter approximates tinting the icon to var(--nav-active-color) */
   filter: invert(34%) sepia(40%) saturate(500%) hue-rotate(95deg) brightness(95%) contrast(90%);
 }
 
@@ -330,4 +352,135 @@ html[data-theme="dark"] .header__notification-btn:hover {
 @media (max-width: 768px) {
   .sidebar { transform: translateX(-100%); transition: transform 0.3s; }
   .main-column { margin-left: 0; width: 100%; }
+}
+
+/* --- NOTIFICATION POPUP --- */
+.header__notification-wrapper {
+  position: relative;
+}
+
+.notification-popup {
+  position: absolute;
+  top: calc(100% + 10px); /* Nằm ngay dưới nút */
+  right: 0;
+  width: 320px;
+  background-color: var(--header-bg);
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-in-out;
+}
+
+html[data-theme="dark"] .notification-popup {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+.notification-popup__header {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background-color: #f9fafb;
+}
+
+html[data-theme="dark"] .notification-popup__header {
+  background-color: #1f2937;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.notification-popup__header h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--sidebar-fg);
+}
+
+.notification-popup__body {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+/* Tùy chỉnh thanh cuộn cho pop-up */
+.notification-popup__body::-webkit-scrollbar {
+  width: 6px;
+}
+.notification-popup__body::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
+}
+html[data-theme="dark"] .notification-popup__body::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.notification-item {
+  padding: 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  text-align: left;
+}
+
+html[data-theme="dark"] .notification-item {
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+.notification-item:hover {
+  background-color: rgba(16, 185, 129, 0.05);
+}
+
+.notification-item.unread {
+  background-color: var(--sidebar-bg); /* Nền xanh nhạt cho tin chưa đọc */
+}
+
+html[data-theme="dark"] .notification-item.unread {
+  background-color: rgba(16, 185, 129, 0.1);
+}
+
+.notification-item p {
+  margin: 0 0 0.4rem 0;
+  font-size: 0.85rem;
+  color: var(--text-primary, #333);
+  line-height: 1.4;
+}
+
+html[data-theme="dark"] .notification-item p {
+  color: #f9fafb;
+}
+
+.notification-time {
+  font-size: 0.75rem;
+  color: var(--sidebar-text-muted);
+}
+
+.notification-popup__footer {
+  padding: 0.75rem;
+  text-align: center;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+html[data-theme="dark"] .notification-popup__footer {
+  border-top-color: rgba(255, 255, 255, 0.1);
+  background-color: #111827;
+}
+
+.notification-popup__footer button {
+  background: transparent;
+  border: none;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.5rem;
+}
+
+.notification-popup__footer button:hover {
+  text-decoration: underline;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-5px); }
+  to { opacity: 1; transform: translateY(0); }
 }

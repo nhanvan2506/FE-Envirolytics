@@ -248,7 +248,7 @@ const Dashboard: React.FC = () => {
         setIsLoading(true);
 
         const queryParams = buildQueryParams(page);
-        const url = `/api/campaign/?${queryParams.toString()}`;
+        const url = `http://localhost/api/campaign/?${queryParams.toString()}`;
 
         const response = await fetch(url, { credentials: "include" });
 

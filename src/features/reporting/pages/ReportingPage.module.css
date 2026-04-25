@@ -1,9 +1,41 @@
 /* Reporting Page Styles */
 
+:root {
+  /* Light mode */
+  --rep-bg-page: #ffffff;
+  --rep-border: #e8e8e8;
+  --rep-text-title: #000000;
+  --rep-text-subtitle: #718096;
+  --rep-text-body: #2d3748;
+  --rep-text-muted: #a0aec0;
+  --rep-card-bg: #ffffff;
+  --rep-card-border: #e8e8e8;
+  --rep-section-border: #d8ffdd;
+  --rep-input-bg: #f9f9f9;
+  --rep-input-border: #e8e8e8;
+  --rep-input-text: #2d3748;
+}
+
+html[data-theme="dark"] {
+  /* Dark mode */
+  --rep-bg-page: #111827;
+  --rep-border: #374151;
+  --rep-text-title: #f9fafb;
+  --rep-text-subtitle: #9ca3af;
+  --rep-text-body: #d1d5db;
+  --rep-text-muted: #6b7280;
+  --rep-card-bg: #1f2937;
+  --rep-card-border: #374151;
+  --rep-section-border: #064e3b;
+  --rep-input-bg: #374151;
+  --rep-input-border: #4b5563;
+  --rep-input-text: #f9fafb;
+}
+
 .container {
   margin: 0 auto;
   padding: 32px ;
-  background-color: #ffffff;
+  background-color: var(--rep-bg-page);
   min-height: 100vh;
 }
 
@@ -24,14 +56,14 @@
   font-family: "Poppins", sans-serif;
   font-size: 32px;
   font-weight: 600;
-  color: #000000;
+  color: var(--rep-text-title);
   margin: 0 0 8px 0;
 }
 
 .subtitle {
   font-family: "Poppins", sans-serif;
   font-size: 16px;
-  color: #718096;
+  color: var(--rep-text-subtitle);
   margin: 0;
 }
 
@@ -52,8 +84,8 @@
 
 /* Cards */
 .card {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--rep-card-bg);
+  border: 1px solid var(--rep-card-border);
   border-radius: 16px;
   padding: 24px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
@@ -68,10 +100,10 @@
   font-family: "Poppins", sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #000000;
+  color: var(--rep-text-title);
   margin: 0 0 20px 0;
   padding-bottom: 12px;
-  border-bottom: 2px solid #d8ffdd;
+  border-bottom: 2px solid var(--rep-section-border);
 }
 
 /* Date Range Group */
@@ -92,7 +124,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #2d3748;
+  color: var(--rep-text-body);
 }
 
 .input {

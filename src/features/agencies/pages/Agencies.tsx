@@ -88,6 +88,7 @@ const Agencies: React.FC = () => {
         </div>
 
         <button
+          type="button"
           className={styles.addButton}
           onClick={() => navigate("/agencies/create")}
         >

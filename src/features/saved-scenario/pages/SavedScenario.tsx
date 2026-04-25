@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import styles from "./SavedScenario.module.css";
 
 interface SavedItem {
@@ -37,34 +38,6 @@ const mockWhatIfScenarios: SavedItem[] = [
   },
 ];
 
-// Mock Data for Recommended Actions
-const mockRecommendedActions: SavedItem[] = [
-  {
-    id: "ra-1",
-    name: "Emission Control Protocol",
-    category: "Action Plan",
-    description:
-      "Comprehensive strategy to reduce vehicle emissions by 25% through traffic optimization.",
-    date: "2026-03-22",
-  },
-  {
-    id: "ra-2",
-    name: "Public Awareness Campaign",
-    category: "Communication",
-    description:
-      "Multi-channel campaign to educate citizens about environmental protection and sustainable practices.",
-    date: "2026-03-18",
-  },
-  {
-    id: "ra-3",
-    name: "Infrastructure Upgrade",
-    category: "Development",
-    description:
-      "Plan to upgrade public transportation systems to reduce overall carbon footprint.",
-    date: "2026-03-12",
-  },
-];
-
 // Mock Data for Reports
 const mockReports: SavedItem[] = [
   {
@@ -97,9 +70,10 @@ interface SectionProps {
   title: string;
   items: SavedItem[];
   onDelete: (id: string) => void;
+  onViewDetail?: (id: string) => void;
 }
 
-const SavedItemsSection: React.FC<SectionProps> = ({ title, items, onDelete }) => {
+const SavedItemsSection: React.FC<SectionProps> = ({ title, items, onDelete, onViewDetail }) => {
   return (
     <div className={styles.section}>
       <h2 className={styles.sectionTitle}>{title}</h2>
@@ -126,7 +100,10 @@ const SavedItemsSection: React.FC<SectionProps> = ({ title, items, onDelete }) =
 
             {/* Row 4: Action */}
             <div className={styles.actionRow}>
-              <button className={styles.sendButton}>
+              <button 
+                className={styles.sendButton}
+                onClick={() => onViewDetail && onViewDetail(item.id)}
+              >
                 <span>View Detail</span>
               </button>
               <button 
@@ -145,20 +122,20 @@ const SavedItemsSection: React.FC<SectionProps> = ({ title, items, onDelete }) =
 };
 
 const SavedScenario: React.FC = () => {
+  const navigate = useNavigate();
   const [whatIfScenarios, setWhatIfScenarios] = useState<SavedItem[]>(mockWhatIfScenarios);
-  const [recommendedActions, setRecommendedActions] = useState<SavedItem[]>(mockRecommendedActions);
   const [reports, setReports] = useState<SavedItem[]>(mockReports);
 
   const handleDeleteWhatIf = (id: string) => {
     setWhatIfScenarios(whatIfScenarios.filter(item => item.id !== id));
   };
 
-  const handleDeleteAction = (id: string) => {
-    setRecommendedActions(recommendedActions.filter(item => item.id !== id));
-  };
-
   const handleDeleteReport = (id: string) => {
     setReports(reports.filter(item => item.id !== id));
+  };
+
+  const handleViewWhatIfDetail = (id: string) => {
+    navigate(`/saved-scenario/what-if/${id}`);
   };
 
   return (
@@ -173,13 +150,7 @@ const SavedScenario: React.FC = () => {
         title="What-If Simulation"
         items={whatIfScenarios}
         onDelete={handleDeleteWhatIf}
-      />
-
-      {/* Recommended Actions Section */}
-      <SavedItemsSection
-        title="Recommended Action"
-        items={recommendedActions}
-        onDelete={handleDeleteAction}
+        onViewDetail={handleViewWhatIfDetail}
       />
 
       {/* Reports Section */}

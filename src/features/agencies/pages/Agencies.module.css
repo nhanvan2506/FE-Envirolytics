@@ -4,12 +4,34 @@
   --light-badge: #D8FFDD;
   --text-dark: #064E3B;
   --text-regular: #333;
+  
+  /* Light mode */
+  --bg-container: #ffffff;
+  --bg-card: #ffffff;
+  --text-main: #333;
+  --border-color: #e8e8e8;
+  --input-bg: #F5F5F5;
+}
+
+[data-theme="dark"] {
+  --primary-green: #1b7b4f;
+  --bg: #111827;
+  --light-badge: #D8FFDD;
+  --text-dark: #064E3B;
+  --text-regular: #f9fafb;
+  
+  /* Dark mode */
+  --bg-container: #111827;
+  --bg-card: #1f2937;
+  --text-main: #f9fafb;
+  --border-color: #374151;
+  --input-bg: #374151;
 }
 
 .container{
   font-family: 'Poppins', sans-serif;
   padding: 32px;
-  background: #ffffff;
+  background: var(--bg-container);
   min-height: 100%;
 }
 
@@ -23,7 +45,7 @@
 .title{
   font-weight:600;
   font-size:32px;
-  color:var(--text-regular);
+  color:var(--text-main);
   min-width:160px;
 }
 
@@ -36,12 +58,12 @@
 
 .searchInput{
   width:100%;
-  background:#F5F5F5;
+  background:var(--input-bg);
   border-radius:12px;
-  border:1px solid #eee;
+  border:1px solid var(--border-color);
   padding:12px 44px 12px 16px;
   font-size:14px;
-  color:var(--text-regular);
+  color:var(--text-main);
 }
 
 .searchInput:focus{
@@ -52,7 +74,7 @@
 .searchIcon{
   position:absolute;
   right:12px;
-  color:#888;
+  color:var(--text-main);
   display:flex;
   align-items:center;
 }
@@ -74,6 +96,7 @@
   gap:8px;
   cursor:pointer;
   font-weight:600;
+  flex-shrink:0;
 }
 
 .addButton:hover{
@@ -88,9 +111,9 @@
 }
 
 .card{
-  background:white;
+  background:var(--bg-card);
   border-radius:16px;
-  border:1px solid #e8e8e8;
+  border:1px solid var(--border-color);
   padding:24px;
   display:flex;
   flex-direction:column;
@@ -132,13 +155,13 @@
   height:56px;
   border-radius:999px;
   object-fit:cover;
-  border:1px solid #eee;
+  border:1px solid var(--border-color);
 }
 
 .agencyName{
   font-weight:600;
   font-size:22px;
-  color:var(--text-regular);
+  color:var(--text-main);
 }
 
 .badge{
@@ -169,7 +192,7 @@
 }
 
 .content{
-  color:var(--text-regular);
+  color:var(--text-main);
   font-size:14px;
   padding:6px 0px;
   line-height:1.4;
@@ -194,12 +217,12 @@
   flex-direction:column;
   padding: 6px 0px;
   gap:6px;
-  color:var(--text-regular);
+  color:var(--text-main);
   font-size:14px;
 }
 
 .metaEmail{
-  color:#666;
+  color:var(--text-main);
   font-size:13px;
 }
 

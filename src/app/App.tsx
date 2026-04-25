@@ -46,6 +46,7 @@ const AdminDashboard = React.lazy(() => import("../features/admin/pages/AdminDas
 const ManageUsers = React.lazy(() => import("../features/admin/pages/ManageUsers.tsx"));
 const ApproveFeedback = React.lazy(() => import("../features/admin/pages/ApproveFeedback.tsx"));
 const SavedScenario = React.lazy(() => import("../features/saved-scenario/pages/SavedScenario.tsx"));
+const WhatIfDetail = React.lazy(() => import("../features/saved-scenario/pages/WhatIfDetail.tsx"));
 const HazardDetail = React.lazy(() => import("../features/hazard/pages/HazardDetail.tsx"));
 
 // --- Components ---
@@ -153,6 +154,7 @@ function App() {
               <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
               <Route path="reporting" element={withSuspense(ReportingPage)} />
               <Route path="saved-scenario" element={withSuspense(SavedScenario)} />
+              <Route path="saved-scenario/what-if/:id" element={withSuspense(WhatIfDetail)} />
 
               {/* System Management */}
               <Route path="logs" element={<SimplePage title="View System Log" />} />

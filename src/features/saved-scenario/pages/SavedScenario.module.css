@@ -4,13 +4,58 @@
   --light-badge: #D8FFDD;
   --text-dark: #064E3B;
   --text-regular: #333;
+
+  /* Light mode tokens */
+  --ss-bg-page: #ffffff;
+  --ss-bg-card: #ffffff;
+  --ss-border: #e8e8e8;
+  --ss-text-title: #333;
+  --ss-text-body: #333;
+  --ss-text-sub: #666;
+  --ss-badge-bg: #D1FAE5;
+  --ss-badge-color: #069669;
+  --ss-pill-bg: #D8FFDD;
+  --ss-pill-color: #064E3B;
+  --ss-send-btn-bg: #00724C;
+  --ss-send-btn-color: #ffffff;
+  --ss-delete-btn-bg: #f5f5f5;
+  --ss-delete-btn-color: #c0392b;
+  --ss-delete-btn-border: #e8e8e8;
+  --ss-delete-btn-hover-bg: #fee2e2;
+  --ss-delete-btn-hover-border: #c0392b;
+  --ss-delete-btn-hover-color: #a93226;
+  --ss-card-shadow: rgba(10, 10, 10, 0.06);
+}
+
+/* Dark mode overrides via data-theme attribute on <html> */
+html[data-theme="dark"] {
+  --ss-bg-page: #111827;
+  --ss-bg-card: #1f2937;
+  --ss-border: #374151;
+  --ss-text-title: #f9fafb;
+  --ss-text-body: #d1d5db;
+  --ss-text-sub: #9ca3af;
+  --ss-badge-bg: #064e3b;
+  --ss-badge-color: #6ee7b7;
+  --ss-pill-bg: #064e3b;
+  --ss-pill-color: #6ee7b7;
+  --ss-send-btn-bg: #059669;
+  --ss-send-btn-color: #ffffff;
+  --ss-delete-btn-bg: #374151;
+  --ss-delete-btn-color: #f87171;
+  --ss-delete-btn-border: #4b5563;
+  --ss-delete-btn-hover-bg: #450a0a;
+  --ss-delete-btn-hover-border: #f87171;
+  --ss-delete-btn-hover-color: #fca5a5;
+  --ss-card-shadow: rgba(0, 0, 0, 0.3);
 }
 
 .container {
   font-family: 'Poppins', sans-serif;
   padding: 32px;
-  background: #ffffff;
+  background: var(--ss-bg-page);
   min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* Page Header */
@@ -21,15 +66,17 @@
 .title {
   font-weight: 600;
   font-size: 32px;
-  color: var(--text-regular);
+  color: var(--ss-text-title);
   margin: 0 0 8px 0;
+  transition: color 0.3s ease;
 }
 
 .subtitle {
   font-size: 14px;
-  color: #666;
+  color: var(--ss-text-sub);
   margin: 0;
   font-weight: 400;
+  transition: color 0.3s ease;
 }
 
 /* Section */
@@ -40,9 +87,10 @@
 .sectionTitle {
   font-weight: 600;
   font-size: 24px;
-  color: var(--text-regular);
+  color: var(--ss-text-title);
   margin: 0 0 24px 0;
   display: inline-block;
+  transition: color 0.3s ease;
 }
 
 /* Grid */
@@ -55,20 +103,20 @@
 
 /* Card */
 .card {
-  background: white;
+  background: var(--ss-bg-card);
   border-radius: 16px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--ss-border);
   padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: box-shadow 180ms ease, transform 180ms ease;
+  transition: box-shadow 180ms ease, transform 180ms ease, background 0.3s ease, border-color 0.3s ease;
   width: 100%;
   box-sizing: border-box;
 }
 
 .card:hover {
-  box-shadow: 0 8px 20px rgba(10, 10, 10, 0.06);
+  box-shadow: 0 8px 20px var(--ss-card-shadow);
   transform: translateY(-4px);
 }
 
@@ -82,16 +130,18 @@
 .itemName {
   font-weight: 600;
   font-size: 18px;
-  color: var(--text-regular);
+  color: var(--ss-text-title);
+  transition: color 0.3s ease;
 }
 
 .badge {
-  background: #D1FAE5;
-  color: #069669;
+  background: var(--ss-badge-bg);
+  color: var(--ss-badge-color);
   padding: 6px 12px;
   border-radius: 999px;
   font-weight: 500;
   font-size: 13px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* Row */
@@ -102,8 +152,8 @@
 }
 
 .labelPill {
-  background: var(--light-badge);
-  color: var(--text-dark);
+  background: var(--ss-pill-bg);
+  color: var(--ss-pill-color);
   font-weight: 600;
   font-size: 12px;
   padding: 6px 8px;
@@ -111,13 +161,15 @@
   width: 100px;
   text-align: center;
   flex: 0 0 100px;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 .content {
-  color: var(--text-regular);
+  color: var(--ss-text-body);
   font-size: 14px;
   padding: 6px 0px;
   line-height: 1.4;
+  transition: color 0.3s ease;
 }
 
 /* Row Split */
@@ -141,8 +193,9 @@
   flex-direction: column;
   padding: 6px 0px;
   gap: 6px;
-  color: var(--text-regular);
+  color: var(--ss-text-body);
   font-size: 14px;
+  transition: color 0.3s ease;
 }
 
 /* Action Row */
@@ -154,8 +207,8 @@
 }
 
 .sendButton {
-  background: #00724C;
-  color: white;
+  background: var(--ss-send-btn-bg);
+  color: var(--ss-send-btn-color);
   border: none;
   padding: 10px 14px;
   border-radius: 10px;
@@ -173,9 +226,9 @@
 }
 
 .deleteButton {
-  background: #f5f5f5;
-  color: #c0392b;
-  border: 1px solid #e8e8e8;
+  background: var(--ss-delete-btn-bg);
+  color: var(--ss-delete-btn-color);
+  border: 1px solid var(--ss-delete-btn-border);
   padding: 8px 14px;
   border-radius: 8px;
   display: inline-flex;
@@ -188,9 +241,9 @@
 }
 
 .deleteButton:hover {
-  background: #fee2e2;
-  border-color: #c0392b;
-  color: #a93226;
+  background: var(--ss-delete-btn-hover-bg);
+  border-color: var(--ss-delete-btn-hover-border);
+  color: var(--ss-delete-btn-hover-color);
 }
 
 .deleteButton:active {
