@@ -24,6 +24,7 @@ import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
 import { normalizeProvinceName } from "../../config/vietnam-province";
 
 import { postAirForecast, postForecast } from "./forecast";
+import { saveHazards, type HazardAlertPayload } from "./hazards";
 
 
 const rainfallData = [
@@ -98,10 +99,18 @@ interface HazardAlert {
   id: string;
   type: "Air Quality" | "Temperature";
   severity: "Critical" | "Warning";
+  alert_value: number;
   timestamp: string;
   date: string;
   description: string;
 }
+
+interface StoredHazardAlert extends HazardAlert {
+  province: string;
+  savedAt: string;
+}
+
+const HAZARD_STORAGE_KEY = "forecast-hazard-alerts";
 
 const formatAlertTimestamp = (timestamp: string) =>
   new Date(timestamp).toLocaleString([], {
@@ -301,10 +310,13 @@ const Forecast = () => {
       setApiError(null);
 
       try {
-        const [forecast, airForecast] = await Promise.all([
-          postForecast(apiProvince),
-          postAirForecast(apiProvince),
-        ]);
+        // const [forecast, airForecast] = await Promise.all([
+        //   postForecast(apiProvince),
+        //   postAirForecast(apiProvince),
+        // ]);
+
+        const forecast = await postForecast(apiProvince);
+        const airForecast = await postAirForecast(apiProvince);
 
         if (isCancelled) return;
 
@@ -480,6 +492,7 @@ const Forecast = () => {
           id: `aqi-${timestamp}`,
           type: "Air Quality",
           severity: aqi > 150 ? "Critical" : "Warning",
+          alert_value: Number(aqi.toFixed(1)),
           timestamp,
           date: formatAlertTimestamp(timestamp),
           description: `Predicted AQI is ${Math.round(
@@ -505,6 +518,7 @@ const Forecast = () => {
           id: `temp-${timestamp}`,
           type: "Temperature",
           severity: "Warning",
+          alert_value: Number(temperature.toFixed(1)),
           timestamp,
           date: formatAlertTimestamp(timestamp),
           description: isHeatWarning
@@ -527,6 +541,30 @@ const Forecast = () => {
         new Date(left.timestamp).getTime() - new Date(right.timestamp).getTime(),
     );
   }, [apiAqi, apiAqiTimestamps, apiTemperature, apiTimestamps]);
+
+  useEffect(() => {
+    if (hazardAlerts.length === 0) return;
+
+    const storedHazards: StoredHazardAlert[] = hazardAlerts.map((alert) => ({
+      ...alert,
+      province: provinceName,
+      savedAt: new Date().toISOString(),
+    }));
+
+    window.localStorage.setItem(
+      HAZARD_STORAGE_KEY,
+      JSON.stringify(storedHazards),
+    );
+
+    const backendHazards: HazardAlertPayload[] = hazardAlerts.map((alert) => ({
+      ...alert,
+      province: provinceName,
+    }));
+
+    void saveHazards(backendHazards).catch((error) => {
+      console.error("Failed to save hazards to backend", error);
+    });
+  }, [hazardAlerts, provinceName]);
 
   // const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
   // const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
@@ -911,13 +949,13 @@ const Forecast = () => {
           </div>
         </div>
 
-        <div className="accuracy-section">
+        {/* <div className="accuracy-section">
           <div className="accuracy-header">
             <h3 className="accuracy-title">Forecast Accuracy Analysis</h3>
             <span className="accuracy-badge">Avg Accuracy: 94%</span>
-          </div>
+          </div> */}
 
-          <div className="accuracy-chart">
+          {/* <div className="accuracy-chart">
             <ResponsiveContainer width="100%" height={300}>
               <LineChart
                 data={historicalAccuracyData}
@@ -962,8 +1000,8 @@ const Forecast = () => {
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </div>
-
+        </div> */}
+{/* 
         <div className="nearby-section">
           <div className="section-head">
             <h3 className="nearby-title">Nearby Cities</h3>
@@ -986,7 +1024,7 @@ const Forecast = () => {
               </button>
             ))}
           </div>
-        </div>
+        </div> */}
         
       </div>
       {/* Hazard Warnings Section */}
@@ -1010,6 +1048,11 @@ const Forecast = () => {
                     </span>
                   </div>
                   <p className="alert-desc">{alert.description}</p>
+                  <p className="alert-value">
+                    {alert.type === "Air Quality"
+                      ? `AQI: ${alert.alert_value}`
+                      : `Temperature: ${alert.alert_value}°C`}
+                  </p>
                   <div className="alert-footer">
                     <span className="alert-date">{alert.date}</span>
                     <button 
