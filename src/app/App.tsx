@@ -47,6 +47,7 @@ const ManageUsers = React.lazy(() => import("../features/admin/pages/ManageUsers
 const ApproveFeedback = React.lazy(() => import("../features/admin/pages/ApproveFeedback.tsx"));
 const SavedScenario = React.lazy(() => import("../features/saved-scenario/pages/SavedScenario.tsx"));
 const HazardDetail = React.lazy(() => import("../features/hazard/pages/HazardDetail.tsx"));
+const SolutionDetail = React.lazy(() => import("../features/hazard/pages/SolutionDetail.tsx"));
 
 // --- Components ---
 
@@ -149,6 +150,7 @@ function App() {
               </Route>
               
               <Route path="hazard-detail/:id" element={withSuspense(HazardDetail)} />
+              <Route path="hazard-detail/:id/solution/:index" element={withSuspense(SolutionDetail)} />
               
               <Route path="simulation" element={withSuspense(WhatIfSimulation)} />
               <Route path="reporting" element={withSuspense(ReportingPage)} />

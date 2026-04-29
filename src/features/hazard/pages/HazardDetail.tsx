@@ -179,14 +179,47 @@ const HazardDetail: React.FC = () => {
               </p>
             </div>
 
-            <div className={styles.solutionList}>
-              {solutions.solutions.map((solution, index) => (
-                <article key={`${index}-${solution}`} className={styles.solutionCard}>
-                  <div className={styles.solutionIndex}>0{index + 1}</div>
-                  <p className={styles.solutionText}>{solution}</p>
-                </article>
-              ))}
-            </div>
+          <div className={styles.solutionList}>
+            {solutions.solutions.map((solution, index) => (
+              <article
+                key={`${index}-${solution.action}`}
+                className={styles.solutionCard}
+              >
+                <div className={styles.solutionIndex}>
+                  {String(index + 1).padStart(2, "0")}
+                </div>
+
+                <div className={styles.solutionContent}>
+                  <p className={styles.solutionText}>{solution.action}</p>
+                  <p className={styles.solutionSummary}>
+                    {solution.impact}
+                  </p>
+                  <button
+                    type="button"
+                    className={styles.solutionButton}
+                    onClick={() =>
+                      navigate(`/hazard-detail/${id}/solution/${index}`, {
+                        state: {
+                          solution,
+                          alertData: data,
+                          solutionsMeta: {
+                            province: solutions.province,
+                            forecast_time: solutions.forecast_time,
+                            value: solutions.value,
+                            unit: solutions.unit,
+                            metric: solutions.metric,
+                            weather: solutions.weather,
+                          },
+                        },
+                      })
+                    }
+                  >
+                    View details
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
           </div>
         ) : null}
       </div>

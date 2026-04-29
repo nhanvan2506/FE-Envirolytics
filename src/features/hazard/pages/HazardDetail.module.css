@@ -219,6 +219,11 @@
   box-shadow: var(--shadow);
 }
 
+.solutionContent {
+  display: grid;
+  gap: 10px;
+}
+
 .solutionIndex {
   display: flex;
   align-items: center;
@@ -237,6 +242,24 @@
   color: var(--text);
   line-height: 1.6;
   font-size: 14px;
+  font-weight: 600;
+}
+
+.solutionButton {
+  width: fit-content;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary-green);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.solutionButton:hover {
+  background: #155d3c;
 }
 
 /* Analytics Row */
