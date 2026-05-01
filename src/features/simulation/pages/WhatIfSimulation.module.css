@@ -13,7 +13,7 @@
   --accent-dark: #0f4a2d;
 }
 
-[data-theme="dark"] {
+html[data-theme="dark"] {
   /* Dark mode */
   --bg-container: #111827;
   --bg-card: #1f2937;
@@ -21,7 +21,7 @@
   --text-secondary: #e5e7eb;
   --text-tertiary: #d1d5db;
   --border-color: #374151;
-  --input-bg: #374151;
+  --input-bg: #111827;
   --accent-bg: rgba(27, 123, 79, 0.15);
   --accent-border: rgba(27, 123, 79, 0.3);
   --accent-text: #4ade80;
@@ -337,15 +337,15 @@
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #1b7b4f;
+  color: var(--accent-text);
   cursor: pointer;
   flex: 1;
   min-width: 0;
 }
 
 .locationSelect option {
-  background-color: #ffffff;
-  color: #2d3748;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -357,11 +357,11 @@
 .locationInput {
   font-family: "Poppins", sans-serif;
   padding: 10px 12px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 14px;
-  color: #4a5568;
-  background-color: #f8fafc;
+  color: var(--text-tertiary);
+  background-color: var(--input-bg);
   cursor: not-allowed;
 }
 
@@ -374,7 +374,7 @@
   font-size: 14px;
   font-weight: 600;
   padding: 12px 28px;
-  background-color: #1b7b4f;
+  background-color: var(--accent-text);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -388,7 +388,7 @@
 }
 
 .generateBtn:active {
-  background-color: #0f4a2d;
+  background-color: var(--accent-dark);
 }
 
 /* Results Grid */
@@ -412,8 +412,8 @@
 
 /* Chart Card */
 .chartCard {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 24px;
 }
@@ -422,7 +422,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #1a202c;
+  color: var(--text-main);
   margin: 0 0 16px 0;
 }
 
@@ -435,7 +435,7 @@
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border-color);
   justify-content: space-evenly;
 }
 
@@ -461,8 +461,8 @@ align-items: center;
 
 /* Analysis Card */
 .analysisCard {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -475,7 +475,7 @@ align-items: center;
   justify-content: space-between;
   align-items: center;
   padding-bottom: 16px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .analysisHeader .sectionTitle {
@@ -489,15 +489,15 @@ align-items: center;
   font-weight: 600;
   padding: 8px 16px;
   background-color: transparent;
-  color: #1b7b4f;
-  border: 2px solid #1b7b4f;
+  color: var(--accent-text);
+  border: 2px solid var(--accent-text);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .saveBtn:hover {
-  background-color: #1b7b4f;
+  background-color: var(--accent-text);
   color: #ffffff;
 }
 
@@ -514,7 +514,7 @@ align-items: center;
 }
 
 .tableRow {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .tableRow:last-child {
@@ -524,29 +524,29 @@ align-items: center;
 .tableLabel {
   padding: 12px 0;
   font-weight: 600;
-  color: #2d3748;
+  color: var(--text-secondary);
   text-align: left;
 }
 
 .tableValue {
   padding: 12px 8px;
-  color: #4a5568;
+  color: var(--text-tertiary);
   text-align: right;
 }
 
 .original {
-  color: #718096;
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 
 .projected {
-  color: #1b7b4f;
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .tableArrow {
   padding: 12px 8px;
-  color: #cbd5e0;
+  color: var(--border-color);
   text-align: center;
   width: 20px;
 }
@@ -556,12 +556,12 @@ align-items: center;
   font-family: "Poppins", sans-serif;
   font-size: 15px;
   line-height: 1.6;
-  color: #000000;
+  color: var(--text-secondary);
   margin: 0;
   padding: 12px;
-  background-color: #ffffff;
+  background-color: var(--input-bg);
   border-radius: 8px;
-  border-left: 4px solid #1b7b4f;
+  border-left: 4px solid var(--accent-text);
 }
 
 /* Action Button */
@@ -570,7 +570,7 @@ align-items: center;
   font-size: 14px;
   font-weight: 600;
   padding: 12px 24px;
-  background-color: #1b7b4f;
+  background-color: var(--accent-text);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -585,7 +585,7 @@ align-items: center;
 }
 
 .actionBtn:active {
-  background-color: #0f4a2d;
+  background-color: var(--accent-dark);
 }
 
 /* Responsive Design */
