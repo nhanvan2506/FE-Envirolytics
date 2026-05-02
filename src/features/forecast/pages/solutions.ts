@@ -30,6 +30,7 @@ export interface SolutionItem {
   improvement: string;
   confidence: string;
   reference: string;
+  reference_url?: string;
 }
 
 export interface SolutionsResponse {
@@ -51,6 +52,12 @@ export interface SolutionsResponse {
   model: string;
   raw_solution: string;
   solutions: SolutionItem[];
+  verified_sources_list?: Array<{
+    title: string;
+    url: string;
+    content: string;
+    score: number;
+  }>;
 }
 
 

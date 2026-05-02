@@ -28,6 +28,9 @@ const formatTimestamp = (value: string) =>
     hour12: false,
   });
 
+const isValidReferenceUrl = (value?: string) =>
+  Boolean(value && /^https?:\/\//i.test(value));
+
 const SolutionDetail: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -120,7 +123,21 @@ const SolutionDetail: React.FC = () => {
 
       <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Reference source</h2>
-        <p className={styles.sectionBody}>{solution.reference}</p>
+        <p className={styles.sectionBody}>
+          {solution.reference}
+          {isValidReferenceUrl(solution.reference_url) ? (
+            <>
+              {" "}
+              <a
+                href={solution.reference_url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open source
+              </a>
+            </>
+          ) : null}
+        </p>
       </section>
 
       <section className={styles.section}>
