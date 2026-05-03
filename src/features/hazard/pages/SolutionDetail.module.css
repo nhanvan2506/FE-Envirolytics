@@ -1,0 +1,151 @@
+.container {
+  font-family: "Poppins", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  padding: 32px;
+  background: #ffffff;
+  min-height: 100vh;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.backBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  color: #1a202c;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.titleSection {
+  flex: 1;
+}
+
+.title {
+  margin: 0 0 12px;
+  color: #1a202c;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.description {
+  margin: 0;
+  color: #6b7280;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.typeBadge,
+.statusBadge,
+.confidenceBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.typeBadge {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.statusCritical {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.statusWarning {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.confidenceBadge {
+  background: #ecfdf3;
+  color: #1b7b4f;
+}
+
+.metaGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.metaCard,
+.section,
+.emptyState {
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.metaLabel {
+  margin: 0 0 6px;
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.metaValue {
+  margin: 0;
+  color: #1a202c;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.section {
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  color: #1a202c;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.sectionBody {
+  margin: 0;
+  color: #4b5563;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.emptyState {
+  max-width: 720px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 16px;
+  }
+
+  .header {
+    flex-direction: column;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+}

@@ -105,6 +105,9 @@ const ReportingPage = React.lazy(
 const WhatIfDetail = React.lazy(
     () => import('../features/saved-scenario/pages/WhatIfDetail.tsx')
 );
+const SolutionDetail = React.lazy(
+    () => import('../features/hazard/pages/SolutionDetail.tsx')
+);
 
 // --- Components ---
 
@@ -303,6 +306,13 @@ function App() {
                                 <Route
                                     path="hazard-detail/:id"
                                     element={withRoleGuard(HazardDetail, [
+                                        'citizen',
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route
+                                    path="hazard-detail/:id/solution/:index"
+                                    element={withRoleGuard(SolutionDetail, [
                                         'citizen',
                                         'local_government',
                                     ])}
