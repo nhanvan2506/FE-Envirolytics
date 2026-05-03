@@ -14,6 +14,7 @@ import {
 } from './context';
 
 const STORAGE_KEY = 'envirolytics_user';
+const PROFILE_ENDPOINT = '/auth/users/me/profile/';
 
 const clearStoredUser = (): void => {
     localStorage.removeItem(STORAGE_KEY);
@@ -83,21 +84,6 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         []
     );
 
-    const setAuthenticatedUser = useCallback(
-        (payload: LoginUserPayload) => {
-            invalidateProfileRequest();
-            hasFetchedProfileRef.current = false;
-            setError(null);
-            setLoading(false);
-
-            const nextUser = mergeUserProfile(payload, userRef.current);
-            userRef.current = nextUser;
-            persistUser(nextUser);
-            setUser(nextUser);
-        },
-        [invalidateProfileRequest, mergeUserProfile, persistUser]
-    );
-
     // Fetch and validate user profile from API
     // Returns user data if token is valid, clears user if token expired (401/403)
     const fetchUser = useCallback(async (): Promise<UserProfile | null> => {
@@ -114,7 +100,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
 
         const requestVersion = profileRequestVersionRef.current;
         const request = apiClient
-            .get<Partial<UserProfile>>('/auth/users/profile/', {
+            .get<Partial<UserProfile>>(PROFILE_ENDPOINT, {
                 suppressAuthRedirect: true,
             })
             .then((response) => {
@@ -171,6 +157,22 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
         return request;
     }, [mergeUserProfile, persistUser]);
 
+    const setAuthenticatedUser = useCallback(
+        async (payload: LoginUserPayload): Promise<UserProfile | null> => {
+            invalidateProfileRequest();
+            hasFetchedProfileRef.current = false;
+            setError(null);
+
+            const nextUser = mergeUserProfile(payload, userRef.current);
+            userRef.current = nextUser;
+            persistUser(nextUser);
+            setUser(nextUser);
+
+            return fetchUser();
+        },
+        [fetchUser, invalidateProfileRequest, mergeUserProfile, persistUser]
+    );
+
     // Clear user (for logout)
     const clearUser = useCallback(() => {
         invalidateProfileRequest();
@@ -210,7 +212,7 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     //
     // NEW BEHAVIOR (Fix): Always validate token first.
     // Steps:
-    // 1. Calls fetchUser() to validate /auth/users/profile/.
+    // 1. Calls fetchUser() to validate /auth/users/me/profile/.
     // 2. If valid (200): loads user data into React memory only.
     // 3. If expired (401): clears user state and removes legacy storage.
     // 4. Other errors: sets error state but doesn't redirect.

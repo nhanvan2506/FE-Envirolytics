@@ -71,6 +71,7 @@
     display: flex;
     align-items: center;
     gap: 14px;
+    min-width: 0;
     background: #ffffff;
     border: 1px solid #e8e8e8;
     border-radius: 16px;
@@ -112,6 +113,12 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.timelineSummaryGrid {
+    padding: 20px 24px 0 24px;
+    margin-bottom: 0;
 }
 
 .filterCard,
@@ -741,6 +748,12 @@
     }
 }
 
+@media (max-width: 1400px) {
+    .timelineSummaryGrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 1280px) {
     .summaryGrid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -766,6 +779,7 @@
     }
 
     .summaryGrid,
+    .timelineSummaryGrid,
     .filterGrid {
         grid-template-columns: 1fr;
     }

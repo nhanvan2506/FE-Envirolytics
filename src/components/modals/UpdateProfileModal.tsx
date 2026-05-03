@@ -121,6 +121,11 @@ const UpdateProfileModal = ({
             'image/tiff',
         ];
 
+        if (file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg')) {
+            setError('SVG avatars are not allowed.');
+            return;
+        }
+
         if (!validTypes.includes(file.type)) {
             setError(
                 'Invalid image format. Please upload JPEG, PNG, GIF, WebP, BMP, or TIFF.'
@@ -128,8 +133,8 @@ const UpdateProfileModal = ({
             return;
         }
 
-        if (file.size > 10 * 1024 * 1024) {
-            setError('Image size must be less than 10MB.');
+        if (file.size > 2 * 1024 * 1024) {
+            setError('Image size must be 2MB or smaller.');
             return;
         }
 
@@ -341,7 +346,7 @@ const UpdateProfileModal = ({
                         <input
                             ref={fileInputRef}
                             type="file"
-                            accept="image/*"
+                            accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.tiff,image/png,image/jpeg,image/gif,image/webp,image/bmp,image/tiff"
                             onChange={handleAvatarSelect}
                             className={styles.fileInput}
                         />

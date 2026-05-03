@@ -161,11 +161,13 @@ const TOOLTIP_UNITS: Record<MetricKey, string> = {
     rainfall: 'mm',
 };
 
-// Map GSO code (number) → province name used in VIETNAM_PROVINCES
-const codeToProvinceName: Record<number, string> = {};
-VIETNAM_PROVINCES.forEach((p) => {
-    codeToProvinceName[p.code] = p.name;
-});
+const getProvinceDisplayName = (properties?: ProvinceProperties): string => {
+    if (!properties) return '';
+    return (
+        VIETNAM_PROVINCES.find((province) => province.code === properties.code)
+            ?.name ?? properties.name
+    );
+};
 
 // ── MapUpdater Component ──────────────────────────────
 function MapUpdater({
@@ -188,8 +190,10 @@ function MapUpdater({
 
         // 1. Zoom to selected province
         const feature = geoData.features.find((f) => {
-            const code = (f.properties as ProvinceProperties)?.code ?? 0;
-            return codeToProvinceName[code] === currentLocation;
+            return (
+                getProvinceDisplayName(f.properties as ProvinceProperties) ===
+                currentLocation
+            );
         });
 
         if (feature) {
@@ -236,9 +240,10 @@ function MapUpdater({
         // 2. Bring selected province to front immediately
         geoJsonRef.current.eachLayer((layer: L.Layer) => {
             const feature = (layer as GeoJsonFeatureLayer).feature;
-            const code = (feature?.properties as ProvinceProperties)?.code ?? 0;
             if (
-                codeToProvinceName[code] === currentLocation &&
+                getProvinceDisplayName(
+                    feature?.properties as ProvinceProperties | undefined
+                ) === currentLocation &&
                 layer instanceof L.Path
             ) {
                 layer.bringToFront();
@@ -329,7 +334,7 @@ const WeatherMap: React.FC<WeatherMapProps> = ({
         (feature?: Feature): PathOptions => {
             const props = feature?.properties as ProvinceProperties | undefined;
             const code = props?.code ?? 0;
-            const name = codeToProvinceName[code] ?? '';
+            const name = getProvinceDisplayName(props);
             const isSelected = name === currentLocation;
             const value = valueByCode[code] ?? null;
 
@@ -355,9 +360,9 @@ const WeatherMap: React.FC<WeatherMapProps> = ({
         geoJsonRef.current.eachLayer((layer: L.Layer) => {
             const tooltipLayer = layer as TooltipFeatureLayer;
             const feature = tooltipLayer.feature;
-            const code = (feature?.properties as ProvinceProperties)?.code ?? 0;
-            const provinceName =
-                codeToProvinceName[code] ?? feature?.properties?.name ?? '';
+            const props = feature?.properties as ProvinceProperties | undefined;
+            const code = props?.code ?? 0;
+            const provinceName = getProvinceDisplayName(props);
             const value = valueByCode[code];
             const unit = TOOLTIP_UNITS[activeMetric];
             const metricLabel =
@@ -377,8 +382,8 @@ const WeatherMap: React.FC<WeatherMapProps> = ({
     const onEachFeature = useCallback(
         (feature: Feature, layer: Layer) => {
             const props = feature.properties as ProvinceProperties;
-            const code = props?.code ?? 0;
-            const provinceName = codeToProvinceName[code] ?? props?.name ?? '';
+            const code = props.code;
+            const provinceName = getProvinceDisplayName(props);
             const value = valueByCode[code];
             const unit = TOOLTIP_UNITS[activeMetric];
             const metricLabel =
@@ -416,12 +421,12 @@ const WeatherMap: React.FC<WeatherMapProps> = ({
                         geoJsonRef.current.eachLayer((layer: L.Layer) => {
                             const feature = (layer as GeoJsonFeatureLayer)
                                 .feature;
-                            const code =
-                                (feature?.properties as ProvinceProperties)
-                                    ?.code ?? 0;
                             if (
-                                codeToProvinceName[code] ===
-                                    currentLocationRef.current &&
+                                getProvinceDisplayName(
+                                    feature?.properties as
+                                        | ProvinceProperties
+                                        | undefined
+                                ) === currentLocationRef.current &&
                                 layer instanceof L.Path
                             ) {
                                 layer.bringToFront();

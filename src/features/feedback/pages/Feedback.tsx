@@ -380,7 +380,7 @@ const Feedback: React.FC = () => {
             fetchFeedbackAvatars(formattedPosts, setPosts);
         } catch (error) {
             const response = getErrorResponse(error);
-            if (response?.status === 401 || response?.status === 403) {
+            if (response?.status === 401) {
                 navigate('/login', { replace: true });
                 return;
             }

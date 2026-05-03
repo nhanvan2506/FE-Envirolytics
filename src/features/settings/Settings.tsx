@@ -12,6 +12,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import ChangePasswordModal from '../../components/modals/ChangePasswordModal';
 import UpdateProfileModal from '../../components/modals/UpdateProfileModal';
 import UserAvatar from '../../components/UserAvatar';
 import { getProvinceName } from '../../config/vietnam-province';
@@ -100,6 +101,7 @@ const Settings = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
     const { fetchUser } = useUser();
 
     useEffect(() => {
@@ -137,6 +139,14 @@ const Settings = () => {
 
     const handleCloseModal = () => {
         setIsModalOpen(false);
+    };
+
+    const handleChangePasswordClick = () => {
+        setIsPasswordModalOpen(true);
+    };
+
+    const handleClosePasswordModal = () => {
+        setIsPasswordModalOpen(false);
     };
 
     const handleUpdateSuccess = (
@@ -239,7 +249,11 @@ const Settings = () => {
                                         <span>Edit</span>
                                     </button>
                                 </div>
-                                <button className={styles.changePasswordBtn}>
+                                <button
+                                    type="button"
+                                    className={styles.changePasswordBtn}
+                                    onClick={handleChangePasswordClick}
+                                >
                                     Change Password
                                 </button>
                             </div>
@@ -449,6 +463,11 @@ const Settings = () => {
                     onUpdateSuccess={handleUpdateSuccess}
                 />
             )}
+
+            <ChangePasswordModal
+                isOpen={isPasswordModalOpen}
+                onClose={handleClosePasswordModal}
+            />
         </div>
     );
 };

@@ -94,10 +94,6 @@ export const canAccessSimulation = (role?: AppUserRole | null): boolean => {
     return isLocalGovernmentRole(role);
 };
 
-export const canAccessReporting = (role?: AppUserRole | null): boolean => {
-    return isLocalGovernmentRole(role);
-};
-
 export const canManageCampaign = (role?: AppUserRole | null): boolean => {
     return isLocalGovernmentRole(role);
 };
@@ -115,7 +111,7 @@ export const canViewForecastActions = (role?: AppUserRole | null): boolean => {
 };
 
 export const canJoinActivities = (role?: AppUserRole | null): boolean => {
-    return hasRole(role, ['citizen']);
+    return hasRole(role, ['citizen', 'local_government']);
 };
 
 export const getDefaultRouteForRole = (
@@ -165,10 +161,6 @@ export const canAccessPath = (
 
     if (path.startsWith('/simulation')) {
         return canAccessSimulation(role);
-    }
-
-    if (path.startsWith('/reporting')) {
-        return canAccessReporting(role);
     }
 
     if (path.startsWith('/admin') || path.startsWith('/users')) {

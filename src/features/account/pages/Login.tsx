@@ -64,22 +64,26 @@ function Login() {
                 return;
             }
 
-            setAuthenticatedUser({
-                id: (response.data.id as string | undefined) ?? undefined,
-                username:
-                    (response.data.username as string | undefined) ??
-                    username.trim(),
-                first_name:
-                    (response.data.first_name as string | undefined) ?? '',
-                last_name:
-                    (response.data.last_name as string | undefined) ?? '',
+            const authenticatedUser = await setAuthenticatedUser({
+                id:
+                    (response.data.user_id as string | undefined) ??
+                    (response.data.id as string | undefined) ??
+                    undefined,
+                username: username.trim(),
                 role: loginRole,
-                avatar_url:
-                    (response.data.avatar_url as string | null | undefined) ??
-                    null,
             });
+            const profileRole = normalizeUserRole(authenticatedUser?.role);
 
-            const defaultRoute = getDefaultRouteForRole(loginRole);
+            if (!profileRole) {
+                clearUser();
+                setError(
+                    'Login succeeded, but your account profile could not be loaded. Please try again.'
+                );
+                setLoading(false);
+                return;
+            }
+
+            const defaultRoute = getDefaultRouteForRole(profileRole);
 
             if (!defaultRoute) {
                 clearUser();

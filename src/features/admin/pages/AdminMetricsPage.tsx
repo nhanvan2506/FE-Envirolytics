@@ -41,8 +41,9 @@ const AdminMetricsPage: React.FC = () => {
     );
 
     const openFullDashboard = () => {
+        const baseUrl = GRAFANA_BASE_URL.replace(/\/$/, '');
         window.open(
-            `${GRAFANA_BASE_URL}/d/${DASHBOARD_UID}/envirolytics-overview?orgId=1&from=${selectedRange.from}&to=${selectedRange.to}`,
+            `${baseUrl}/d/${DASHBOARD_UID}/envirolytics-overview?orgId=1&from=${selectedRange.from}&to=${selectedRange.to}`,
             '_blank',
             'noopener,noreferrer'
         );
@@ -111,8 +112,9 @@ const AdminMetricsPage: React.FC = () => {
                     <strong>Live telemetry view</strong>
                     <p>
                         Panels refresh automatically every 30 seconds. If a
-                        panel is empty, confirm that the relevant backend
-                        service is up and exposing its `/metrics` endpoint.
+                        panel is empty or shows the Grafana home page, confirm
+                        that the Grafana dashboard UID and panel IDs are
+                        provisioned behind the `/grafana/` subpath.
                     </p>
                 </div>
             </section>

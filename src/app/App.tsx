@@ -43,6 +43,9 @@ const Campaign_Activity_Detail = React.lazy(
 const Campaign_Create = React.lazy(
     () => import('../features/campaign/pages/CampaignCreate.tsx')
 );
+const Campaign_Edit = React.lazy(
+    () => import('../features/campaign/pages/CampaignEdit.tsx')
+);
 const Agencies = React.lazy(
     () => import('../features/agencies/pages/Agencies')
 );
@@ -62,9 +65,6 @@ const ActionDetail = React.lazy(
 );
 const WhatIfSimulation = React.lazy(
     () => import('../features/simulation/pages/WhatIfSimulation.tsx')
-);
-const ReportingPage = React.lazy(
-    () => import('../features/reporting/pages/ReportingPage.tsx')
 );
 const LandingPage = React.lazy(
     () => import('../features/public/pages/LandingPage.tsx')
@@ -95,6 +95,9 @@ const SavedScenario = React.lazy(
 );
 const ApproveFeedback = React.lazy(
     () => import('../features/admin/pages/ApproveFeedback.tsx')
+);
+const AdminMasterDataPage = React.lazy(
+    () => import('../features/admin/pages/AdminMasterDataPage.tsx')
 );
 
 // --- Components ---
@@ -305,12 +308,6 @@ function App() {
                                     ])}
                                 />
                                 <Route
-                                    path="reporting"
-                                    element={withRoleGuard(ReportingPage, [
-                                        'local_government',
-                                    ])}
-                                />
-                                <Route
                                     path="saved-scenario"
                                     element={withRoleGuard(SavedScenario, [
                                         'local_government',
@@ -362,6 +359,12 @@ function App() {
                                         path="approve-feedback"
                                         element={withSuspense(ApproveFeedback)}
                                     />
+                                    <Route
+                                        path="master-data"
+                                        element={withSuspense(
+                                            AdminMasterDataPage
+                                        )}
+                                    />
                                 </Route>
 
                                 <Route
@@ -395,6 +398,13 @@ function App() {
                                             'local_government',
                                         ])}
                                     />
+                                    <Route
+                                        path=":agencyId/edit"
+                                        element={withRoleGuard(AgencyCreate, [
+                                            'admin',
+                                            'local_government',
+                                        ])}
+                                    />
                                 </Route>
 
                                 {/* Campaign Routes - Nested under 'campaign' path */}
@@ -419,6 +429,12 @@ function App() {
                                             Campaign_Activity,
                                             ['citizen', 'local_government']
                                         )}
+                                    />
+                                    <Route
+                                        path=":campaignId/edit"
+                                        element={withRoleGuard(Campaign_Edit, [
+                                            'local_government',
+                                        ])}
                                     />
                                     <Route
                                         path=":campaignId/activity/create"

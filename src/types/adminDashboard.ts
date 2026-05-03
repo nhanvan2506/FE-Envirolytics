@@ -420,7 +420,14 @@ export interface AdminDashboardPipelineMonitoringResponse extends AdminDashboard
 export interface AdminDashboardServiceActionState {
     available: boolean;
     status: string;
-    reason?: string;
+    reason?: string | null;
+}
+
+export interface AdminDashboardServiceAdminControl {
+    is_enabled: boolean;
+    rate_limit_per_minute: number | null;
+    updated_at: string | null;
+    updated_by: string | null;
 }
 
 export interface AdminDashboardServiceControlActions {
@@ -453,6 +460,7 @@ export interface AdminDashboardServiceManagementEntry {
     health_dependency_state: string;
     health_dependencies: AdminDashboardDependencyEntry[];
     replicas: AdminDashboardServiceReplicas;
+    admin_control: AdminDashboardServiceAdminControl;
     control_actions: AdminDashboardServiceControlActions;
     issues: AdminDashboardMonitoringIssues;
     upstream: AdminDashboardUpstreamReference;
@@ -471,4 +479,9 @@ export interface AdminDashboardServiceManagementOverview {
 export interface AdminDashboardServiceManagementResponse extends AdminDashboardEnvelope {
     overview: AdminDashboardServiceManagementOverview;
     services: AdminDashboardServiceManagementEntry[];
+}
+
+export interface AdminServiceControlUpdateResponse {
+    service_name: string;
+    admin_control: AdminDashboardServiceAdminControl;
 }

@@ -31,7 +31,9 @@ export interface UserContextType {
     loading: boolean;
     error: string | null;
     updateUser: (data: Partial<UserProfile>) => void;
-    setAuthenticatedUser: (payload: LoginUserPayload) => void;
+    setAuthenticatedUser: (
+        payload: LoginUserPayload
+    ) => Promise<UserProfile | null>;
     fetchUser: () => Promise<UserProfile | null>;
     clearUser: () => void;
 }

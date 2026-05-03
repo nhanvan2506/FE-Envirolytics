@@ -15,6 +15,9 @@ import apiClient from './apiClient';
 
 const LOGS_SUMMARY_ENDPOINT = '/auth/admin/logs/summary/';
 const CENTRALIZED_AUDIT_LOGS_ENDPOINT = '/auth/admin/logs/centralized/';
+const CENTRALIZED_AUDIT_LOGS_REQUEST_PAGE_SIZE = '100';
+const CENTRALIZED_AUDIT_LOGS_MAX_PAGES = 100;
+const DEFAULT_AUDIT_LOG_LOOKBACK_MS = 7 * 24 * 60 * 60 * 1000;
 
 const createDefaultOverview = (): AuditLogsOverview => ({
     status: 'unknown',
@@ -373,11 +376,16 @@ const normalizeAuditLogRecord = (
         service_name: normalizedServiceName,
         original_service_name: record.service_name ?? fallbackService,
         actor_id: record.actor_id ?? null,
-        actorLabel: record.actor_id ?? 'System',
+        actorLabel: record.actor_email ?? record.actor_id ?? 'System',
+        actor_email: record.actor_email ?? null,
         action_code: record.action_code,
         actionLabel: formatActionLabel(record.action_code),
         target_entity: record.target_entity,
         target_id: record.target_id ?? null,
+        target_email:
+            record.target_entity === 'User'
+                ? (record.target_email ?? null)
+                : null,
         changes_json: normalizedPayload,
         payloadSummary: formatPayloadSummary(normalizedPayload),
         ip_address: record.ip_address ?? null,
@@ -399,70 +407,181 @@ const resolveRequestedServices = (
     return [serviceName];
 };
 
-const buildRequestParams = (
+interface CentralizedAuditLogsPage {
+    rawValue: unknown;
+    envelope: Record<string, unknown>;
+    payload: Record<string, unknown>;
+    rawRecords: Record<string, unknown>[];
+    page: number;
+    hasNext: boolean;
+}
+
+const normalizePagination = (
+    value: unknown,
+    fallbackPage: number
+): Pick<CentralizedAuditLogsPage, 'page' | 'hasNext'> => {
+    if (!isRecord(value)) {
+        return {
+            page: fallbackPage,
+            hasNext: false,
+        };
+    }
+
+    return {
+        page: readNumber(value.page) ?? fallbackPage,
+        hasNext: readBoolean(value.has_next) === true,
+    };
+};
+
+const resolveLatestRequestFilters = (
     filters: AuditLogFilters
+): AuditLogFilters => {
+    if (filters.dateRangeMode !== 'latest') {
+        return filters;
+    }
+
+    const createdTo = new Date();
+    const currentCreatedFromTime = new Date(filters.createdFrom).getTime();
+    const currentCreatedToTime = new Date(filters.createdTo).getTime();
+    const lookbackMs =
+        Number.isFinite(currentCreatedFromTime) &&
+        Number.isFinite(currentCreatedToTime) &&
+        currentCreatedToTime > currentCreatedFromTime
+            ? currentCreatedToTime - currentCreatedFromTime
+            : DEFAULT_AUDIT_LOG_LOOKBACK_MS;
+    const createdFrom = new Date(createdTo.getTime() - lookbackMs);
+
+    return {
+        ...filters,
+        createdFrom: createdFrom.toISOString(),
+        createdTo: createdTo.toISOString(),
+    };
+};
+
+const buildRequestParams = (
+    filters: AuditLogFilters,
+    page = 1
 ): Record<string, string> => {
-    const params: Record<string, string> = {};
+    const params: Record<string, string> = {
+        page: page.toString(),
+        page_size: CENTRALIZED_AUDIT_LOGS_REQUEST_PAGE_SIZE,
+    };
 
     const createdFrom = toIsoDateTime(filters.createdFrom);
     const createdTo = toIsoDateTime(filters.createdTo);
 
     if (createdFrom) {
+        params.start_date = createdFrom;
         params.created_from = createdFrom;
     }
 
     if (createdTo) {
+        params.end_date = createdTo;
         params.created_to = createdTo;
     }
 
     return params;
 };
 
+const fetchCentralizedAuditLogsPage = async (
+    filters: AuditLogFilters,
+    page: number
+): Promise<CentralizedAuditLogsPage> => {
+    const response = await apiClient.get<unknown>(
+        CENTRALIZED_AUDIT_LOGS_ENDPOINT,
+        {
+            params: buildRequestParams(filters, page),
+        }
+    );
+    const envelope = isRecord(response.data) ? response.data : {};
+    const payload = getResponseData(response.data);
+    const rawRecords = Array.isArray(payload.records)
+        ? payload.records.filter(isRecord)
+        : [];
+    const pagination = normalizePagination(payload.pagination, page);
+
+    return {
+        rawValue: response.data,
+        envelope,
+        payload,
+        rawRecords,
+        page: pagination.page,
+        hasNext: pagination.hasNext,
+    };
+};
+
 export const fetchCentralizedAuditLogs = async (
     filters: AuditLogFilters
 ): Promise<FetchCentralizedAuditLogsResult> => {
-    const requestedServices = resolveRequestedServices(filters.serviceName);
-    const params = buildRequestParams(filters);
+    const requestFilters = resolveLatestRequestFilters(filters);
+    const requestedServices = resolveRequestedServices(
+        requestFilters.serviceName
+    );
+    const firstPageParams = buildRequestParams(requestFilters);
 
     const [summaryResult, centralizedResult] = await Promise.allSettled([
-        apiClient.get<unknown>(LOGS_SUMMARY_ENDPOINT),
-        apiClient.get<unknown>(CENTRALIZED_AUDIT_LOGS_ENDPOINT, { params }),
+        apiClient.get<unknown>(LOGS_SUMMARY_ENDPOINT, {
+            params: firstPageParams,
+        }),
+        fetchCentralizedAuditLogsPage(requestFilters, 1),
     ]);
 
     if (centralizedResult.status === 'rejected') {
         throw centralizedResult.reason;
     }
 
-    const centralizedEnvelope = isRecord(centralizedResult.value.data)
-        ? centralizedResult.value.data
-        : {};
-    const centralizedPayload = getResponseData(centralizedResult.value.data);
-    const rawRecords = Array.isArray(centralizedPayload.records)
-        ? centralizedPayload.records.filter(isRecord)
-        : [];
+    const centralizedPages = [centralizedResult.value];
+    let nextPage = 2;
 
-    const records = rawRecords
-        .map((record) => {
+    // Guard against a bad backend pagination response causing an endless client loop.
+    while (
+        centralizedPages[centralizedPages.length - 1].hasNext &&
+        centralizedPages.length < CENTRALIZED_AUDIT_LOGS_MAX_PAGES
+    ) {
+        centralizedPages.push(
+            await fetchCentralizedAuditLogsPage(requestFilters, nextPage)
+        );
+        nextPage += 1;
+    }
+
+    const firstCentralizedPage = centralizedPages[0];
+    const centralizedEnvelope = firstCentralizedPage.envelope;
+    const centralizedPayload = firstCentralizedPage.payload;
+    const recordsByKey = new Map<string, CentralizedAuditLog>();
+
+    centralizedPages.forEach((page) => {
+        page.rawRecords.forEach((record) => {
             const fallbackService = normalizeServiceName(
                 typeof record.service_name === 'string'
                     ? record.service_name
                     : null,
                 'auth-service'
             );
-
-            return normalizeAuditLogRecord(
+            const normalizedRecord = normalizeAuditLogRecord(
                 fallbackService,
                 record as unknown as AuditLogApiRecord
             );
-        })
-        .filter((record) => requestedServices.includes(record.service_name));
+
+            if (!requestedServices.includes(normalizedRecord.service_name)) {
+                return;
+            }
+
+            const deduplicationKey = `${normalizedRecord.original_service_name}:${normalizedRecord.id}`;
+
+            if (!recordsByKey.has(deduplicationKey)) {
+                recordsByKey.set(deduplicationKey, normalizedRecord);
+            }
+        });
+    });
+
+    const records = Array.from(recordsByKey.values());
 
     records.sort(
         (left, right) => right.createdAtTimestamp - left.createdAtTimestamp
     );
 
     const fallbackSummary = buildFallbackSummaryFromCentralizedPayload(
-        centralizedResult.value.data
+        firstCentralizedPage.rawValue
     );
     const summary =
         summaryResult.status === 'fulfilled'
@@ -471,6 +590,12 @@ export const fetchCentralizedAuditLogs = async (
                   fallbackSummary
               )
             : fallbackSummary;
+    const centralizedOverview = normalizeOverview(
+        centralizedPayload.centralized_overview ?? centralizedPayload.overview
+    );
+    const reachedPageSafetyCap =
+        centralizedPages.length >= CENTRALIZED_AUDIT_LOGS_MAX_PAGES &&
+        centralizedPages[centralizedPages.length - 1].hasNext;
 
     const unavailableServices = (
         summary.unavailable_services.length > 0
@@ -479,11 +604,37 @@ export const fetchCentralizedAuditLogs = async (
                   centralizedPayload.unavailable_services
               )
     ).filter((serviceName) => requestedServices.includes(serviceName));
+    const mergedOverview: AuditLogsOverview = {
+        ...summary.centralized_overview,
+        status:
+            centralizedOverview.status !== 'unknown'
+                ? centralizedOverview.status
+                : summary.centralized_overview.status,
+        total_logs:
+            centralizedOverview.total_logs ??
+            summary.centralized_overview.total_logs,
+        returned_logs: records.length,
+        source_count:
+            centralizedOverview.source_count ??
+            summary.centralized_overview.source_count,
+        available_source_count:
+            centralizedOverview.available_source_count ??
+            summary.centralized_overview.available_source_count,
+        unavailable_source_count:
+            centralizedOverview.unavailable_source_count ??
+            summary.centralized_overview.unavailable_source_count,
+        latest_log_at:
+            centralizedOverview.latest_log_at ??
+            summary.centralized_overview.latest_log_at,
+        duplicate_logs_removed:
+            centralizedOverview.duplicate_logs_removed ??
+            summary.centralized_overview.duplicate_logs_removed,
+    };
 
     return {
         records,
         unavailableServices,
-        overview: summary.centralized_overview,
+        overview: mergedOverview,
         generatedAt:
             readString(centralizedEnvelope.generated_at) ??
             readString(centralizedPayload.generated_at) ??
@@ -491,10 +642,22 @@ export const fetchCentralizedAuditLogs = async (
         summary: {
             ...summary,
             unavailable_services: unavailableServices,
-            centralized_overview: {
-                ...summary.centralized_overview,
-                returned_logs: records.length,
+            issues: {
+                ...summary.issues,
+                warnings: reachedPageSafetyCap
+                    ? [
+                          ...summary.issues.warnings,
+                          {
+                              code: 'audit_log_page_safety_cap_reached',
+                              message:
+                                  'Audit log pagination stopped at the client safety cap. Narrow the date range to load the remaining records.',
+                              service_name: null,
+                              details: `Fetched ${CENTRALIZED_AUDIT_LOGS_MAX_PAGES} pages from the centralized audit API.`,
+                          },
+                      ]
+                    : summary.issues.warnings,
             },
+            centralized_overview: mergedOverview,
         },
     };
 };

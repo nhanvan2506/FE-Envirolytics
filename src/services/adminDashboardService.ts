@@ -18,6 +18,7 @@ import type {
     AdminDashboardPipelineTelemetry,
     AdminDashboardRemoteError,
     AdminDashboardServiceActionState,
+    AdminDashboardServiceAdminControl,
     AdminDashboardServiceControlActions,
     AdminDashboardServiceDependency,
     AdminDashboardServiceEntry,
@@ -28,6 +29,7 @@ import type {
     AdminDashboardSummaryResponse,
     AdminDashboardUpstreamReference,
     AdminDashboardUsageMetrics,
+    AdminServiceControlUpdateResponse,
     ErrorMetricsPlaceholder,
     LoginSummaryWindow,
     PipelineDataFreshness,
@@ -48,6 +50,47 @@ import apiClient from './apiClient';
 const ADMIN_DASHBOARD_SUMMARY_ENDPOINT = '/auth/admin/dashboard/summary/';
 const ADMIN_PIPELINE_MONITORING_ENDPOINT = '/auth/admin/pipelines/';
 const ADMIN_SERVICE_MANAGEMENT_ENDPOINT = '/auth/admin/services/';
+const ADMIN_DASHBOARD_CACHE_TTL_MS = 30000;
+
+type CacheEntry<T> = {
+    value: T;
+    expiresAt: number;
+};
+
+const dashboardCache = new Map<string, CacheEntry<unknown>>();
+const dashboardInFlight = new Map<string, Promise<unknown>>();
+
+const fetchWithShortCache = async <T>(
+    cacheKey: string,
+    loader: () => Promise<T>
+): Promise<T> => {
+    const cached = dashboardCache.get(cacheKey) as CacheEntry<T> | undefined;
+    if (cached && cached.expiresAt > Date.now()) {
+        return cached.value;
+    }
+
+    const existingRequest = dashboardInFlight.get(cacheKey) as
+        | Promise<T>
+        | undefined;
+    if (existingRequest) {
+        return existingRequest;
+    }
+
+    const request = loader()
+        .then((value) => {
+            dashboardCache.set(cacheKey, {
+                value,
+                expiresAt: Date.now() + ADMIN_DASHBOARD_CACHE_TTL_MS,
+            });
+            return value;
+        })
+        .finally(() => {
+            dashboardInFlight.delete(cacheKey);
+        });
+
+    dashboardInFlight.set(cacheKey, request);
+    return request;
+};
 
 const createEmptyIssues = (): AdminDashboardMonitoringIssues => ({
     errors: [],
@@ -306,6 +349,13 @@ const DEFAULT_SERVICE_ERROR_RATE: ServiceErrorRate = {
 const DEFAULT_SERVICE_REPLICAS: AdminDashboardServiceReplicas = {
     ready: null,
     desired: null,
+};
+
+const DEFAULT_SERVICE_ADMIN_CONTROL: AdminDashboardServiceAdminControl = {
+    is_enabled: true,
+    rate_limit_per_minute: null,
+    updated_at: null,
+    updated_by: null,
 };
 
 const DEFAULT_SERVICE_ACTION_STATE: AdminDashboardServiceActionState = {
@@ -1242,6 +1292,36 @@ const normalizePipelineOverview = (
     };
 };
 
+const clearAdminDashboardCache = () => {
+    dashboardCache.clear();
+    dashboardInFlight.clear();
+};
+
+const normalizeServiceAdminControl = (
+    value: unknown
+): AdminDashboardServiceAdminControl => {
+    if (!isRecord(value)) {
+        return DEFAULT_SERVICE_ADMIN_CONTROL;
+    }
+
+    return {
+        is_enabled: readBoolean(value.is_enabled) ?? true,
+        rate_limit_per_minute: readNumber(value.rate_limit_per_minute),
+        updated_at: readString(value.updated_at),
+        updated_by: readString(value.updated_by),
+    };
+};
+
+const normalizeServiceControlUpdateResponse = (
+    rawValue: unknown
+): AdminServiceControlUpdateResponse => {
+    const payload = getResponseData(rawValue);
+    return {
+        service_name: readString(payload.service_name) ?? 'unknown-service',
+        admin_control: normalizeServiceAdminControl(payload.admin_control),
+    };
+};
+
 const normalizeServiceActionState = (
     value: unknown
 ): AdminDashboardServiceActionState => {
@@ -1339,6 +1419,7 @@ const normalizeServiceManagementEntry = (
             value.health_dependencies
         ),
         replicas: normalizeServiceReplicas(value.replicas),
+        admin_control: normalizeServiceAdminControl(value.admin_control),
         control_actions: normalizeServiceControlActions(value.control_actions),
         issues: normalizeMonitoringIssues(value.issues),
         upstream: normalizeUpstreamReference(value.upstream),
@@ -1453,25 +1534,52 @@ const normalizeServiceManagementResponse = (
 };
 
 export const fetchAdminDashboardSummary =
-    async (): Promise<AdminDashboardSummaryResponse> => {
-        const response = await apiClient.get<unknown>(
-            ADMIN_DASHBOARD_SUMMARY_ENDPOINT
-        );
-        return normalizeAdminDashboardSummary(response.data);
-    };
+    async (): Promise<AdminDashboardSummaryResponse> =>
+        fetchWithShortCache('summary', async () => {
+            const response = await apiClient.get<unknown>(
+                ADMIN_DASHBOARD_SUMMARY_ENDPOINT
+            );
+            return normalizeAdminDashboardSummary(response.data);
+        });
+
+export const updateAdminServiceStatus = async (
+    serviceName: string,
+    isEnabled: boolean
+): Promise<AdminServiceControlUpdateResponse> => {
+    const response = await apiClient.put<unknown>(
+        `${ADMIN_SERVICE_MANAGEMENT_ENDPOINT}metric/${encodeURIComponent(serviceName)}/status/`,
+        { is_enabled: isEnabled }
+    );
+    clearAdminDashboardCache();
+    return normalizeServiceControlUpdateResponse(response.data);
+};
+
+export const updateAdminServiceRateLimit = async (
+    serviceName: string,
+    rateLimitPerMinute: number | null
+): Promise<AdminServiceControlUpdateResponse> => {
+    const response = await apiClient.put<unknown>(
+        `${ADMIN_SERVICE_MANAGEMENT_ENDPOINT}metric/${encodeURIComponent(serviceName)}/rate/`,
+        { rate_limit_per_minute: rateLimitPerMinute }
+    );
+    clearAdminDashboardCache();
+    return normalizeServiceControlUpdateResponse(response.data);
+};
 
 export const fetchAdminPipelineMonitoring =
-    async (): Promise<AdminDashboardPipelineMonitoringResponse> => {
-        const response = await apiClient.get<unknown>(
-            ADMIN_PIPELINE_MONITORING_ENDPOINT
-        );
-        return normalizePipelineMonitoringResponse(response.data);
-    };
+    async (): Promise<AdminDashboardPipelineMonitoringResponse> =>
+        fetchWithShortCache('pipelines', async () => {
+            const response = await apiClient.get<unknown>(
+                ADMIN_PIPELINE_MONITORING_ENDPOINT
+            );
+            return normalizePipelineMonitoringResponse(response.data);
+        });
 
 export const fetchAdminServiceManagement =
-    async (): Promise<AdminDashboardServiceManagementResponse> => {
-        const response = await apiClient.get<unknown>(
-            ADMIN_SERVICE_MANAGEMENT_ENDPOINT
-        );
-        return normalizeServiceManagementResponse(response.data);
-    };
+    async (): Promise<AdminDashboardServiceManagementResponse> =>
+        fetchWithShortCache('services', async () => {
+            const response = await apiClient.get<unknown>(
+                ADMIN_SERVICE_MANAGEMENT_ENDPOINT
+            );
+            return normalizeServiceManagementResponse(response.data);
+        });

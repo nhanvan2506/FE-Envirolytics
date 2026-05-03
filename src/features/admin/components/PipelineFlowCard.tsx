@@ -15,6 +15,7 @@ import {
     getStatusLabel,
     toTitleCase,
 } from '../pages/adminDashboardPageUtils';
+import { hasMonitoredActivitySemantics } from '../pages/adminPipelineMonitoringUtils';
 import sharedStyles from './AdminShared.module.css';
 import StatusBadge from './StatusBadge';
 
@@ -109,10 +110,15 @@ const PipelineFlowCard: React.FC<PipelineFlowCardProps> = ({ pipeline }) => {
             ? pipeline.pipeline_stages
             : DEFAULT_PIPELINE_STAGES;
     const hasStageData = pipeline.pipeline_stages.length > 0;
+    const hasMonitoredActivity = hasMonitoredActivitySemantics(pipeline);
     const surfaceMetrics = [
         {
-            label: 'Freshness',
-            value: getStatusLabel(pipeline.data_freshness.status),
+            label: hasMonitoredActivity
+                ? 'Source activity'
+                : 'Activity tracking',
+            value: hasMonitoredActivity
+                ? getStatusLabel(pipeline.data_freshness.status)
+                : 'Not applicable',
         },
         {
             label: 'Recent ingestion',
@@ -133,7 +139,7 @@ const PipelineFlowCard: React.FC<PipelineFlowCardProps> = ({ pipeline }) => {
                     <div className={sharedStyles.pipelineTitleBlock}>
                         <h3>{pipeline.pipeline_name}</h3>
                     </div>
-                    <StatusBadge status={pipeline.data_freshness.status} />
+                    <StatusBadge status={pipeline.status} />
                 </div>
 
                 <div className={sharedStyles.pipelineFlowStageGroup}>
@@ -222,43 +228,81 @@ const PipelineFlowCard: React.FC<PipelineFlowCardProps> = ({ pipeline }) => {
                                     {getServiceLabel(pipeline.service_name)}
                                 </span>
                             </div>
-                            <div className={sharedStyles.detailItem}>
-                                <strong
-                                    className={sharedStyles.detailItemTitle}
-                                >
-                                    Last sync
-                                </strong>
-                                <span className={sharedStyles.detailItemMeta}>
-                                    {formatDateTime(
-                                        pipeline.data_freshness.last_sync_at
-                                    )}
-                                </span>
-                            </div>
-                            <div className={sharedStyles.detailItem}>
-                                <strong
-                                    className={sharedStyles.detailItemTitle}
-                                >
-                                    Freshness age
-                                </strong>
-                                <span className={sharedStyles.detailItemMeta}>
-                                    {formatDurationSeconds(
-                                        pipeline.data_freshness.age_seconds
-                                    )}
-                                </span>
-                            </div>
-                            <div className={sharedStyles.detailItem}>
-                                <strong
-                                    className={sharedStyles.detailItemTitle}
-                                >
-                                    Stale threshold
-                                </strong>
-                                <span className={sharedStyles.detailItemMeta}>
-                                    {formatDurationSeconds(
-                                        pipeline.data_freshness
-                                            .stale_threshold_seconds
-                                    )}
-                                </span>
-                            </div>
+                            {hasMonitoredActivity ? (
+                                <>
+                                    <div className={sharedStyles.detailItem}>
+                                        <strong
+                                            className={
+                                                sharedStyles.detailItemTitle
+                                            }
+                                        >
+                                            Last source activity
+                                        </strong>
+                                        <span
+                                            className={
+                                                sharedStyles.detailItemMeta
+                                            }
+                                        >
+                                            {formatDateTime(
+                                                pipeline.data_freshness
+                                                    .last_sync_at
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className={sharedStyles.detailItem}>
+                                        <strong
+                                            className={
+                                                sharedStyles.detailItemTitle
+                                            }
+                                        >
+                                            Activity age
+                                        </strong>
+                                        <span
+                                            className={
+                                                sharedStyles.detailItemMeta
+                                            }
+                                        >
+                                            {formatDurationSeconds(
+                                                pipeline.data_freshness
+                                                    .age_seconds
+                                            )}
+                                        </span>
+                                    </div>
+                                    <div className={sharedStyles.detailItem}>
+                                        <strong
+                                            className={
+                                                sharedStyles.detailItemTitle
+                                            }
+                                        >
+                                            Stale threshold
+                                        </strong>
+                                        <span
+                                            className={
+                                                sharedStyles.detailItemMeta
+                                            }
+                                        >
+                                            {formatDurationSeconds(
+                                                pipeline.data_freshness
+                                                    .stale_threshold_seconds
+                                            )}
+                                        </span>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className={sharedStyles.detailItem}>
+                                    <strong
+                                        className={sharedStyles.detailItemTitle}
+                                    >
+                                        Activity tracking
+                                    </strong>
+                                    <span
+                                        className={sharedStyles.detailItemMeta}
+                                    >
+                                        Not applicable for read-only domain
+                                        aggregate
+                                    </span>
+                                </div>
+                            )}
                             <div className={sharedStyles.detailItem}>
                                 <strong
                                     className={sharedStyles.detailItemTitle}

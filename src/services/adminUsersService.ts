@@ -66,7 +66,6 @@ export interface AdminUserCreatePayload extends Record<string, unknown> {
     first_name: string;
     last_name: string;
     phone: string;
-    agency?: string;
     region_id: number;
     role?: string;
     status?: string;
@@ -76,7 +75,6 @@ export interface AdminUserUpdatePayload extends Record<string, unknown> {
     first_name?: string;
     last_name?: string;
     phone?: string;
-    agency?: string;
     region_id?: number;
     role?: string;
     status?: string;
@@ -143,7 +141,7 @@ const normalizeAdminUserStatus = (value: unknown): string => {
     const resolvedStatus = readString(value);
 
     if (!resolvedStatus) {
-        return 'unknown';
+        return 'unavailable';
     }
 
     return resolvedStatus

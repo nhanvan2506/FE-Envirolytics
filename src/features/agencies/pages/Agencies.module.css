@@ -275,6 +275,7 @@
 }
 
 .verifyButton,
+.editButton,
 .sendButton {
     border: none;
     padding: 10px 14px;
@@ -292,6 +293,12 @@
     border: 1px solid #bbf7d0;
 }
 
+.editButton {
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+}
+
 .verifyButton:disabled {
     opacity: 0.7;
     cursor: wait;
@@ -303,6 +310,7 @@
 }
 
 .verifyButton:hover:not(:disabled),
+.editButton:hover,
 .sendButton:hover {
     filter: brightness(0.95);
 }

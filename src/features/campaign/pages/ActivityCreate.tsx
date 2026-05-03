@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import styles from "./ActivityCreate.module.css";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -44,11 +44,74 @@ interface CreateActivityResponse {
   end_at: string;
 }
 
+interface CampaignDateRange {
+  start_at: string;
+  end_at: string;
+}
+
+interface ApiErrorData {
+  detail?: string;
+  message?: string;
+  [key: string]: unknown;
+}
+
 interface FilePreview {
   file: File;
   preview: string; // image preview (data URL) if image
   size: string;
 }
+
+const formatApiErrorValue = (value: unknown): string => {
+  if (Array.isArray(value)) return value.map(formatApiErrorValue).join(" ");
+  if (typeof value === "string") return value;
+  if (value && typeof value === "object") return formatApiErrorData(value as ApiErrorData);
+  return String(value);
+};
+
+const formatApiErrorData = (data?: ApiErrorData): string => {
+  if (!data) return "Failed to create activity";
+
+  if (data.detail) return data.detail;
+  if (data.message) return data.message;
+
+  const fieldLabels: Record<string, string> = {
+    title: "Activity name",
+    description: "Description",
+    max_participants: "Maximum participants",
+    category: "Category",
+    start_at: "Start date",
+    end_at: "End date",
+    non_field_errors: "Error",
+  };
+
+  const messages = Object.entries(data).map(([field, value]) => {
+    const label = fieldLabels[field] || field;
+    return `${label}: ${formatApiErrorValue(value)}`;
+  });
+
+  return messages.length > 0 ? messages.join(" ") : "Failed to create activity";
+};
+
+const mapApiFieldErrors = (data?: ApiErrorData): Record<string, string> => {
+  if (!data) return {};
+
+  const fieldMap: Record<string, string> = {
+    title: "name",
+    description: "description",
+    max_participants: "maxParticipants",
+    category: "category",
+    start_at: "startDate",
+    end_at: "endDate",
+  };
+
+  return Object.entries(fieldMap).reduce<Record<string, string>>(
+    (acc, [apiField, formField]) => {
+      if (data[apiField]) acc[formField] = formatApiErrorValue(data[apiField]);
+      return acc;
+    },
+    {},
+  );
+};
 
 const ActivityCreate: React.FC = () => {
   const navigate = useNavigate();
@@ -67,6 +130,27 @@ const ActivityCreate: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [filePreviews, setFilePreviews] = useState<FilePreview[]>([]);
+  const [campaignDateRange, setCampaignDateRange] =
+    useState<CampaignDateRange | null>(null);
+
+  useEffect(() => {
+    if (!campaignId) return;
+
+    let isMounted = true;
+
+    apiClient
+      .get<CampaignDateRange>(`/campaign/${campaignId}/`)
+      .then((response) => {
+        if (isMounted) setCampaignDateRange(response.data);
+      })
+      .catch((error: unknown) => {
+        console.error("Failed to load campaign date range:", error);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [campaignId]);
 
   const handleInputChange = (
     field: keyof ActivityFormData,
@@ -196,9 +280,23 @@ const ActivityCreate: React.FC = () => {
     if (
       formData.startDate &&
       formData.endDate &&
-      formData.endDate.isBefore(formData.startDate)
+      !formData.endDate.isAfter(formData.startDate, "day")
     ) {
       newErrors.endDate = "End date must be after start date";
+    }
+
+    if (formData.startDate && campaignDateRange) {
+      const campaignStart = dayjs(campaignDateRange.start_at);
+      if (formData.startDate.isBefore(campaignStart, "day")) {
+        newErrors.startDate = `Start date must be on or after ${campaignStart.format("DD/MM/YYYY")}`;
+      }
+    }
+
+    if (formData.endDate && campaignDateRange) {
+      const campaignEnd = dayjs(campaignDateRange.end_at);
+      if (formData.endDate.isAfter(campaignEnd, "day")) {
+        newErrors.endDate = `End date must be on or before ${campaignEnd.format("DD/MM/YYYY")}`;
+      }
     }
 
     if (
@@ -273,13 +371,15 @@ const ActivityCreate: React.FC = () => {
       navigate(`/campaign/${campaignId}`);
     } catch (error: unknown) {
       const axiosError = error as {
-        response?: { data?: { detail?: string; message?: string } };
+        response?: { data?: ApiErrorData };
       };
-      const msg =
-        axiosError?.response?.data?.detail ||
-        axiosError?.response?.data?.message ||
-        "Failed to create activity";
-      setErrors((prev) => ({ ...prev, submit: msg }));
+      const responseData = axiosError?.response?.data;
+      const msg = formatApiErrorData(responseData);
+      setErrors((prev) => ({
+        ...prev,
+        ...mapApiFieldErrors(responseData),
+        submit: msg,
+      }));
     } finally {
       setIsSubmitting(false);
     }

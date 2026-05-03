@@ -18,6 +18,11 @@ import StatusBadge from './StatusBadge';
 
 interface ServicesDataGridProps {
     services: AdminDashboardServiceManagementEntry[];
+    updatingServiceName?: string | null;
+    onToggleServiceStatus?: (
+        service: AdminDashboardServiceManagementEntry
+    ) => void;
+    onUpdateRateLimit?: (service: AdminDashboardServiceManagementEntry) => void;
 }
 
 const getControlActionLabel = (
@@ -34,6 +39,10 @@ const getControlActionLabel = (
         actions.some(
             (action) => action.available || action.status !== 'unknown'
         );
+
+    if (service.control_actions.supported) {
+        return service.admin_control.is_enabled ? 'Enabled' : 'Disabled';
+    }
 
     if (backendAdvertisesSupport) {
         return 'Planned';
@@ -176,7 +185,12 @@ const renderDependencyDetails = (
     );
 };
 
-const ServicesDataGrid: React.FC<ServicesDataGridProps> = ({ services }) => {
+const ServicesDataGrid: React.FC<ServicesDataGridProps> = ({
+    services,
+    updatingServiceName = null,
+    onToggleServiceStatus,
+    onUpdateRateLimit,
+}) => {
     if (services.length === 0) {
         return (
             <div className={sharedStyles.emptyFilterState}>
@@ -204,6 +218,9 @@ const ServicesDataGrid: React.FC<ServicesDataGridProps> = ({ services }) => {
                         const issueMessages = getIssueMessages(service);
                         const { dependencyCount, healthyDependencyCount } =
                             getDependencyTotals(service);
+
+                        const isUpdating =
+                            updatingServiceName === service.service_name;
 
                         return (
                             <tr key={service.service_name}>
@@ -299,16 +316,36 @@ const ServicesDataGrid: React.FC<ServicesDataGridProps> = ({ services }) => {
                                             className={
                                                 sharedStyles.filterButton
                                             }
-                                            disabled
+                                            disabled={
+                                                isUpdating ||
+                                                !service.control_actions
+                                                    .supported ||
+                                                !onToggleServiceStatus
+                                            }
+                                            onClick={() => {
+                                                onToggleServiceStatus?.(
+                                                    service
+                                                );
+                                            }}
                                         >
-                                            Maintenance
+                                            {service.admin_control.is_enabled
+                                                ? 'Disable'
+                                                : 'Enable'}
                                         </button>
                                         <button
                                             type="button"
                                             className={
                                                 sharedStyles.filterButton
                                             }
-                                            disabled
+                                            disabled={
+                                                isUpdating ||
+                                                !service.control_actions
+                                                    .rate_limit.available ||
+                                                !onUpdateRateLimit
+                                            }
+                                            onClick={() => {
+                                                onUpdateRateLimit?.(service);
+                                            }}
                                         >
                                             Rate limit
                                         </button>
@@ -444,6 +481,43 @@ const ServicesDataGrid: React.FC<ServicesDataGridProps> = ({ services }) => {
                                                                     .error_rate
                                                                     .window
                                                             }
+                                                        </span>
+                                                    </div>
+                                                    <div
+                                                        className={
+                                                            sharedStyles.detailItem
+                                                        }
+                                                    >
+                                                        <strong
+                                                            className={
+                                                                sharedStyles.detailItemTitle
+                                                            }
+                                                        >
+                                                            Rate limit
+                                                        </strong>
+                                                        <span
+                                                            className={
+                                                                sharedStyles.detailItemMeta
+                                                            }
+                                                        >
+                                                            {service
+                                                                .admin_control
+                                                                .rate_limit_per_minute ===
+                                                            null
+                                                                ? 'Unlimited'
+                                                                : `${formatNumber(service.admin_control.rate_limit_per_minute)} requests/minute`}
+                                                        </span>
+                                                        <span
+                                                            className={
+                                                                sharedStyles.detailItemMeta
+                                                            }
+                                                        >
+                                                            Updated:{' '}
+                                                            {formatDateTime(
+                                                                service
+                                                                    .admin_control
+                                                                    .updated_at
+                                                            )}
                                                         </span>
                                                     </div>
                                                     <div

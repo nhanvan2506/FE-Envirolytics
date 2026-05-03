@@ -17,6 +17,7 @@ const DEFAULT_HEIGHT = 320;
 const DEFAULT_FROM = 'now-6h';
 const DEFAULT_TO = 'now';
 const DEFAULT_REFRESH = '30s';
+const DASHBOARD_SLUG = 'envirolytics-overview';
 
 const containerStyle: React.CSSProperties = {
     display: 'flex',
@@ -61,7 +62,8 @@ function GrafanaEmbed({
             refresh,
         });
 
-        return `${GRAFANA_BASE_URL}/d-solo/${dashboardUid}/envirolytics-overview?${params.toString()}`;
+        const baseUrl = GRAFANA_BASE_URL.replace(/\/$/, '');
+        return `${baseUrl}/d-solo/${dashboardUid}/${DASHBOARD_SLUG}?${params.toString()}`;
     }, [dashboardUid, panelId, from, to, theme, refresh]);
 
     const frameTitle = title ?? `Grafana panel ${panelId}`;
@@ -78,6 +80,9 @@ function GrafanaEmbed({
                 }}
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
+                onError={() => {
+                    console.error('Grafana panel failed to load', { dashboardUid, panelId });
+                }}
             />
         </section>
     );

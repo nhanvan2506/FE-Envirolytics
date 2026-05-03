@@ -47,8 +47,6 @@ import {
     type AdminUsersSummaryResponse,
     type AdminUserUpdatePayload,
 } from '../../../services/adminUsersService';
-import { listAgencies } from '../../../services/agenciesService';
-import { getAgencyPhoneValue, type Agency } from '../../../types/agency';
 import {
     getFirstFieldError,
     hasFieldErrors,
@@ -103,7 +101,6 @@ interface UserFormValues {
     email: string;
     first_name: string;
     last_name: string;
-    agency: string;
     phone: string;
     region_id: string;
     role: string;
@@ -116,7 +113,6 @@ const EMPTY_FORM_VALUES: UserFormValues = {
     email: '',
     first_name: '',
     last_name: '',
-    agency: '',
     phone: '',
     region_id: '',
     role: 'citizen',
@@ -217,9 +213,7 @@ const getEditableUserRole = (role: string): string => {
 
 const getEditableUserStatus = (status: string): string => {
     const normalizedStatus = status.trim().toLowerCase();
-    return isSupportedUserStatus(normalizedStatus)
-        ? normalizedStatus
-        : 'active';
+    return isSupportedUserStatus(normalizedStatus) ? normalizedStatus : '';
 };
 
 const getStatusBadgeClassName = (status: string): string => {
@@ -348,7 +342,6 @@ const createFormValuesFromUser = (user: AdminUserRecord): UserFormValues => ({
     email: user.email,
     first_name: user.first_name,
     last_name: user.last_name,
-    agency: '',
     phone: user.phone,
     region_id: user.region_id?.toString() ?? '',
     role: getEditableUserRole(user.role),
@@ -434,7 +427,6 @@ const ManageUsers: React.FC = () => {
         null
     );
     const [users, setUsers] = useState<AdminUserRecord[]>([]);
-    const [agencies, setAgencies] = useState<Agency[]>([]);
     const [summaryLoading, setSummaryLoading] = useState(true);
     const [usersLoading, setUsersLoading] = useState(true);
     const [summaryError, setSummaryError] = useState<string | null>(null);
@@ -508,33 +500,6 @@ const ManageUsers: React.FC = () => {
     useEffect(() => {
         void loadPageData();
     }, [loadPageData]);
-
-    useEffect(() => {
-        let isMounted = true;
-
-        const loadAgencies = async () => {
-            try {
-                const availableAgencies = await listAgencies();
-                if (isMounted) {
-                    setAgencies(availableAgencies);
-                }
-            } catch (loadError) {
-                console.error(
-                    'Failed to load agencies for user management:',
-                    loadError
-                );
-                if (isMounted) {
-                    setAgencies([]);
-                }
-            }
-        };
-
-        void loadAgencies();
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
 
     useEffect(() => {
         if (formMode !== 'create') {
@@ -690,30 +655,12 @@ const ManageUsers: React.FC = () => {
     ): void => {
         const { name, value } = event.target;
 
-        setFormValues((previousValues) => {
-            const nextValues = {
-                ...previousValues,
-                [name]: value,
-            };
-
-            if (name === 'agency') {
-                const selectedAgency = agencies.find(
-                    (agency) => agency.id === value
-                );
-                const agencyPhone = getAgencyPhoneValue(selectedAgency);
-
-                if (agencyPhone) {
-                    nextValues.phone = agencyPhone;
-                }
-            }
-
-            return nextValues;
-        });
+        setFormValues((previousValues) => ({
+            ...previousValues,
+            [name]: value,
+        }));
 
         clearFieldError(name);
-        if (name === 'agency') {
-            clearFieldError('phone');
-        }
         setFeedback(null);
     };
 
@@ -822,7 +769,6 @@ const ManageUsers: React.FC = () => {
                     first_name: formValues.first_name.trim(),
                     last_name: formValues.last_name.trim(),
                     phone: formValues.phone.trim(),
-                    ...(formValues.agency ? { agency: formValues.agency } : {}),
                     region_id: regionId,
                     role: formValues.role,
                     status: formValues.status,
@@ -848,7 +794,6 @@ const ManageUsers: React.FC = () => {
                 first_name: formValues.first_name.trim(),
                 last_name: formValues.last_name.trim(),
                 phone: formValues.phone.trim(),
-                ...(formValues.agency ? { agency: formValues.agency } : {}),
                 region_id: regionId,
                 role: formValues.role,
                 status: formValues.status,
@@ -1739,36 +1684,6 @@ const ManageUsers: React.FC = () => {
 
                                     <label className={styles.fieldGroup}>
                                         <span className={styles.fieldLabel}>
-                                            Agency
-                                        </span>
-                                        <select
-                                            name="agency"
-                                            value={formValues.agency}
-                                            onChange={handleFormChange}
-                                            className={styles.input}
-                                        >
-                                            <option value="">
-                                                Select an agency (optional)
-                                            </option>
-                                            {agencies.map((agency) => (
-                                                <option
-                                                    key={agency.id}
-                                                    value={agency.id}
-                                                >
-                                                    {agency.name}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <span
-                                            className={styles.fieldHelperText}
-                                        >
-                                            Selecting an agency copies its
-                                            contact phone into the phone field.
-                                        </span>
-                                    </label>
-
-                                    <label className={styles.fieldGroup}>
-                                        <span className={styles.fieldLabel}>
                                             Phone
                                         </span>
                                         <input
@@ -1895,6 +1810,12 @@ const ManageUsers: React.FC = () => {
                                             className={styles.input}
                                             aria-invalid={Boolean(statusError)}
                                         >
+                                            {formMode === 'edit' &&
+                                            !formValues.status ? (
+                                                <option value="" disabled>
+                                                    Select status
+                                                </option>
+                                            ) : null}
                                             {USER_STATUS_OPTIONS.map(
                                                 (option) => (
                                                     <option

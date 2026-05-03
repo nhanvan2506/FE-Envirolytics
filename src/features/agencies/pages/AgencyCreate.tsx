@@ -1,9 +1,12 @@
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import React, { useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { VIETNAM_PROVINCES } from '../../../config/vietnam-province';
 import {
     createAgency,
+    getAgency,
+    updateAgency,
     uploadAgencyLogo,
 } from '../../../services/agenciesService';
 import {
@@ -19,12 +22,10 @@ interface AgencyFormData {
     description: string;
     phone: string;
     email: string;
-    domain: string;
     location: string;
     logo: File | null;
 }
 
-const DOMAIN_PATTERN = /^(?!-)(?:[a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,63}$/;
 const LOGO_MAX_SIZE_BYTES = 2 * 1024 * 1024;
 
 const countryCodes = [
@@ -33,10 +34,6 @@ const countryCodes = [
     { code: '+44', label: 'UK', flag: '🇬🇧' },
     { code: '+81', label: 'JP', flag: '🇯🇵' },
 ] as const;
-
-const deriveDomainFromEmail = (email: string): string => {
-    return email.trim().toLowerCase().split('@')[1]?.trim() ?? '';
-};
 
 const setSingleFieldError = (
     nextErrors: FieldErrors,
@@ -53,7 +50,6 @@ const validateLogoFile = (file: File | null): string | null => {
 
     const extension = file.name.split('.').pop()?.toLowerCase() ?? '';
     const allowedExtensions = new Set([
-        'svg',
         'png',
         'jpg',
         'jpeg',
@@ -64,11 +60,15 @@ const validateLogoFile = (file: File | null): string | null => {
     ]);
 
     if (!allowedExtensions.has(extension)) {
-        return 'Logo must be SVG, PNG, JPG, JPEG, GIF, WEBP, BMP, or TIFF.';
+        return 'Logo must be PNG, JPG, JPEG, GIF, WEBP, BMP, or TIFF.';
     }
 
     if (file.size > LOGO_MAX_SIZE_BYTES) {
         return 'Logo must be 2 MB or smaller.';
+    }
+
+    if (file.type === 'image/svg+xml') {
+        return 'SVG logos are not allowed.';
     }
 
     if (file.type && !file.type.startsWith('image/')) {
@@ -112,19 +112,13 @@ const mapBackendErrorsToForm = (fieldErrors: FieldErrors): FieldErrors => {
         delete mappedErrors.contact_information;
     }
 
-    if ((fieldErrors.report_recipient_email ?? []).length > 0) {
-        mappedErrors.email = [
-            ...(mappedErrors.email ?? []),
-            ...fieldErrors.report_recipient_email!,
-        ];
-        delete mappedErrors.report_recipient_email;
-    }
-
     return mappedErrors;
 };
 
 const AgencyCreate: React.FC = () => {
     const navigate = useNavigate();
+    const { agencyId } = useParams<{ agencyId: string }>();
+    const isEditMode = Boolean(agencyId);
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const [form, setForm] = useState<AgencyFormData>({
         name: '',
@@ -132,8 +126,7 @@ const AgencyCreate: React.FC = () => {
         description: '',
         phone: '',
         email: '',
-        domain: '',
-        location: 'Ho Chi Minh City',
+        location: '',
         logo: null,
     });
     const [phoneCode, setPhoneCode] = useState<string>('+84');
@@ -141,7 +134,7 @@ const AgencyCreate: React.FC = () => {
     const [submitError, setSubmitError] = useState<string | null>(null);
     const [logoPreview, setLogoPreview] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [domainManuallyEdited, setDomainManuallyEdited] = useState(false);
+    const [loadingAgency, setLoadingAgency] = useState(isEditMode);
 
     const clearFieldError = (fieldName: string) => {
         setFieldErrors((previousErrors) => {
@@ -164,35 +157,56 @@ const AgencyCreate: React.FC = () => {
         setSubmitError(null);
     };
 
-    const handleEmailChange = (value: string) => {
-        setForm((previousForm) => ({
-            ...previousForm,
-            email: value,
-            domain: domainManuallyEdited
-                ? previousForm.domain
-                : deriveDomainFromEmail(value),
-        }));
-        clearFieldError('email');
-        if (!domainManuallyEdited) {
-            clearFieldError('domain');
+    useEffect(() => {
+        if (!agencyId) {
+            return;
         }
-        setSubmitError(null);
-    };
 
-    const handleDomainChange = (value: string) => {
-        setDomainManuallyEdited(true);
-        handleChange('domain', value);
-    };
+        let isMounted = true;
+        setLoadingAgency(true);
 
-    const resetDomainFromEmail = () => {
-        setDomainManuallyEdited(false);
-        setForm((previousForm) => ({
-            ...previousForm,
-            domain: deriveDomainFromEmail(previousForm.email),
-        }));
-        clearFieldError('domain');
-        setSubmitError(null);
-    };
+        getAgency(agencyId)
+            .then((agency) => {
+                if (!isMounted) {
+                    return;
+                }
+
+                setForm({
+                    name: agency.name,
+                    type: agency.contactInformation.type ?? 'Emergency Agency',
+                    description: agency.contactInformation.description ?? '',
+                    phone:
+                        agency.contactInformation.phone?.replace(
+                            /^\+?\d+\s*/,
+                            ''
+                        ) ?? '',
+                    email: agency.email,
+                    location: agency.location,
+                    logo: null,
+                });
+                setLogoPreview(agency.logoUrl);
+            })
+            .catch((loadError) => {
+                if (!isMounted) {
+                    return;
+                }
+
+                const parsedError = parseBackendValidation(
+                    loadError,
+                    'Failed to load agency.'
+                );
+                setSubmitError(parsedError.message);
+            })
+            .finally(() => {
+                if (isMounted) {
+                    setLoadingAgency(false);
+                }
+            });
+
+        return () => {
+            isMounted = false;
+        };
+    }, [agencyId]);
 
     const applyLogoFile = (file: File | null) => {
         const logoError = validateLogoFile(file);
@@ -245,7 +259,6 @@ const AgencyCreate: React.FC = () => {
     const validate = (): boolean => {
         const nextErrors: FieldErrors = {};
         const normalizedEmail = form.email.trim().toLowerCase();
-        const normalizedDomain = form.domain.trim().toLowerCase();
         const phoneDigits = form.phone.replace(/\D/g, '');
         const fullPhone = `${phoneCode}${phoneDigits}`;
         const validators: Record<string, { regex: RegExp; message: string }> = {
@@ -299,16 +312,6 @@ const AgencyCreate: React.FC = () => {
             );
         }
 
-        if (!normalizedDomain) {
-            setSingleFieldError(nextErrors, 'domain', 'Domain is required.');
-        } else if (!DOMAIN_PATTERN.test(normalizedDomain)) {
-            setSingleFieldError(
-                nextErrors,
-                'domain',
-                'Domain must be a valid hostname, such as agency.gov.vn.'
-            );
-        }
-
         if (!form.location.trim()) {
             setSingleFieldError(
                 nextErrors,
@@ -337,31 +340,31 @@ const AgencyCreate: React.FC = () => {
 
         try {
             const normalizedEmail = form.email.trim().toLowerCase();
-            const normalizedDomain = form.domain.trim().toLowerCase();
             const phoneDigits = form.phone.replace(/\D/g, '');
             const fullPhone = `${phoneCode} ${phoneDigits}`.trim();
 
-            const createdAgency = await createAgency({
+            const agencyPayload = {
                 name: form.name.trim(),
                 email: normalizedEmail,
-                domain: normalizedDomain,
                 location: form.location.trim(),
                 contactInformation: {
                     type: form.type.trim(),
                     description: form.description.trim(),
                     phone: fullPhone,
+                    email: normalizedEmail,
                 },
-                reportRecipientEmail: normalizedEmail,
-                acceptsSituationalReports: true,
-            });
+            };
+            const savedAgency = agencyId
+                ? await updateAgency(agencyId, agencyPayload)
+                : await createAgency(agencyPayload);
 
             if (form.logo) {
                 try {
-                    await uploadAgencyLogo(createdAgency.id, form.logo);
+                    await uploadAgencyLogo(savedAgency.id, form.logo);
                 } catch (logoUploadError) {
                     const parsedLogoError = parseBackendValidation(
                         logoUploadError,
-                        'Agency created, but logo upload failed.'
+                        `Agency ${isEditMode ? 'updated' : 'created'}, but logo upload failed.`
                     );
                     const logoReason =
                         parsedLogoError.generalErrors[0] ??
@@ -375,7 +378,7 @@ const AgencyCreate: React.FC = () => {
                         state: {
                             notice: {
                                 type: 'warning',
-                                message: `Agency "${createdAgency.name}" was created, but logo upload failed. ${logoReason}`,
+                                message: `Agency "${savedAgency.name}" was ${isEditMode ? 'updated' : 'created'}, but logo upload failed. ${logoReason}`,
                             },
                         },
                     });
@@ -387,14 +390,14 @@ const AgencyCreate: React.FC = () => {
                 state: {
                     notice: {
                         type: 'success',
-                        message: `Agency "${createdAgency.name}" created successfully.`,
+                        message: `Agency "${savedAgency.name}" ${isEditMode ? 'updated' : 'created'} successfully.`,
                     },
                 },
             });
         } catch (submissionError) {
             const parsedError = parseBackendValidation(
                 submissionError,
-                'Failed to create agency.'
+                `Failed to ${isEditMode ? 'update' : 'create'} agency.`
             );
             const mappedErrors = mapBackendErrorsToForm(
                 parsedError.fieldErrors
@@ -417,9 +420,12 @@ const AgencyCreate: React.FC = () => {
     const descriptionError = getFirstFieldError(fieldErrors, 'description');
     const phoneError = getFirstFieldError(fieldErrors, 'phone');
     const emailError = getFirstFieldError(fieldErrors, 'email');
-    const domainError = getFirstFieldError(fieldErrors, 'domain');
     const locationError = getFirstFieldError(fieldErrors, 'location');
     const logoError = getFirstFieldError(fieldErrors, 'logo');
+
+    if (loadingAgency) {
+        return <div className={styles.container}>Loading agency...</div>;
+    }
 
     return (
         <div className={styles.container}>
@@ -432,7 +438,7 @@ const AgencyCreate: React.FC = () => {
                     <ArrowBackIcon sx={{ fontSize: 20 }} />
                     <span>Back</span>
                 </button>
-                <h1>Create New Agency</h1>
+                <h1>{isEditMode ? 'Edit Agency' : 'Create New Agency'}</h1>
             </div>
 
             <div className={styles.card}>
@@ -545,7 +551,7 @@ const AgencyCreate: React.FC = () => {
                                 className={`${styles.textInput} ${emailError ? styles.inputError : ''}`}
                                 value={form.email}
                                 onChange={(event) =>
-                                    handleEmailChange(event.target.value)
+                                    handleChange('email', event.target.value)
                                 }
                                 type="email"
                             />
@@ -553,36 +559,6 @@ const AgencyCreate: React.FC = () => {
                                 <div className={styles.error}>{emailError}</div>
                             )}
                         </div>
-                    </div>
-
-                    <div className={styles.formGroup}>
-                        <label className={styles.label}>
-                            Domain <span className={styles.required}>*</span>
-                        </label>
-                        <input
-                            className={`${styles.textInput} ${domainError ? styles.inputError : ''}`}
-                            value={form.domain}
-                            onChange={(event) =>
-                                handleDomainChange(event.target.value)
-                            }
-                            placeholder="agency.gov.vn"
-                        />
-                        <div className={styles.helperRow}>
-                            <div className={styles.helperText}>
-                                Auto-filled from email. Edit if domain collision
-                                or custom hostname needed.
-                            </div>
-                            <button
-                                type="button"
-                                className={styles.syncButton}
-                                onClick={resetDomainFromEmail}
-                            >
-                                Reset from email
-                            </button>
-                        </div>
-                        {domainError && (
-                            <div className={styles.error}>{domainError}</div>
-                        )}
                     </div>
 
                     <div className={styles.formGroup}>
@@ -596,9 +572,15 @@ const AgencyCreate: React.FC = () => {
                                 handleChange('location', event.target.value)
                             }
                         >
-                            <option>Ho Chi Minh City</option>
-                            <option>Hanoi</option>
-                            <option>Da Nang</option>
+                            <option value="">Select a province/city</option>
+                            {VIETNAM_PROVINCES.map((province) => (
+                                <option
+                                    key={province.code}
+                                    value={province.name}
+                                >
+                                    {province.name}
+                                </option>
+                            ))}
                         </select>
                         {locationError && (
                             <div className={styles.error}>{locationError}</div>
@@ -640,14 +622,20 @@ const AgencyCreate: React.FC = () => {
                                         <button
                                             type="button"
                                             className={styles.changeBtn}
-                                            onClick={openFileDialog}
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                openFileDialog();
+                                            }}
                                         >
                                             Change
                                         </button>
                                         <button
                                             type="button"
                                             className={styles.removeBtn}
-                                            onClick={handleRemoveLogo}
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                handleRemoveLogo();
+                                            }}
                                         >
                                             Remove
                                         </button>
@@ -658,7 +646,7 @@ const AgencyCreate: React.FC = () => {
                             <input
                                 ref={fileInputRef}
                                 type="file"
-                                accept=".svg,.png,.jpg,.jpeg,.gif,.webp,.bmp,.tiff,image/*"
+                                accept=".png,.jpg,.jpeg,.gif,.webp,.bmp,.tiff,image/png,image/jpeg,image/gif,image/webp,image/bmp,image/tiff"
                                 onChange={handleFile}
                                 className={styles.hiddenFileInput}
                             />
@@ -686,7 +674,11 @@ const AgencyCreate: React.FC = () => {
                             className={styles.saveBtn}
                             disabled={submitting}
                         >
-                            {submitting ? 'Saving...' : 'Create Agency'}
+                            {submitting
+                                ? 'Saving...'
+                                : isEditMode
+                                  ? 'Save Agency'
+                                  : 'Create Agency'}
                         </button>
                     </div>
                 </form>

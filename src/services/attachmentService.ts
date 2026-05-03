@@ -1,3 +1,4 @@
+import axios from 'axios';
 import apiClient from './apiClient';
 
 // =====================
@@ -72,6 +73,89 @@ const getUploadEndpoint = (
 // Attachment Service
 // =====================
 
+const nonRetriableUploadStatuses = new Set([400, 401, 403, 413, 429]);
+
+export const CAMPAIGN_ATTACHMENT_MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+export const CAMPAIGN_ATTACHMENT_ALLOWED_EXTENSIONS = [
+    '.jpg',
+    '.jpeg',
+    '.png',
+    '.webp',
+    '.pdf',
+    '.txt',
+    '.csv',
+] as const;
+export const CAMPAIGN_ATTACHMENT_ACCEPT =
+    CAMPAIGN_ATTACHMENT_ALLOWED_EXTENSIONS.join(',');
+export const CAMPAIGN_ATTACHMENT_ALLOWED_TYPES_LABEL =
+    'JPG, JPEG, PNG, WEBP, PDF, TXT, or CSV';
+
+const shouldRetryMultipartFallback = (error: unknown): boolean => {
+    if (!axios.isAxiosError(error)) return true;
+    const status = error.response?.status;
+    return !status || !nonRetriableUploadStatuses.has(status);
+};
+
+type ApiErrorDetail =
+    | string
+    | string[]
+    | Record<string, unknown>
+    | null
+    | undefined;
+
+const stringifyApiErrorDetail = (value: ApiErrorDetail): string => {
+    if (!value) return '';
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) {
+        return value.map((item) => stringifyApiErrorDetail(item)).join(' ');
+    }
+    return Object.entries(value)
+        .map(([field, detail]) => {
+            const message = stringifyApiErrorDetail(detail as ApiErrorDetail);
+            return message ? `${field}: ${message}` : '';
+        })
+        .filter(Boolean)
+        .join(' ');
+};
+
+export const getUploadErrorMessage = (
+    error: unknown,
+    fallback = 'Upload failed'
+): string => {
+    if (axios.isAxiosError(error)) {
+        const message = stringifyApiErrorDetail(
+            error.response?.data as ApiErrorDetail
+        );
+        if (message) return message;
+    }
+
+    if (error instanceof Error && !axios.isAxiosError(error)) {
+        return error.message;
+    }
+
+    return fallback;
+};
+
+export const validateCampaignAttachmentFile = (file: File): string | null => {
+    if (file.size > CAMPAIGN_ATTACHMENT_MAX_FILE_SIZE_BYTES) {
+        return `File "${file.name}" is too large. Maximum size is 5MB.`;
+    }
+
+    const extension = file.name.includes('.')
+        ? `.${file.name.split('.').pop()?.toLowerCase()}`
+        : '';
+
+    if (
+        !CAMPAIGN_ATTACHMENT_ALLOWED_EXTENSIONS.includes(
+            extension as (typeof CAMPAIGN_ATTACHMENT_ALLOWED_EXTENSIONS)[number]
+        )
+    ) {
+        return `File "${file.name}" type is not allowed. Allowed file types: ${CAMPAIGN_ATTACHMENT_ALLOWED_TYPES_LABEL}.`;
+    }
+
+    return null;
+};
+
 /**
  * Upload a new attachment (Universal)
  */
@@ -101,7 +185,11 @@ export const uploadAttachment = async (
 
         return response.data;
     } catch (error) {
-        // Nếu lỗi do cấu hình server cần "multipart/form-data", thì fallback về cách cũ
+        if (!shouldRetryMultipartFallback(error)) {
+            return Promise.reject(error);
+        }
+
+        // Retry only for transport or multipart header compatibility errors.
         console.warn(
             'Upload without Content-Type failed, trying fallback...',
             error
@@ -147,13 +235,7 @@ export const uploadAttachments = async (
             });
             results.success.push(attachment);
         } catch (error: unknown) {
-            const axiosError = error as {
-                response?: { data?: { detail?: string; message?: string } };
-            };
-            const errorMessage =
-                axiosError?.response?.data?.detail ||
-                axiosError?.response?.data?.message ||
-                'Upload failed';
+            const errorMessage = getUploadErrorMessage(error);
             results.failed.push({ file, error: errorMessage });
             console.error(`Failed to upload ${file.name}:`, errorMessage);
         }

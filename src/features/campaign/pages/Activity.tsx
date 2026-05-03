@@ -21,17 +21,25 @@ import customParseFormat from 'dayjs/plugin/customParseFormat';
 
 import { getProvinceName } from '../../../config/vietnam-province';
 import { useUser } from '../../../context/UserContext';
-import { canManageCampaign, getUserRole } from '../../../lib/rbac';
+import { getUserRole } from '../../../lib/rbac';
 import apiClient from '../../../services/apiClient';
 import {
+    CAMPAIGN_ATTACHMENT_ACCEPT,
     deleteAttachment,
     formatFileSize,
     getAttachmentFileType,
     getFileIconType,
+    getUploadErrorMessage,
     listCampaignAttachments,
     uploadAttachment,
+    validateCampaignAttachmentFile,
     type Attachment,
 } from '../../../services/attachmentService';
+import {
+    CAMPAIGN_STATUS_TRANSITIONS,
+    transitionCampaignStatus,
+    type CampaignStatus,
+} from '../../../services/campaignService';
 import { getUserDisplayInfo } from '../../../services/userService';
 import { getUserAvatarInitial } from '../../../utils/userAvatar';
 
@@ -45,19 +53,17 @@ interface BackendCampaign {
     creator_gov_id: string;
     creator_id?: string; // User ID of the creator
     creator_name: string;
+    created_by?: {
+        id: string;
+        name: string;
+    };
     title: string;
     description: string;
     start_at: string;
     end_at: string;
     region_id: number;
     categories: 'community' | 'charity' | 'environment';
-    status:
-        | 'draft'
-        | 'published'
-        | 'in_progress'
-        | 'completed'
-        | 'cancelled'
-        | 'archived';
+    status: CampaignStatus;
     created_at: string;
     updated_at: string;
     activities_count?: number;
@@ -156,7 +162,7 @@ const getCampaignCategoryClassName = (cat: BackendCampaign['categories']) => {
     return 'orange';
 };
 
-// ---- Campaign status helpers (draft/published/...) ----
+// ---- Campaign status helpers (draft/published/completed/cancelled) ----
 const getCampaignStatusDisplay = (status: BackendCampaign['status']) => {
     const m: Record<BackendCampaign['status'], string> = {
         draft: 'Draft',
@@ -167,6 +173,28 @@ const getCampaignStatusDisplay = (status: BackendCampaign['status']) => {
         archived: 'Archived',
     };
     return m[status];
+};
+
+const formatApiErrorValue = (value: unknown): string | null => {
+    if (typeof value === 'string') return value;
+    if (Array.isArray(value)) {
+        const messages = value
+            .map((item) => formatApiErrorValue(item))
+            .filter((item): item is string => Boolean(item));
+        return messages.length > 0 ? messages.join(' ') : null;
+    }
+    if (value && typeof value === 'object') {
+        const messages = Object.values(value)
+            .map((item) => formatApiErrorValue(item))
+            .filter((item): item is string => Boolean(item));
+        return messages.length > 0 ? messages.join(' ') : null;
+    }
+    return null;
+};
+
+const getApiErrorMessage = (error: unknown, fallback: string): string => {
+    const data = (error as { response?: { data?: unknown } })?.response?.data;
+    return formatApiErrorValue(data) ?? fallback;
 };
 
 // ---- Activity category helpers (community_support/...) ----
@@ -215,7 +243,6 @@ const Activity: React.FC = () => {
     const { campaignId } = useParams<{ campaignId: string }>();
     const { user } = useUser();
     const userRole = getUserRole(user);
-    const canManageThisCampaign = canManageCampaign(userRole);
 
     // ===== Campaign detail =====
     const [campaignData, setCampaignData] = useState<CampaignDetail | null>(
@@ -223,6 +250,10 @@ const Activity: React.FC = () => {
     );
     const [campaignLoading, setCampaignLoading] = useState(true);
     const [campaignError, setCampaignError] = useState<string | null>(null);
+    const [campaignStatusError, setCampaignStatusError] = useState<
+        string | null
+    >(null);
+    const [campaignStatusUpdating, setCampaignStatusUpdating] = useState(false);
 
     // ===== Activities list (lazy loading) =====
     const [activities, setActivities] = useState<ActivityItem[]>([]);
@@ -306,7 +337,10 @@ const Activity: React.FC = () => {
                 const startDate = formatDateToDisplay(c.start_at);
                 const endDate = formatDateToDisplay(c.end_at);
 
-                const creatorName = c.creator_name || 'Unknown';
+                const creatorId =
+                    c.created_by?.id || c.creator_id || c.creator_gov_id;
+                const creatorName =
+                    c.created_by?.name || c.creator_name || 'Unknown';
                 const creatorAvatar = getUserAvatarInitial(creatorName);
 
                 // Category tag should be before Location tag
@@ -337,12 +371,12 @@ const Activity: React.FC = () => {
                         { name: locationName, className: 'lightBlue' },
                     ],
                     attachmentsCount: c.attachments_count ?? 0,
-                    creatorId: c.creator_id,
+                    creatorId,
                 });
 
                 // Fetch creator avatar info
-                if (c.creator_id) {
-                    getUserDisplayInfo(c.creator_id).then((info) => {
+                if (creatorId) {
+                    getUserDisplayInfo(creatorId).then((info) => {
                         setCampaignData((prev) =>
                             prev
                                 ? {
@@ -594,6 +628,43 @@ const Activity: React.FC = () => {
     const handleViewActivity = (activityId: string) =>
         navigate(`/campaign/${campaignId}/activity/${activityId}`);
 
+    const handleEditCampaign = () => {
+        if (!campaignId) return;
+        navigate(`/campaign/${campaignId}/edit`);
+    };
+
+    const canManageThisCampaign = Boolean(
+        userRole === 'admin' ||
+        (userRole === 'local_government' &&
+            campaignData?.creatorId &&
+            user?.id &&
+            String(campaignData.creatorId) === String(user.id))
+    );
+
+    const handleCampaignStatusChange = async (targetStatus: CampaignStatus) => {
+        if (!campaignData) return;
+
+        try {
+            setCampaignStatusUpdating(true);
+            setCampaignStatusError(null);
+            const updated = await transitionCampaignStatus(
+                campaignData.id,
+                targetStatus
+            );
+            setCampaignData((prev) =>
+                prev && updated.status
+                    ? { ...prev, status: updated.status }
+                    : prev
+            );
+        } catch (e) {
+            setCampaignStatusError(
+                getApiErrorMessage(e, 'Failed to update campaign status.')
+            );
+        } finally {
+            setCampaignStatusUpdating(false);
+        }
+    };
+
     const handleCreateActivity = () => {
         if (!canManageThisCampaign) {
             setError('Only local government users can create activities.');
@@ -663,32 +734,14 @@ const Activity: React.FC = () => {
             return;
         }
 
-        const maxFileSize = 50 * 1024 * 1024; // 50MB
-        const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/gif',
-            'application/pdf',
-            'application/msword',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/vnd.ms-excel',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ];
-
         setUploadingFiles(true);
         setUploadError(null);
 
         try {
             for (const file of Array.from(files)) {
-                if (file.size > maxFileSize) {
-                    setUploadError(
-                        `File "${file.name}" is too large. Maximum size is 50MB.`
-                    );
-                    continue;
-                }
-
-                if (!allowedTypes.includes(file.type)) {
-                    setUploadError(`File type "${file.type}" is not allowed.`);
+                const validationError = validateCampaignAttachmentFile(file);
+                if (validationError) {
+                    setUploadError(validationError);
                     continue;
                 }
 
@@ -703,13 +756,8 @@ const Activity: React.FC = () => {
             await fetchAttachments();
         } catch (err: unknown) {
             console.error('Upload failed:', err);
-            const axiosError = err as {
-                response?: { data?: { detail?: string; message?: string } };
-            };
             setUploadError(
-                axiosError?.response?.data?.detail ||
-                    axiosError?.response?.data?.message ||
-                    'Failed to upload file.'
+                getUploadErrorMessage(err, 'Failed to upload file.')
             );
         } finally {
             setUploadingFiles(false);
@@ -861,6 +909,15 @@ const Activity: React.FC = () => {
                             <h2 className={styles.sectionTitle}>
                                 Campaign Details
                             </h2>
+                            {canManageThisCampaign && (
+                                <button
+                                    type="button"
+                                    className={styles.editCampaignBtn}
+                                    onClick={handleEditCampaign}
+                                >
+                                    Edit Campaign
+                                </button>
+                            )}
                         </div>
 
                         {/* Tags: Category FIRST then Location */}
@@ -890,6 +947,38 @@ const Activity: React.FC = () => {
                             >
                                 {getCampaignStatusDisplay(campaignData.status)}
                             </span>
+                            {canManageThisCampaign &&
+                                CAMPAIGN_STATUS_TRANSITIONS[campaignData.status]
+                                    .length > 0 && (
+                                    <div className={styles.statusActions}>
+                                        {CAMPAIGN_STATUS_TRANSITIONS[
+                                            campaignData.status
+                                        ].map((status) => (
+                                            <button
+                                                key={status}
+                                                type="button"
+                                                className={`${styles.statusActionBtn} ${styles[`statusAction_${status}`] ?? ''}`}
+                                                disabled={
+                                                    campaignStatusUpdating
+                                                }
+                                                onClick={() =>
+                                                    handleCampaignStatusChange(
+                                                        status
+                                                    )
+                                                }
+                                            >
+                                                {campaignStatusUpdating
+                                                    ? 'Updating...'
+                                                    : `Mark ${getCampaignStatusDisplay(status)}`}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            {campaignStatusError && (
+                                <div className={styles.statusError}>
+                                    {campaignStatusError}
+                                </div>
+                            )}
                         </div>
 
                         <div className={styles.statItem}>
@@ -1363,7 +1452,7 @@ const Activity: React.FC = () => {
                                         ref={fileInputRef}
                                         onChange={handleFileUpload}
                                         multiple
-                                        accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx"
+                                        accept={CAMPAIGN_ATTACHMENT_ACCEPT}
                                         style={{ display: 'none' }}
                                         id="campaign-attachment-upload"
                                     />

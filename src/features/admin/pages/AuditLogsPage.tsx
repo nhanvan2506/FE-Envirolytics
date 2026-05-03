@@ -40,13 +40,30 @@ import styles from './AuditLogsPage.module.css';
 
 const PAGE_SIZE_OPTIONS = [20, 50, 100] as const;
 const COPY_FEEDBACK_TIMEOUT = 1600;
+const DATE_RANGE_REQUIRED_MESSAGE =
+    'Select both start and end date before loading audit logs.';
 
-const DEFAULT_FILTERS: AuditLogFilters = {
-    actorQuery: '',
-    actionQuery: '',
-    serviceName: 'all',
-    createdFrom: '',
-    createdTo: '',
+const formatDateTimeLocalInput = (date: Date): string => {
+    const pad = (value: number): string => value.toString().padStart(2, '0');
+
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+        date.getDate()
+    )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const createDefaultFilters = (): AuditLogFilters => {
+    const createdTo = new Date();
+    const createdFrom = new Date(createdTo);
+    createdFrom.setDate(createdFrom.getDate() - 7);
+
+    return {
+        actorQuery: '',
+        actionQuery: '',
+        serviceName: 'all',
+        createdFrom: formatDateTimeLocalInput(createdFrom),
+        createdTo: formatDateTimeLocalInput(createdTo),
+        dateRangeMode: 'latest',
+    };
 };
 
 interface ActionTypeOption {
@@ -83,6 +100,38 @@ const toTitleCase = (value: string): string => {
         .join(' ');
 };
 
+const hasRequiredDateRange = (filters: AuditLogFilters): boolean => {
+    return Boolean(filters.createdFrom && filters.createdTo);
+};
+
+const refreshLatestDateRange = (filters: AuditLogFilters): AuditLogFilters => {
+    if (filters.dateRangeMode !== 'latest') {
+        return filters;
+    }
+
+    const createdTo = new Date();
+    const currentCreatedFromTime = new Date(filters.createdFrom).getTime();
+    const currentCreatedToTime = new Date(filters.createdTo).getTime();
+
+    if (
+        !Number.isFinite(currentCreatedFromTime) ||
+        !Number.isFinite(currentCreatedToTime) ||
+        currentCreatedToTime <= currentCreatedFromTime
+    ) {
+        return createDefaultFilters();
+    }
+
+    const createdFrom = new Date(
+        createdTo.getTime() - (currentCreatedToTime - currentCreatedFromTime)
+    );
+
+    return {
+        ...filters,
+        createdFrom: formatDateTimeLocalInput(createdFrom),
+        createdTo: formatDateTimeLocalInput(createdTo),
+    };
+};
+
 const formatServiceFailureMessage = (services: AuditServiceName[]): string => {
     if (services.length === 0) {
         return '';
@@ -107,18 +156,6 @@ const formatIssueMessage = (issue: AuditLogIssue): string => {
         : '';
 
     return `${servicePrefix}${issueCode}: ${issue.message}`;
-};
-
-const truncateValue = (value: string | null, fallback: string): string => {
-    if (!value) {
-        return fallback;
-    }
-
-    if (value.length <= 16) {
-        return value;
-    }
-
-    return `${value.slice(0, 8)}...${value.slice(-6)}`;
 };
 
 const createDefaultSummary = (): AdminLogsSummary => ({
@@ -167,6 +204,10 @@ const getActorEmail = (
     record: CentralizedAuditLog,
     userDirectory: UserDirectory
 ): string | null => {
+    if (record.actor_email) {
+        return record.actor_email;
+    }
+
     if (!record.actor_id) {
         return null;
     }
@@ -178,6 +219,14 @@ const getTargetEmail = (
     record: CentralizedAuditLog,
     userDirectory: UserDirectory
 ): string | null => {
+    if (record.target_entity !== 'User') {
+        return null;
+    }
+
+    if (record.target_email) {
+        return record.target_email;
+    }
+
     if (!record.target_id) {
         return null;
     }
@@ -194,19 +243,49 @@ const getIdentityPrimaryText = (record: AuditRecordIdentity): string => {
         return 'System';
     }
 
-    return 'Email unavailable';
+    return 'Unknown user';
 };
 
 const getTargetPrimaryText = (record: AuditRecordIdentity): string => {
-    if (record.targetEmail) {
-        return record.targetEmail;
-    }
-
     if (!record.target_id) {
         return 'N/A';
     }
 
-    return truncateValue(record.target_id, 'N/A');
+    if (record.target_entity === 'User') {
+        return record.targetEmail ?? 'Unknown user';
+    }
+
+    if (record.target_entity === 'UserSession') {
+        return 'User session';
+    }
+
+    if (record.target_entity === 'Agency') {
+        return 'Agency';
+    }
+
+    return toTitleCase(record.target_entity || 'Target');
+};
+
+const getTargetIdText = (record: AuditRecordIdentity): string => {
+    if (!record.target_id) {
+        return 'No target';
+    }
+
+    if (record.target_entity === 'UserSession') {
+        return `Session ID: ${record.target_id}`;
+    }
+
+    if (record.target_entity === 'Agency') {
+        return `Agency ID: ${record.target_id}`;
+    }
+
+    if (record.target_entity === 'User') {
+        return `User ID: ${record.target_id}`;
+    }
+
+    return `${toTitleCase(record.target_entity || 'Target')} ID: ${
+        record.target_id
+    }`;
 };
 
 const getActionFilterLabel = (
@@ -258,10 +337,13 @@ const copyTextToClipboard = async (value: string): Promise<boolean> => {
 };
 
 const AuditLogsPage: React.FC = () => {
-    const [draftFilters, setDraftFilters] =
-        useState<AuditLogFilters>(DEFAULT_FILTERS);
-    const [appliedFilters, setAppliedFilters] =
-        useState<AuditLogFilters>(DEFAULT_FILTERS);
+    const defaultFiltersRef = useRef<AuditLogFilters>(createDefaultFilters());
+    const [draftFilters, setDraftFilters] = useState<AuditLogFilters>(
+        defaultFiltersRef.current
+    );
+    const [appliedFilters, setAppliedFilters] = useState<AuditLogFilters>(
+        defaultFiltersRef.current
+    );
     const [draftActionCodes, setDraftActionCodes] = useState<string[]>([]);
     const [appliedActionCodes, setAppliedActionCodes] = useState<string[]>([]);
     const [records, setRecords] = useState<CentralizedAuditLog[]>([]);
@@ -272,13 +354,16 @@ const AuditLogsPage: React.FC = () => {
     const [unavailableServices, setUnavailableServices] = useState<
         AuditServiceName[]
     >([]);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [validationError, setValidationError] = useState<string | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState<number>(PAGE_SIZE_OPTIONS[0]);
     const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
     const [copiedActorRecordId, setCopiedActorRecordId] = useState<
+        string | null
+    >(null);
+    const [copiedTargetRecordId, setCopiedTargetRecordId] = useState<
         string | null
     >(null);
     const [isActionMenuOpen, setIsActionMenuOpen] = useState(false);
@@ -332,6 +417,15 @@ const AuditLogsPage: React.FC = () => {
     }, []);
 
     useEffect(() => {
+        if (!hasRequiredDateRange(appliedFilters)) {
+            setLoading(false);
+            setError(null);
+            setRecords([]);
+            setSummary(createDefaultSummary());
+            setUnavailableServices([]);
+            return;
+        }
+
         void loadAuditLogs(appliedFilters);
     }, [appliedFilters, loadAuditLogs]);
 
@@ -449,6 +543,10 @@ const AuditLogsPage: React.FC = () => {
         setDraftFilters((previousFilters) => ({
             ...previousFilters,
             [name]: value,
+            dateRangeMode:
+                name === 'createdFrom' || name === 'createdTo'
+                    ? 'custom'
+                    : previousFilters.dateRangeMode,
         }));
     };
 
@@ -465,11 +563,14 @@ const AuditLogsPage: React.FC = () => {
     const handleApplyFilters = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
 
+        if (!hasRequiredDateRange(draftFilters)) {
+            setValidationError(DATE_RANGE_REQUIRED_MESSAGE);
+            return;
+        }
+
         if (
-            draftFilters.createdFrom &&
-            draftFilters.createdTo &&
             new Date(draftFilters.createdFrom).getTime() >
-                new Date(draftFilters.createdTo).getTime()
+            new Date(draftFilters.createdTo).getTime()
         ) {
             setValidationError(
                 'The start date must be earlier than the end date.'
@@ -481,9 +582,12 @@ const AuditLogsPage: React.FC = () => {
             availableActionOptions.map((option) => option.code)
         );
 
+        const nextAppliedFilters = refreshLatestDateRange(draftFilters);
+
         setValidationError(null);
         setCurrentPage(1);
-        setAppliedFilters(draftFilters);
+        setDraftFilters(nextAppliedFilters);
+        setAppliedFilters(nextAppliedFilters);
         setAppliedActionCodes(
             draftActionCodes.filter((code) => validActionCodes.has(code))
         );
@@ -491,8 +595,11 @@ const AuditLogsPage: React.FC = () => {
     };
 
     const handleResetFilters = () => {
-        setDraftFilters(DEFAULT_FILTERS);
-        setAppliedFilters(DEFAULT_FILTERS);
+        const defaultFilters = createDefaultFilters();
+
+        defaultFiltersRef.current = defaultFilters;
+        setDraftFilters(defaultFilters);
+        setAppliedFilters(defaultFilters);
         setDraftActionCodes([]);
         setAppliedActionCodes([]);
         setValidationError(null);
@@ -501,25 +608,45 @@ const AuditLogsPage: React.FC = () => {
     };
 
     const handleRefresh = async () => {
-        await loadAuditLogs(appliedFilters);
-    };
-
-    const handleCopyActorId = async (
-        actorId: string | null,
-        recordId: string
-    ) => {
-        if (!actorId) {
+        if (!hasRequiredDateRange(appliedFilters)) {
+            setValidationError(DATE_RANGE_REQUIRED_MESSAGE);
             return;
         }
 
-        const copied = await copyTextToClipboard(actorId);
+        const nextAppliedFilters = refreshLatestDateRange(appliedFilters);
+
+        setValidationError(null);
+
+        if (nextAppliedFilters.dateRangeMode === 'latest') {
+            setDraftFilters((previousFilters) =>
+                previousFilters.dateRangeMode === 'latest'
+                    ? nextAppliedFilters
+                    : previousFilters
+            );
+            setAppliedFilters(nextAppliedFilters);
+            return;
+        }
+
+        await loadAuditLogs(nextAppliedFilters);
+    };
+
+    const handleCopyRecordId = async (
+        value: string | null,
+        recordId: string,
+        setCopiedRecordId: React.Dispatch<React.SetStateAction<string | null>>
+    ) => {
+        if (!value) {
+            return;
+        }
+
+        const copied = await copyTextToClipboard(value);
         if (!copied) {
             return;
         }
 
-        setCopiedActorRecordId(recordId);
+        setCopiedRecordId(recordId);
         window.setTimeout(() => {
-            setCopiedActorRecordId((previousRecordId) =>
+            setCopiedRecordId((previousRecordId) =>
                 previousRecordId === recordId ? null : previousRecordId
             );
         }, COPY_FEEDBACK_TIMEOUT);
@@ -538,6 +665,7 @@ const AuditLogsPage: React.FC = () => {
     const serviceFailureMessage = formatServiceFailureMessage(
         relevantUnavailableServices
     );
+    const isDateRangeReady = hasRequiredDateRange(appliedFilters);
     const requestedServiceCount =
         appliedFilters.serviceName === 'all'
             ? AUDIT_SERVICE_OPTIONS.length - 1
@@ -650,7 +778,7 @@ const AuditLogsPage: React.FC = () => {
                             <p className={styles.filterDescription}>
                                 Filter aggregated AUTH audit records by
                                 identity, service, action type, and a custom
-                                time window.
+                                time window. Reset returns to latest 7 days.
                             </p>
                         </div>
                     </div>
@@ -863,13 +991,24 @@ const AuditLogsPage: React.FC = () => {
                     </label>
                 </div>
 
-                {(validationError ||
+                {(!isDateRangeReady ||
+                    validationError ||
                     error ||
                     serviceFailureMessage ||
                     dependencyWarning ||
                     summaryIssues.errors.length > 0 ||
                     summaryIssues.warnings.length > 0) && (
                     <div className={styles.messageStack}>
+                        {!isDateRangeReady && !validationError && (
+                            <div className={styles.warningBanner}>
+                                <FiAlertCircle />
+                                <span>
+                                    Choose a start and end date, then apply
+                                    filters to load audit logs.
+                                </span>
+                            </div>
+                        )}
+
                         {validationError && (
                             <div className={styles.errorBanner}>
                                 <FiAlertCircle />
@@ -959,7 +1098,9 @@ const AuditLogsPage: React.FC = () => {
                     </label>
                 </div>
 
-                <div className={styles.summaryGrid}>
+                <div
+                    className={`${styles.summaryGrid} ${styles.timelineSummaryGrid}`}
+                >
                     <div className={styles.summaryCard}>
                         <div className={styles.summaryIcon}>
                             <FiShield />
@@ -1015,7 +1156,17 @@ const AuditLogsPage: React.FC = () => {
                     </div>
                 </div>
 
-                {loading ? (
+                {!isDateRangeReady ? (
+                    <div className={styles.stateCard}>
+                        <FiCalendar className={styles.stateIcon} />
+                        <h3>Select a date range</h3>
+                        <p>
+                            Audit logs require both start and end date. Enter a
+                            time window above and apply filters to load the
+                            timeline.
+                        </p>
+                    </div>
+                ) : loading ? (
                     <div className={styles.stateCard}>
                         <div className={styles.loadingSpinner} />
                         <p>Loading audit logs...</p>
@@ -1040,7 +1191,7 @@ const AuditLogsPage: React.FC = () => {
                                         <th>User</th>
                                         <th>Action</th>
                                         <th>Target Entity</th>
-                                        <th>Target ID</th>
+                                        <th>Target</th>
                                         <th>IP Address</th>
                                         <th>Payload</th>
                                     </tr>
@@ -1051,8 +1202,12 @@ const AuditLogsPage: React.FC = () => {
                                             getIdentityPrimaryText(record);
                                         const targetPrimary =
                                             getTargetPrimaryText(record);
-                                        const idCopied =
+                                        const targetIdText =
+                                            getTargetIdText(record);
+                                        const actorIdCopied =
                                             copiedActorRecordId === record.id;
+                                        const targetIdCopied =
+                                            copiedTargetRecordId === record.id;
 
                                         return (
                                             <tr
@@ -1108,9 +1263,10 @@ const AuditLogsPage: React.FC = () => {
                                                                     styles.identitySecondaryButton
                                                                 }
                                                                 onClick={() => {
-                                                                    void handleCopyActorId(
+                                                                    void handleCopyRecordId(
                                                                         record.actor_id,
-                                                                        record.id
+                                                                        record.id,
+                                                                        setCopiedActorRecordId
                                                                     );
                                                                 }}
                                                                 title={
@@ -1119,7 +1275,7 @@ const AuditLogsPage: React.FC = () => {
                                                             >
                                                                 <FiCopy />
                                                                 <span>
-                                                                    {idCopied
+                                                                    {actorIdCopied
                                                                         ? 'Copied actor id'
                                                                         : record.actor_id}
                                                                 </span>
@@ -1172,25 +1328,35 @@ const AuditLogsPage: React.FC = () => {
                                                             }
                                                             title={
                                                                 record.targetEmail ??
-                                                                record.target_id ??
-                                                                'N/A'
+                                                                targetIdText
                                                             }
                                                         >
                                                             {targetPrimary}
                                                         </div>
                                                         {record.target_id ? (
-                                                            <span
+                                                            <button
+                                                                type="button"
                                                                 className={
-                                                                    styles.identitySecondaryText
+                                                                    styles.identitySecondaryButton
                                                                 }
+                                                                onClick={() => {
+                                                                    void handleCopyRecordId(
+                                                                        record.target_id,
+                                                                        record.id,
+                                                                        setCopiedTargetRecordId
+                                                                    );
+                                                                }}
                                                                 title={
                                                                     record.target_id
                                                                 }
                                                             >
-                                                                {
-                                                                    record.target_id
-                                                                }
-                                                            </span>
+                                                                <FiCopy />
+                                                                <span>
+                                                                    {targetIdCopied
+                                                                        ? 'Copied target id'
+                                                                        : targetIdText}
+                                                                </span>
+                                                            </button>
                                                         ) : (
                                                             <span
                                                                 className={

@@ -52,7 +52,6 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
                     path: '/simulation',
                     icon: monitor,
                 },
-                { label: 'Reporting', path: '/reporting', icon: systemlog },
             ],
         },
         {

@@ -10,9 +10,11 @@ export interface AuditLogApiRecord {
     id: string;
     service_name?: string | null;
     actor_id?: string | null;
+    actor_email?: string | null;
     action_code: string;
     target_entity: string;
     target_id?: string | null;
+    target_email?: string | null;
     changes_json?: Record<string, unknown> | null;
     ip_address?: string | null;
     created_at: string;
@@ -78,10 +80,12 @@ export interface CentralizedAuditLog {
     original_service_name: string;
     actor_id: string | null;
     actorLabel: string;
+    actor_email: string | null;
     action_code: string;
     actionLabel: string;
     target_entity: string;
     target_id: string | null;
+    target_email: string | null;
     changes_json: Record<string, unknown>;
     payloadSummary: string;
     ip_address: string | null;
@@ -90,12 +94,15 @@ export interface CentralizedAuditLog {
     serviceLabel: string;
 }
 
+export type AuditLogDateRangeMode = 'latest' | 'custom';
+
 export interface AuditLogFilters {
     actorQuery: string;
     actionQuery: string;
     serviceName: AuditServiceFilterValue;
     createdFrom: string;
     createdTo: string;
+    dateRangeMode: AuditLogDateRangeMode;
 }
 
 export interface FetchCentralizedAuditLogsResult {

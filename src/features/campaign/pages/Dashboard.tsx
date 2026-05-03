@@ -386,6 +386,10 @@ const Dashboard: React.FC = () => {
         navigate('/campaign/create');
     };
 
+    const handleEditCampaign = (id: string) => {
+        navigate(`/campaign/${id}/edit`);
+    };
+
     const handleRetry = () => {
         authBlockedRef.current = false;
         attemptsRef.current = 0;
@@ -675,6 +679,16 @@ const Dashboard: React.FC = () => {
                                 </div>
 
                                 <div className={styles.campaignActions}>
+                                    {canCreateCampaign && (
+                                        <button
+                                            className={styles.viewActivityBtn}
+                                            onClick={() =>
+                                                handleEditCampaign(campaign.id)
+                                            }
+                                        >
+                                            Edit
+                                        </button>
+                                    )}
                                     <button
                                         className={styles.viewActivityBtn}
                                         onClick={() =>

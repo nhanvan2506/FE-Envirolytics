@@ -43,10 +43,14 @@
 
 .campaignInfoTitleSection {
     flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
 }
 
 .campaignInfoTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 20px;
     font-weight: 600;
     color: #000000;
@@ -59,7 +63,7 @@
     gap: 8px;
     font-size: 13px;
     color: #505050;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .campaignInfoTags {
@@ -76,7 +80,7 @@
 }
 
 .sectionTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #000000;
@@ -84,7 +88,7 @@
 }
 
 .campaignDescriptionText {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     line-height: 1.6;
     color: #505050;
@@ -93,48 +97,80 @@
 
 .campaignStats {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
 }
 
 .statItem {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 12px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 6px;
+    min-height: 92px;
+    padding: 16px 18px;
     background: #ffffff;
-    border-radius: 8px;
+    border-radius: 12px;
     border: 1px solid #e8e8e8;
 }
 
-/*.statLabel {
-    font-family: "Poppins", sans-serif;
+.statLabel {
+    font-family: 'Poppins', sans-serif;
     font-size: 11px;
     font-weight: 600;
-    color: #0f6045;
-    background: #d8ffdd;
-    padding: 4px 8px;
-    border-radius: 4px;
-    width: fit-content;
-    white-space: nowrap;
-}*/
-.statLabel {
-    font-family: "Poppins", sans-serif;
-    font-size: 11px;
-    font-weight: 500;
-    color: #6b7280; /* Màu xám trung tính, dễ nhìn */
-    background: transparent; /* Bỏ nền xanh cũ đi */
+    line-height: 1.25;
+    color: #909090;
     padding: 0;
-    margin-bottom: 4px; /* Tạo khoảng cách với badge */
-    text-transform: uppercase; /* Viết hoa cho ra dáng tiêu đề */
-    letter-spacing: 0.5px;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
 }
 
 .statValue {
-    font-family: "Poppins", sans-serif;
-    font-size: 14px;
+    display: block;
+    max-width: 100%;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
     font-weight: 600;
+    line-height: 1.3;
     color: #000000;
+    overflow-wrap: anywhere;
+}
+
+.editCampaignBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: 8px 18px;
+    background: #1b7b4f;
+    color: #ffffff;
+    border: 1px solid #1b7b4f;
+    border-radius: 999px;
+    box-shadow: 0 2px 6px rgba(27, 123, 79, 0.18);
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.editCampaignBtn:hover {
+    background: #155a3a;
+    border-color: #155a3a;
+    box-shadow: 0 6px 14px rgba(27, 123, 79, 0.2);
+    transform: translateY(-1px);
+}
+
+.editCampaignBtn:focus-visible {
+    outline: 3px solid rgba(27, 123, 79, 0.18);
+    outline-offset: 2px;
 }
 
 /* Base Badge Style */
@@ -146,7 +182,7 @@
     border-radius: 20px; /* Bo tròn kiểu viên thuốc (Pill) */
     font-size: 13px;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     border: 1px solid transparent;
     width: fit-content;
     transition: all 0.2s ease;
@@ -161,7 +197,7 @@
     border-radius: 20px;
     font-size: 12px;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     border: 1px solid transparent;
     width: fit-content;
 
@@ -171,7 +207,7 @@
 }
 
 .statusBadge::before {
-    content: "";
+    content: '';
     display: block;
     width: 6px;
     height: 6px;
@@ -230,6 +266,119 @@
     border-color: #e9d5ff;
 }
 
+.statusActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.statusActionBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #d7e6dd;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #1b7b4f;
+    box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    cursor: pointer;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+    white-space: nowrap;
+}
+
+.statusActionBtn:hover:not(:disabled) {
+    background: #eef8f2;
+    border-color: #9fd0b5;
+    box-shadow: 0 4px 10px rgba(27, 123, 79, 0.14);
+    transform: translateY(-1px);
+}
+
+.statusActionBtn:focus-visible {
+    outline: 3px solid rgba(27, 123, 79, 0.18);
+    outline-offset: 2px;
+}
+
+.statusActionBtn:disabled {
+    background: #f3f4f6;
+    border-color: #e5e7eb;
+    color: #9ca3af;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 1;
+    transform: none;
+}
+
+.statusAction_in_progress {
+    border-color: #fed7aa;
+    color: #c2410c;
+}
+
+.statusAction_in_progress:hover:not(:disabled) {
+    background: #fff7ed;
+    border-color: #fdba74;
+    box-shadow: 0 4px 10px rgba(234, 88, 12, 0.14);
+}
+
+.statusAction_completed {
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+
+.statusAction_completed:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.14);
+}
+
+.statusAction_cancelled {
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+.statusAction_cancelled:hover:not(:disabled) {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.14);
+}
+
+.statusAction_archived {
+    border-color: #ddd6fe;
+    color: #6d28d9;
+}
+
+.statusAction_archived:hover:not(:disabled) {
+    background: #f5f3ff;
+    border-color: #c4b5fd;
+    box-shadow: 0 4px 10px rgba(124, 58, 237, 0.14);
+}
+
+.statusError {
+    width: fit-content;
+    max-width: 100%;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
 .campaignAttachmentsSection {
     display: flex;
     flex-direction: column;
@@ -271,14 +420,14 @@
 }
 
 .attachmentName {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     font-weight: 600;
     color: #000000;
 }
 
 .attachmentMeta {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 11px;
     color: #909090;
 }
@@ -298,7 +447,7 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
     flex-shrink: 0;
@@ -336,7 +485,7 @@
     font-weight: 600;
     cursor: pointer;
     transition: background 0.3s ease;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .backBtn:hover {
@@ -344,7 +493,7 @@
 }
 
 .headerTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 32px;
     font-weight: 600;
     color: #000000;
@@ -392,7 +541,7 @@
 .dateInputGroup span {
     color: #909090;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     user-select: none;
 }
 
@@ -418,7 +567,7 @@
     border: none;
     outline: none;
     flex: 1;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     color: #333333;
     background: transparent;
@@ -442,7 +591,7 @@
     transition: background 0.3s ease;
     font-weight: 600;
     font-size: 12px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     flex-shrink: 0;
 }
 
@@ -473,7 +622,7 @@
 }
 
 .filterLabel {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     font-weight: 500;
     color: #505050;
@@ -487,7 +636,7 @@
     border: 1px solid #d0d0d0;
     border-radius: 8px;
     font-size: 12px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     color: #333333;
     font-weight: 500;
@@ -511,7 +660,7 @@
     border: 1px solid #d0d0d0;
     border-radius: 8px;
     font-size: 12px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     color: #333333;
     font-weight: 500;
@@ -531,7 +680,7 @@
     border-radius: 12px;
     font-size: 11px;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     border: 1px solid #e0e0e0;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -594,7 +743,7 @@
     font-size: 12px;
     font-weight: 600;
     color: #505050;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     white-space: nowrap;
 }
 
@@ -623,7 +772,7 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -666,7 +815,7 @@
 }
 
 .campaignTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 500;
     color: #333333;
@@ -686,7 +835,7 @@
 }
 
 .activityTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 15px;
     font-weight: 600;
     color: #000000;
@@ -699,7 +848,7 @@
     gap: 8px;
     font-size: 12px;
     color: #505050;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .creatorAvatar {
@@ -740,7 +889,7 @@
 }
 
 .detailLabel {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #0f6045;
@@ -753,7 +902,7 @@
 }
 
 .detailValue {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     font-weight: 500;
     color: #333333;
@@ -768,7 +917,7 @@
 }
 
 .activityDescription {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     line-height: 1.5;
     color: #505050;
@@ -791,7 +940,7 @@
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -860,6 +1009,14 @@
         padding: 16px;
     }
 
+    .statusActions {
+        width: 100%;
+    }
+
+    .statusActionBtn {
+        flex: 1 1 150px;
+    }
+
     .activityCardHeader {
         flex-direction: column;
     }
@@ -912,7 +1069,7 @@
     color: #505050;
     font-size: 14px;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: all 0.3s ease;
 }

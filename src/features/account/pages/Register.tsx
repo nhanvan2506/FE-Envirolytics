@@ -1,11 +1,9 @@
 import { Eye, EyeOff } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import full_logo from '../../../assets/full_logo.png';
 import { VIETNAM_PROVINCES } from '../../../config/vietnam-province';
-import { listAgencies } from '../../../services/agenciesService';
 import apiClient from '../../../services/apiClient';
-import { getAgencyPhoneValue, type Agency } from '../../../types/agency';
 import {
     getFirstFieldError,
     parseBackendValidation,
@@ -26,7 +24,6 @@ type RegisterFormState = {
     email: string;
     password: string;
     confirmPassword: string;
-    agency: string;
     phone: string;
     region_id: string;
 };
@@ -38,7 +35,6 @@ const INITIAL_FORM_DATA: RegisterFormState = {
     email: '',
     password: '',
     confirmPassword: '',
-    agency: '',
     phone: '',
     region_id: '',
 };
@@ -67,7 +63,6 @@ export default function Register() {
 
     const [formData, setFormData] =
         useState<RegisterFormState>(INITIAL_FORM_DATA);
-    const [agencies, setAgencies] = useState<Agency[]>([]);
     const [termsAccepted, setTermsAccepted] = useState(false);
     const [termsError, setTermsError] = useState('');
     const [error, setError] = useState('');
@@ -76,33 +71,6 @@ export default function Register() {
     const [confirmPasswordTouched, setConfirmPasswordTouched] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-    useEffect(() => {
-        let isMounted = true;
-
-        const loadAgencies = async () => {
-            try {
-                const availableAgencies = await listAgencies();
-                if (isMounted) {
-                    setAgencies(availableAgencies);
-                }
-            } catch (loadError) {
-                console.error(
-                    'Failed to load agencies for registration:',
-                    loadError
-                );
-                if (isMounted) {
-                    setAgencies([]);
-                }
-            }
-        };
-
-        void loadAgencies();
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
 
     const clearFieldError = (fieldName: string) => {
         setFieldErrors((previousErrors) => {
@@ -241,17 +209,6 @@ export default function Register() {
             [fieldName]: value,
         };
 
-        if (fieldName === 'agency') {
-            const selectedAgency = agencies.find(
-                (agency) => agency.id === value
-            );
-            const agencyPhone = getAgencyPhoneValue(selectedAgency);
-
-            if (agencyPhone) {
-                nextFormData.phone = agencyPhone;
-            }
-        }
-
         setFormData(nextFormData);
 
         if (fieldErrors[fieldName]) {
@@ -305,7 +262,6 @@ export default function Register() {
                 first_name: formData.first_name.trim(),
                 last_name: formData.last_name.trim(),
                 phone: formData.phone.trim(),
-                ...(formData.agency ? { agency: formData.agency } : {}),
                 region_id: Number(formData.region_id),
             });
 
@@ -478,35 +434,6 @@ export default function Register() {
                                         </div>
                                     </div>
                                 )}
-                            </div>
-
-                            <div className="text-field">
-                                <label
-                                    className="register-label"
-                                    htmlFor="register-agency"
-                                >
-                                    Agency
-                                </label>
-                                <select
-                                    id="register-agency"
-                                    name="agency"
-                                    className="text-field-input"
-                                    value={formData.agency}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                >
-                                    <option value="">
-                                        Select an agency (optional)
-                                    </option>
-                                    {agencies.map((agency) => (
-                                        <option
-                                            key={agency.id}
-                                            value={agency.id}
-                                        >
-                                            {agency.name}
-                                        </option>
-                                    ))}
-                                </select>
                             </div>
 
                             <div className="text-field">

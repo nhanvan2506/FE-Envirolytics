@@ -15,11 +15,22 @@ export const getUserAvatarInitial = (
               DEFAULT_AVATAR_FALLBACK_INITIAL;
 };
 
+const SAFE_IMAGE_EXTENSION_RE = /\.(avif|bmp|gif|ico|jpe?g|png|webp)(\?|#|$)/i;
+const SAFE_AUTH_AVATAR_ENDPOINT_RE =
+    /^(?:https?:\/\/[^/]+)?\/api\/auth\/users\/(?:me|[0-9a-f-]{36})\/avatar\/(?:\?|#|$)/i;
+
 export const normalizeAvatarSource = (value?: string | null): string | null => {
     if (typeof value !== 'string') {
         return null;
     }
 
     const normalizedValue = value.trim();
-    return normalizedValue.length > 0 ? normalizedValue : null;
+    if (
+        !normalizedValue ||
+        (!SAFE_IMAGE_EXTENSION_RE.test(normalizedValue) &&
+            !SAFE_AUTH_AVATAR_ENDPOINT_RE.test(normalizedValue))
+    ) {
+        return null;
+    }
+    return normalizedValue;
 };

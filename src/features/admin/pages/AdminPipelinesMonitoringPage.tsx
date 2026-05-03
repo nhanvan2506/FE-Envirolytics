@@ -23,8 +23,9 @@ import {
     getStatusTone,
     type AdminStatusTone,
 } from './adminDashboardPageUtils';
+import { hasMonitoredActivitySemantics } from './adminPipelineMonitoringUtils';
 
-type PipelineFilter = 'all' | 'stale' | 'healthy';
+type PipelineFilter = 'all' | 'degraded' | 'healthy';
 
 const calculateQualityScore = (
     pipelines: AdminDashboardPipelineEntry[]
@@ -135,36 +136,30 @@ const AdminPipelinesMonitoringPage: React.FC = () => {
     }, [summary]);
 
     const filterCounts = useMemo(() => {
-        const staleCount = orderedPipelines.filter(
-            (pipeline) =>
-                pipeline.data_freshness.is_stale === true ||
-                getStatusTone(pipeline.data_freshness.status) !== 'healthy'
+        const degradedCount = orderedPipelines.filter(
+            (pipeline) => getStatusTone(pipeline.status) !== 'healthy'
         ).length;
         const healthyCount = orderedPipelines.filter(
-            (pipeline) =>
-                getStatusTone(pipeline.data_freshness.status) === 'healthy'
+            (pipeline) => getStatusTone(pipeline.status) === 'healthy'
         ).length;
 
         return {
             all: orderedPipelines.length,
-            stale: staleCount,
+            degraded: degradedCount,
             healthy: healthyCount,
         };
     }, [orderedPipelines]);
 
     const filteredPipelines = useMemo(() => {
         return orderedPipelines.filter((pipeline) => {
-            const tone = getStatusTone(pipeline.data_freshness.status);
+            const tone = getStatusTone(pipeline.status);
 
             if (pipelineFilter === 'healthy') {
                 return tone === 'healthy';
             }
 
-            if (pipelineFilter === 'stale') {
-                return (
-                    pipeline.data_freshness.is_stale === true ||
-                    tone !== 'healthy'
-                );
+            if (pipelineFilter === 'degraded') {
+                return tone !== 'healthy';
             }
 
             return true;
@@ -182,9 +177,11 @@ const AdminPipelinesMonitoringPage: React.FC = () => {
             }>;
         }
 
-        const freshPipelineCount = orderedPipelines.filter(
-            (pipeline) =>
-                getStatusTone(pipeline.data_freshness.status) === 'healthy'
+        const monitoredActivityPipelines = orderedPipelines.filter(
+            hasMonitoredActivitySemantics
+        );
+        const recentActivityCount = monitoredActivityPipelines.filter(
+            (pipeline) => pipeline.data_freshness.is_stale === false
         ).length;
         const totalRecentIngestion = orderedPipelines.reduce(
             (total, pipeline) =>
@@ -202,16 +199,19 @@ const AdminPipelinesMonitoringPage: React.FC = () => {
 
         return [
             {
-                title: 'Data freshness',
-                value: `${formatNumber(freshPipelineCount)}/${formatNumber(summary.overview.pipeline_count)}`,
-                helper: 'Pipelines with fresh data-flow sync markers',
+                title: 'Monitored activity',
+                value: `${formatNumber(recentActivityCount)}/${formatNumber(monitoredActivityPipelines.length)}`,
+                helper: 'Pipelines with real sync or activity SLA semantics that are not stale',
                 icon: FiLayers,
                 tone:
-                    freshPipelineCount === summary.overview.pipeline_count
-                        ? 'healthy'
-                        : freshPipelineCount > 0
-                          ? 'degraded'
-                          : 'unhealthy',
+                    monitoredActivityPipelines.length === 0
+                        ? 'unknown'
+                        : recentActivityCount ===
+                            monitoredActivityPipelines.length
+                          ? 'healthy'
+                          : recentActivityCount > 0
+                            ? 'degraded'
+                            : 'unhealthy',
             },
             {
                 title: 'Recent ingestion',
@@ -403,8 +403,8 @@ const AdminPipelinesMonitoringPage: React.FC = () => {
                             {(
                                 [
                                     ['all', 'All'],
-                                    ['stale', 'Stale or degraded'],
-                                    ['healthy', 'Fresh'],
+                                    ['degraded', 'Degraded pipelines'],
+                                    ['healthy', 'Healthy pipelines'],
                                 ] as Array<[PipelineFilter, string]>
                             ).map(([filterValue, label]) => (
                                 <button

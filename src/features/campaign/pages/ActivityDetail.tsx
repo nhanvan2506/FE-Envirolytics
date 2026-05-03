@@ -11,21 +11,25 @@ import { useNavigate, useParams } from 'react-router-dom';
 import UserAvatar from '../../../components/UserAvatar';
 import { getProvinceName } from '../../../config/vietnam-province';
 import { useUser } from '../../../context/UserContext';
-import {
-    canJoinActivities,
-    canManageCampaign,
-    getUserRole,
-} from '../../../lib/rbac';
+import { canJoinActivities, getUserRole } from '../../../lib/rbac';
 import apiClient from '../../../services/apiClient';
 import {
+    CAMPAIGN_ATTACHMENT_ACCEPT,
     deleteAttachment,
     formatFileSize,
     getAttachmentFileType,
     getFileIconType,
+    getUploadErrorMessage,
     listActivityAttachments,
     uploadAttachment,
+    validateCampaignAttachmentFile,
     type Attachment,
 } from '../../../services/attachmentService';
+import {
+    ACTIVITY_STATUS_TRANSITIONS,
+    transitionActivityStatus,
+    type ActivityStatus,
+} from '../../../services/campaignService';
 import {
     getUserDisplayInfo,
     getUsersDisplayInfo,
@@ -59,13 +63,6 @@ type ActivityCategory =
     | 'education'
     | 'healthcare';
 
-type ActivityStatus =
-    | 'planned'
-    | 'open'
-    | 'in_progress'
-    | 'completed'
-    | 'cancelled';
-
 interface BackendActivity {
     id: string;
     campaign: string;
@@ -90,6 +87,19 @@ interface BackendCampaign {
     title: string;
     region_id: number;
     categories: 'community' | 'charity' | 'environment';
+    status:
+        | 'draft'
+        | 'published'
+        | 'in_progress'
+        | 'completed'
+        | 'cancelled'
+        | 'archived';
+    creator_gov_id?: string;
+    creator_id?: string;
+    created_by?: {
+        id: string;
+        name: string;
+    };
 }
 
 type ParticipantStatus =
@@ -97,6 +107,7 @@ type ParticipantStatus =
     | 'inactive'
     | 'completed'
     | 'pending'
+    | 'cancelled'
     | string;
 
 interface BackendParticipant {
@@ -108,6 +119,26 @@ interface BackendParticipant {
     description: string;
     joined_at: string;
     left_at: string | null;
+}
+
+interface JoinStatusResponse {
+    is_joined: boolean;
+    participant_id?: string | null;
+    status?: ParticipantStatus | null;
+    can_cancel?: boolean;
+    cancel_reason?: string | null;
+}
+
+interface CancelParticipationContact {
+    name?: string;
+    email?: string;
+}
+
+interface CancelParticipationResponse {
+    status?: ParticipantStatus;
+    left_at?: string;
+    detail?: string;
+    contact?: CancelParticipationContact;
 }
 
 interface ParticipantWithAvatar {
@@ -163,7 +194,6 @@ const ActivityDetail: React.FC = () => {
     const activityId = id;
     const { user } = useUser();
     const userRole = getUserRole(user);
-    const canManageThisCampaign = canManageCampaign(userRole);
     const canJoinThisActivity = canJoinActivities(userRole);
 
     const [activeTab, setActiveTab] = useState<
@@ -186,6 +216,11 @@ const ActivityDetail: React.FC = () => {
     const [joinLoading, setJoinLoading] = useState(false);
     const [joinError, setJoinError] = useState<string | null>(null);
     const [joined, setJoined] = useState(false);
+    const [joinStatus, setJoinStatus] = useState<JoinStatusResponse | null>(
+        null
+    );
+    const [cancelLoading, setCancelLoading] = useState(false);
+    const [cancelMessage, setCancelMessage] = useState<string | null>(null);
 
     // Attachments
     const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -196,6 +231,10 @@ const ActivityDetail: React.FC = () => {
     const [uploadingFiles, setUploadingFiles] = useState(false);
     const [uploadError, setUploadError] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    // Status updates
+    const [statusUpdating, setStatusUpdating] = useState(false);
+    const [statusError, setStatusError] = useState<string | null>(null);
 
     // User avatar data
     const [creatorInfo, setCreatorInfo] = useState<UserDisplayInfo | null>(
@@ -262,12 +301,14 @@ const ActivityDetail: React.FC = () => {
         if (!campaignId || !activityId) return;
 
         try {
-            const res = await apiClient.get<{ is_joined: boolean }>(
+            const res = await apiClient.get<JoinStatusResponse>(
                 `/campaign/${campaignId}/activity/${activityId}/check-joined/`
             );
+            setJoinStatus(res.data);
             setJoined(res.data.is_joined);
         } catch (e) {
             console.error('Failed to check join status:', e);
+            setJoinStatus(null);
             setJoined(false);
         }
     }, [campaignId, activityId]);
@@ -333,32 +374,14 @@ const ActivityDetail: React.FC = () => {
             return;
         }
 
-        const maxFileSize = 50 * 1024 * 1024; // 50MB
-        const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/gif',
-            'application/pdf',
-            'application/msword',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/vnd.ms-excel',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ];
-
         setUploadingFiles(true);
         setUploadError(null);
 
         try {
             for (const file of Array.from(files)) {
-                if (file.size > maxFileSize) {
-                    setUploadError(
-                        `File "${file.name}" is too large. Maximum size is 50MB.`
-                    );
-                    continue;
-                }
-
-                if (!allowedTypes.includes(file.type)) {
-                    setUploadError(`File type "${file.type}" is not allowed.`);
+                const validationError = validateCampaignAttachmentFile(file);
+                if (validationError) {
+                    setUploadError(validationError);
                     continue;
                 }
 
@@ -373,13 +396,8 @@ const ActivityDetail: React.FC = () => {
             await fetchAttachments();
         } catch (err: unknown) {
             console.error('Upload failed:', err);
-            const axiosError = err as {
-                response?: { data?: { detail?: string; message?: string } };
-            };
             setUploadError(
-                axiosError?.response?.data?.detail ||
-                    axiosError?.response?.data?.message ||
-                    'Failed to upload file.'
+                getUploadErrorMessage(err, 'Failed to upload file.')
             );
         } finally {
             setUploadingFiles(false);
@@ -477,6 +495,31 @@ const ActivityDetail: React.FC = () => {
         if (activeTab !== 'attachments') return;
         fetchAttachments();
     }, [activeTab, campaignId, activityId, fetchAttachments]);
+
+    const campaignCreatorId =
+        campaign?.created_by?.id ||
+        campaign?.creator_id ||
+        campaign?.creator_gov_id;
+    const canManageThisCampaign = Boolean(
+        userRole === 'admin' ||
+        (userRole === 'local_government' &&
+            campaignCreatorId &&
+            user?.id &&
+            String(campaignCreatorId) === String(user.id))
+    );
+    const canJoinNow = Boolean(
+        canJoinThisActivity &&
+        campaign &&
+        ['published', 'in_progress'].includes(campaign.status) &&
+        activity?.status === 'open'
+    );
+    const joinDisabledReason = !canJoinThisActivity
+        ? 'Your role is not allowed to join this activity.'
+        : campaign && !['published', 'in_progress'].includes(campaign.status)
+          ? 'Campaign is not open for participation.'
+          : activity && activity.status !== 'open'
+            ? 'Activity is not open for participation.'
+            : null;
 
     const ui = useMemo(() => {
         if (!activity || !campaign) return null;
@@ -578,6 +621,29 @@ const ActivityDetail: React.FC = () => {
         return styles.statusBadge;
     };
 
+    const formatApiErrorValue = (value: unknown): string | null => {
+        if (typeof value === 'string') return value;
+        if (Array.isArray(value)) {
+            const messages = value
+                .map((item) => formatApiErrorValue(item))
+                .filter((item): item is string => Boolean(item));
+            return messages.length > 0 ? messages.join(' ') : null;
+        }
+        if (value && typeof value === 'object') {
+            const messages = Object.values(value)
+                .map((item) => formatApiErrorValue(item))
+                .filter((item): item is string => Boolean(item));
+            return messages.length > 0 ? messages.join(' ') : null;
+        }
+        return null;
+    };
+
+    const getApiErrorMessage = (error: unknown, fallback: string): string => {
+        const data = (error as { response?: { data?: unknown } })?.response
+            ?.data;
+        return formatApiErrorValue(data) ?? fallback;
+    };
+
     const getStatusLabel = (status: string) => {
         // participant
         if (status === 'active') return 'Active';
@@ -593,10 +659,36 @@ const ActivityDetail: React.FC = () => {
         return status;
     };
 
+    const handleActivityStatusChange = async (targetStatus: ActivityStatus) => {
+        if (!campaignId || !activityId) return;
+
+        try {
+            setStatusUpdating(true);
+            setStatusError(null);
+            const updated = await transitionActivityStatus(
+                campaignId,
+                activityId,
+                targetStatus
+            );
+            setActivity((prev) =>
+                prev ? { ...prev, status: updated.status } : prev
+            );
+        } catch (e) {
+            setStatusError(
+                getApiErrorMessage(e, 'Failed to update activity status.')
+            );
+        } finally {
+            setStatusUpdating(false);
+        }
+    };
+
     const handleJoin = async () => {
         if (!campaignId || !activityId) return;
-        if (!canJoinThisActivity) {
-            setJoinError('Only civilians can join this activity.');
+        if (!canJoinNow) {
+            setJoinError(
+                joinDisabledReason ||
+                    'This activity is not open for participation.'
+            );
             return;
         }
 
@@ -613,19 +705,16 @@ const ActivityDetail: React.FC = () => {
             await checkIfUserJoined();
             // Refresh activity detail to update participant count
             await fetchDetail();
+            setCancelMessage(null);
             setActiveTab('participants');
         } catch (e: unknown) {
             const error = e as {
                 response?: {
                     status: number;
-                    data?: { error?: string; detail?: string };
                 };
             };
             const httpStatus = error?.response?.status;
-            const serverMsg =
-                error?.response?.data?.error ||
-                error?.response?.data?.detail ||
-                '';
+            const serverMsg = getApiErrorMessage(e, 'Failed to join activity.');
 
             if (httpStatus === 401) {
                 setJoinError('Please login to join this activity.');
@@ -642,9 +731,57 @@ const ActivityDetail: React.FC = () => {
                 return;
             }
 
-            setJoinError(String(serverMsg) || 'Failed to join activity.');
+            setJoinError(serverMsg);
         } finally {
             setJoinLoading(false);
+        }
+    };
+
+    const handleCancelParticipation = async () => {
+        if (!campaignId || !activityId) return;
+
+        try {
+            setCancelLoading(true);
+            setJoinError(null);
+            setCancelMessage(null);
+
+            const response = await apiClient.post<CancelParticipationResponse>(
+                `/campaign/${campaignId}/activity/${activityId}/participants/me/cancel/`
+            );
+            setCancelMessage(
+                response.data.status === 'cancelled'
+                    ? 'Your participation has been cancelled.'
+                    : 'Your participation status was updated.'
+            );
+            await checkIfUserJoined();
+            await fetchDetail();
+            if (activeTab === 'participants') {
+                await fetchParticipants();
+            }
+        } catch (e: unknown) {
+            const error = e as {
+                response?: {
+                    status?: number;
+                    data?: {
+                        detail?: string;
+                        guidance?: string;
+                        contact?: CancelParticipationContact;
+                    };
+                };
+            };
+            const contact = error.response?.data?.contact;
+            const contactText = contact
+                ? ` Contact PIC${contact.name ? ` ${contact.name}` : ''}${contact.email ? ` at ${contact.email}` : ''}.`
+                : '';
+            const message =
+                error.response?.data?.guidance ||
+                error.response?.data?.detail ||
+                'Failed to cancel participation.';
+            setJoinError(
+                `${message}${error.response?.status === 409 ? contactText : ''}`
+            );
+        } finally {
+            setCancelLoading(false);
         }
     };
 
@@ -713,13 +850,57 @@ const ActivityDetail: React.FC = () => {
                                 {getStatusLabel(ui.status)}
                             </span>
 
+                            {canManageThisCampaign &&
+                                activity &&
+                                ACTIVITY_STATUS_TRANSITIONS[activity.status]
+                                    .length > 0 && (
+                                    <div className={styles.statusActions}>
+                                        {ACTIVITY_STATUS_TRANSITIONS[
+                                            activity.status
+                                        ].map((status) => (
+                                            <button
+                                                key={status}
+                                                type="button"
+                                                className={`${styles.statusActionBtn} ${styles[`statusAction_${status}`] ?? ''}`}
+                                                disabled={statusUpdating}
+                                                onClick={() =>
+                                                    handleActivityStatusChange(
+                                                        status
+                                                    )
+                                                }
+                                            >
+                                                {statusUpdating
+                                                    ? 'Updating...'
+                                                    : `Mark ${getStatusLabel(status)}`}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+
                             {/* Join Button or Tag */}
                             {joined ? (
-                                <div
-                                    className={`${styles.joinedTag} ${styles.status_open}`}
-                                >
-                                    ✓ Joined
-                                </div>
+                                <>
+                                    <div
+                                        className={`${styles.joinedTag} ${styles.status_open}`}
+                                    >
+                                        ✓{' '}
+                                        {joinStatus?.status === 'cancelled'
+                                            ? 'Cancelled'
+                                            : 'Joined'}
+                                    </div>
+                                    {joinStatus?.can_cancel && (
+                                        <button
+                                            type="button"
+                                            className={styles.cancelJoinBtn}
+                                            onClick={handleCancelParticipation}
+                                            disabled={cancelLoading}
+                                        >
+                                            {cancelLoading
+                                                ? 'Cancelling...'
+                                                : 'Cancel participation'}
+                                        </button>
+                                    )}
+                                </>
                             ) : ui.currentParticipants >= ui.maxParticipants ? (
                                 <div className={`${styles.fullTag}`}>Full</div>
                             ) : canJoinThisActivity ? (
@@ -727,14 +908,37 @@ const ActivityDetail: React.FC = () => {
                                     type="button"
                                     className={styles.joinBtn}
                                     onClick={handleJoin}
-                                    disabled={joinLoading}
-                                    title="Click to join this activity"
+                                    disabled={joinLoading || !canJoinNow}
+                                    title={
+                                        joinDisabledReason ||
+                                        'Click to join this activity'
+                                    }
                                 >
                                     {joinLoading ? 'Joining...' : 'Join'}
                                 </button>
                             ) : null}
                         </div>
                     </div>
+
+                    {statusError && (
+                        <div className={styles.statusError}>{statusError}</div>
+                    )}
+
+                    {joinDisabledReason && !joined && canJoinThisActivity && (
+                        <div className={styles.joinNotice}>
+                            {joinDisabledReason}
+                        </div>
+                    )}
+
+                    {joinStatus?.cancel_reason && !joinStatus.can_cancel && (
+                        <div className={styles.joinNotice}>
+                            {joinStatus.cancel_reason}
+                        </div>
+                    )}
+
+                    {cancelMessage && (
+                        <div className={styles.joinNotice}>{cancelMessage}</div>
+                    )}
 
                     {joinError && (
                         <div className={styles.joinError}>{joinError}</div>
@@ -1011,7 +1215,7 @@ const ActivityDetail: React.FC = () => {
                                             ref={fileInputRef}
                                             onChange={handleFileUpload}
                                             multiple
-                                            accept=".jpg,.jpeg,.png,.gif,.pdf,.doc,.docx,.xls,.xlsx"
+                                            accept={CAMPAIGN_ATTACHMENT_ACCEPT}
                                             style={{ display: 'none' }}
                                             id="attachment-upload"
                                         />

@@ -2,13 +2,8 @@ import AddIcon from '@mui/icons-material/Add';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import searchIcon from '../../../assets/search.svg';
-import sendIcon from '../../../assets/send.svg';
 import { useUser } from '../../../context/UserContext';
-import {
-    canAccessReporting,
-    canManageAgencies,
-    getUserRole,
-} from '../../../lib/rbac';
+import { canManageAgencies, getUserRole } from '../../../lib/rbac';
 import { listAgencies, verifyAgency } from '../../../services/agenciesService';
 import type { Agency } from '../../../types/agency';
 import styles from './Agencies.module.css';
@@ -21,19 +16,11 @@ interface AgenciesLocationState {
 }
 
 const getAgencyPhone = (agency: Agency): string => {
-    return (
-        agency.contactInformation.phone ??
-        agency.contactInformation.phoneNumber ??
-        ''
-    );
+    return agency.contactInformation.phone ?? '';
 };
 
 const getAgencyDescription = (agency: Agency): string => {
-    return (
-        agency.contactInformation.description ??
-        agency.contactInformation.contact_person ??
-        agency.domain
-    );
+    return agency.contactInformation.description ?? '';
 };
 
 const getErrorMessage = (error: unknown, fallbackMessage: string): string => {
@@ -78,7 +65,6 @@ const Agencies: React.FC = () => {
     const { user } = useUser();
     const userRole = getUserRole(user);
     const canCreateAgency = canManageAgencies(userRole);
-    const canSendReport = canAccessReporting(userRole);
     const isAdmin = userRole === 'admin';
 
     const loadAgencies = useCallback(async () => {
@@ -216,7 +202,7 @@ const Agencies: React.FC = () => {
                 </div>
             )}
 
-            {isAdmin && (
+            {isAdmin && agencies.length > 0 && (
                 <div className={`${styles.notice} ${styles.noticeSuccess}`}>
                     {pendingAgencyCount > 0
                         ? `${pendingAgencyCount} agency ${pendingAgencyCount === 1 ? 'is' : 'are'} waiting for verification.`
@@ -329,6 +315,19 @@ const Agencies: React.FC = () => {
                             </div>
 
                             <div className={styles.actionRow}>
+                                {canCreateAgency && (
+                                    <button
+                                        className={styles.editButton}
+                                        onClick={() =>
+                                            navigate(
+                                                `/agencies/${agency.id}/edit`
+                                            )
+                                        }
+                                        type="button"
+                                    >
+                                        Edit agency
+                                    </button>
+                                )}
                                 {isAdmin && !agency.isVerified && (
                                     <button
                                         className={styles.verifyButton}
@@ -344,29 +343,16 @@ const Agencies: React.FC = () => {
                                             : 'Verify agency'}
                                     </button>
                                 )}
-
-                                {canSendReport &&
-                                    agency.acceptsSituationalReports && (
-                                        <button
-                                            className={styles.sendButton}
-                                            onClick={() =>
-                                                navigate('/reporting')
-                                            }
-                                        >
-                                            <img
-                                                src={sendIcon}
-                                                alt="send"
-                                                className={styles.iconImg}
-                                            />
-                                            <span>Send Report</span>
-                                        </button>
-                                    )}
                             </div>
                         </div>
                     ))}
 
                     {filtered.length === 0 && (
-                        <div className={styles.content}>No agencies found</div>
+                        <div className={styles.content}>
+                            {agencies.length === 0
+                                ? 'No agencies are available yet.'
+                                : 'No agencies found'}
+                        </div>
                     )}
                 </div>
             )}

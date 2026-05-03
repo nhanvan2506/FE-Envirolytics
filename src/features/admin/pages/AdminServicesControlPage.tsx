@@ -7,7 +7,11 @@ import {
     FiServer,
     FiShield,
 } from 'react-icons/fi';
-import { fetchAdminServiceManagement } from '../../../services/adminDashboardService';
+import {
+    fetchAdminServiceManagement,
+    updateAdminServiceRateLimit,
+    updateAdminServiceStatus,
+} from '../../../services/adminDashboardService';
 import type {
     AdminDashboardServiceManagementEntry,
     AdminDashboardServiceManagementResponse,
@@ -31,6 +35,9 @@ const AdminServicesControlPage: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [lastRequestedAt, setLastRequestedAt] = useState<string | null>(null);
+    const [updatingServiceName, setUpdatingServiceName] = useState<
+        string | null
+    >(null);
 
     const loadPage = useCallback(async () => {
         setLoading(true);
@@ -53,6 +60,75 @@ const AdminServicesControlPage: React.FC = () => {
             setLoading(false);
         }
     }, []);
+
+    const handleToggleServiceStatus = useCallback(
+        async (service: AdminDashboardServiceManagementEntry) => {
+            const nextEnabled = !service.admin_control.is_enabled;
+            setUpdatingServiceName(service.service_name);
+            setError(null);
+
+            try {
+                await updateAdminServiceStatus(
+                    service.service_name,
+                    nextEnabled
+                );
+                await loadPage();
+            } catch (updateError) {
+                console.error('Failed to update service status:', updateError);
+                setError('Unable to update service status right now.');
+            } finally {
+                setUpdatingServiceName(null);
+            }
+        },
+        [loadPage]
+    );
+
+    const handleUpdateRateLimit = useCallback(
+        async (service: AdminDashboardServiceManagementEntry) => {
+            const currentValue =
+                service.admin_control.rate_limit_per_minute?.toString() ?? '';
+            const nextValue = window.prompt(
+                `Set rate limit for ${service.service_name}. Leave empty for unlimited.`,
+                currentValue
+            );
+
+            if (nextValue === null) {
+                return;
+            }
+
+            const trimmedValue = nextValue.trim();
+            const nextRateLimit =
+                trimmedValue.length === 0 ? null : Number(trimmedValue);
+
+            if (
+                nextRateLimit !== null &&
+                (!Number.isInteger(nextRateLimit) || nextRateLimit <= 0)
+            ) {
+                setError('Rate limit must be a positive integer or empty.');
+                return;
+            }
+
+            setUpdatingServiceName(service.service_name);
+            setError(null);
+
+            try {
+                await updateAdminServiceRateLimit(
+                    service.service_name,
+                    nextRateLimit
+                );
+                await loadPage();
+            } catch (updateError) {
+                console.error(
+                    'Failed to update service rate limit:',
+                    updateError
+                );
+                setError('Unable to update rate limit right now.');
+            } finally {
+                setUpdatingServiceName(null);
+            }
+        },
+        [loadPage]
+    );
 
     useEffect(() => {
         void loadPage();
@@ -394,7 +470,12 @@ const AdminServicesControlPage: React.FC = () => {
                         </div>
                     </div>
 
-                    <ServicesDataGrid services={orderedServices} />
+                    <ServicesDataGrid
+                        services={orderedServices}
+                        updatingServiceName={updatingServiceName}
+                        onToggleServiceStatus={handleToggleServiceStatus}
+                        onUpdateRateLimit={handleUpdateRateLimit}
+                    />
                 </section>
             ) : null}
         </div>
