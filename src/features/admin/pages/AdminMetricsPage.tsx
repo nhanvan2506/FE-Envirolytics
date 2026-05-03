@@ -9,7 +9,8 @@ import GrafanaEmbed from '../../../components/GrafanaEmbed';
 import GRAFANA_BASE_URL from '../../../config/grafana.config';
 import styles from './AdminMetricsPage.module.css';
 
-const DASHBOARD_UID = 'envirolytics-overview';
+const DASHBOARD_UID = 'envirolytics-swarm-overview';
+const DASHBOARD_SLUG = 'envirolytics-swarm-overview';
 
 type TimeRangeOption = {
     label: string;
@@ -33,6 +34,7 @@ const AdminMetricsPage: React.FC = () => {
     const embedProps = useMemo(
         () => ({
             dashboardUid: DASHBOARD_UID,
+            dashboardSlug: DASHBOARD_SLUG,
             from: selectedRange.from,
             to: selectedRange.to,
             refresh: '30s',
@@ -43,7 +45,7 @@ const AdminMetricsPage: React.FC = () => {
     const openFullDashboard = () => {
         const baseUrl = GRAFANA_BASE_URL.replace(/\/$/, '');
         window.open(
-            `${baseUrl}/d/${DASHBOARD_UID}/envirolytics-overview?orgId=1&from=${selectedRange.from}&to=${selectedRange.to}`,
+            `${baseUrl}/d/${DASHBOARD_UID}/${DASHBOARD_SLUG}?orgId=1&from=${selectedRange.from}&to=${selectedRange.to}`,
             '_blank',
             'noopener,noreferrer'
         );

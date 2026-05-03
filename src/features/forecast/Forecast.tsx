@@ -6,10 +6,7 @@ import {
   Tooltip,
   ResponsiveContainer,
   Cell,
-  LineChart,
-  Line,
   CartesianGrid,
-  Legend,
   AreaChart,
   Area,
 } from "recharts";
@@ -56,13 +53,6 @@ const weeklyTemperature = [
   { day: "Sun", high: 33, low: 25 },
 ];
 
-const nearbyCities = [
-  { name: "Đà Lạt", chance: 5, weather: "sunny" },
-  { name: "Nha Trang", chance: 15, weather: "thunder" },
-  { name: "Vũng Tàu", chance: 20, weather: "rain" },
-  { name: "Phan Thiết", chance: 10, weather: "rain" },
-];
-
 // const additionalMetrics = {
 //   uvIndex: 8.5,
 //   visibility: 10,
@@ -74,16 +64,6 @@ const nearbyCities = [
 //   windKph: 12,
 //   feelsLike: 34,
 // };
-
-const historicalAccuracyData = [
-  { date: "Mon", predictedAQI: 45, actualAQI: 48 },
-  { date: "Tue", predictedAQI: 52, actualAQI: 50 },
-  { date: "Wed", predictedAQI: 58, actualAQI: 60 },
-  { date: "Thu", predictedAQI: 65, actualAQI: 63 },
-  { date: "Fri", predictedAQI: 75, actualAQI: 77 },
-  { date: "Sat", predictedAQI: 68, actualAQI: 70 },
-  { date: "Sun", predictedAQI: 55, actualAQI: 54 },
-];
 
 const fallbackAqiForecastData = [
   { day: "Mon", aqi: 45 },
@@ -204,32 +184,6 @@ const RainIcon = ({ small }: { small?: boolean }) => (
   </svg>
 );
 
-const SunnyCityIcon = () => (
-  <svg viewBox="0 0 80 80" className="city-weather-icon">
-    <defs>
-      <radialGradient id="citySunGradient" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stopColor="#FFE066" />
-        <stop offset="100%" stopColor="#FFA500" />
-      </radialGradient>
-    </defs>
-    <ellipse cx="55" cy="50" rx="12" ry="10" fill="#E8E8E8" opacity="0.8" />
-    <circle cx="40" cy="40" r="20" fill="url(#citySunGradient)" />
-    {[...Array(8)].map((_, i) => (
-      <line
-        key={i}
-        x1="40"
-        y1="12"
-        x2="40"
-        y2="4"
-        stroke="#FFA500"
-        strokeWidth="3"
-        strokeLinecap="round"
-        transform={`rotate(${i * 45} 40 40)`}
-      />
-    ))}
-  </svg>
-);
-
 const WeatherIcon = ({ type, small }: { type: string; small?: boolean }) => {
   switch (type) {
     case "sunny":
@@ -242,19 +196,6 @@ const WeatherIcon = ({ type, small }: { type: string; small?: boolean }) => {
       return <RainIcon small={small} />;
     default:
       return <SunIcon small={small} />;
-  }
-};
-
-const CityWeatherIcon = ({ type }: { type: string }) => {
-  switch (type) {
-    case "sunny":
-      return <SunnyCityIcon />;
-    case "thunder":
-      return <ThunderIcon />;
-    case "rain":
-      return <RainIcon />;
-    default:
-      return <SunnyCityIcon />;
   }
 };
 
@@ -568,32 +509,6 @@ const Forecast = () => {
 
   // const selectedDay = dailyForecast[selectedDayIndex] ?? dailyForecast[0];
   // const selectedHour = hourlyForecast[selectedHourIndex] ?? hourlyForecast[0];
-
-  const handleCityQuickJump = (cityName: string) => {
-    // Simple heuristic to jump to a province label; adjust mapping to your own data.
-    const guess =
-      cityName === "Đà Lạt"
-        ? "Lâm Đồng"
-        : cityName === "Nha Trang"
-          ? "Khánh Hòa"
-          : cityName === "Vũng Tàu"
-            ? "Bà Rịa - Vũng Tàu"
-            : cityName === "Phan Thiết"
-              ? "Bình Thuận"
-              : "";
-
-    if (!guess) return;
-
-    const match = VIETNAM_PROVINCES.find((p) =>
-      p.name.toLowerCase().includes(guess.toLowerCase()),
-    );
-
-    if (match) {
-      setSelectedProvince(String(match.code));
-      setSelectedDayIndex(0);
-      setSelectedHourIndex(0);
-    }
-  };
 
   return (
     <div className="weather-container">

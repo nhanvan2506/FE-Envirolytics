@@ -2,7 +2,7 @@ import React from 'react';
 import styles from './WindCompass.module.css';
 import windspeedSvg from '../../assets/windspeed.svg';
 import windspeedDarkSvg from '../../assets/WindCompassDark.svg';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme } from '../../context/themeContext';
 
 interface WindCompassProps {
   windSpeed: number; // in km/h

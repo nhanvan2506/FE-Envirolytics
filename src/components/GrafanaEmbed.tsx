@@ -5,6 +5,7 @@ import { useTheme } from '../context/themeContext';
 type GrafanaEmbedProps = {
     dashboardUid: string;
     panelId: number;
+    dashboardSlug?: string;
     title?: string;
     height?: number;
     from?: string;
@@ -17,7 +18,7 @@ const DEFAULT_HEIGHT = 320;
 const DEFAULT_FROM = 'now-6h';
 const DEFAULT_TO = 'now';
 const DEFAULT_REFRESH = '30s';
-const DASHBOARD_SLUG = 'envirolytics-overview';
+const DEFAULT_DASHBOARD_SLUG = 'envirolytics-overview';
 
 const containerStyle: React.CSSProperties = {
     display: 'flex',
@@ -43,6 +44,7 @@ const frameStyle: React.CSSProperties = {
 function GrafanaEmbed({
     dashboardUid,
     panelId,
+    dashboardSlug = DEFAULT_DASHBOARD_SLUG,
     title,
     height = DEFAULT_HEIGHT,
     from = DEFAULT_FROM,
@@ -63,8 +65,8 @@ function GrafanaEmbed({
         });
 
         const baseUrl = GRAFANA_BASE_URL.replace(/\/$/, '');
-        return `${baseUrl}/d-solo/${dashboardUid}/${DASHBOARD_SLUG}?${params.toString()}`;
-    }, [dashboardUid, panelId, from, to, theme, refresh]);
+        return `${baseUrl}/d-solo/${dashboardUid}/${dashboardSlug}?${params.toString()}`;
+    }, [dashboardUid, dashboardSlug, panelId, from, to, theme, refresh]);
 
     const frameTitle = title ?? `Grafana panel ${panelId}`;
 
@@ -81,7 +83,10 @@ function GrafanaEmbed({
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
                 onError={() => {
-                    console.error('Grafana panel failed to load', { dashboardUid, panelId });
+                    console.error('Grafana panel failed to load', {
+                        dashboardUid,
+                        panelId,
+                    });
                 }}
             />
         </section>
