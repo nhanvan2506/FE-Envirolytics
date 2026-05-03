@@ -1,8 +1,38 @@
+:root {
+  /* Light mode */
+  --bg-container: #ffffff;
+  --bg-card: #ffffff;
+  --text-main: #1a202c;
+  --text-secondary: #2d3748;
+  --text-tertiary: #4a5568;
+  --border-color: #e8e8e8;
+  --input-bg: #f8fafc;
+  --accent-bg: #e8f5e9;
+  --accent-border: rgba(27, 123, 79, 0.12);
+  --accent-text: #1b7b4f;
+  --accent-dark: #0f4a2d;
+}
+
+html[data-theme="dark"] {
+  /* Dark mode */
+  --bg-container: #111827;
+  --bg-card: #1f2937;
+  --text-main: #f9fafb;
+  --text-secondary: #e5e7eb;
+  --text-tertiary: #d1d5db;
+  --border-color: #374151;
+  --input-bg: #111827;
+  --accent-bg: rgba(27, 123, 79, 0.15);
+  --accent-border: rgba(27, 123, 79, 0.3);
+  --accent-text: #4ade80;
+  --accent-dark: #22c55e;
+}
+
 .container {
   margin: 0 auto;
   padding: 32px;
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: var(--bg-container);
 }
 
 /* Header */
@@ -14,14 +44,14 @@
   font-family: "Poppins", sans-serif;
   font-size: 32px;
   font-weight: 600;
-  color: #1a202c;
+  color: var(--text-main);
   margin: 0;
 }
 
 /* Controls Card */
 .controlsCard {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 24px;
   margin-bottom: 32px;
@@ -45,7 +75,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: #2d3748;
+  color: var(--text-secondary);
   margin: 0;
 }
 
@@ -61,24 +91,24 @@
   font-size: 14px;
   font-weight: 500;
   padding: 10px 12px;
-  background-color: #f8fafc;
-  border: 1px solid #e8e8e8;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  color: #4a5568;
+  color: var(--text-tertiary);
   cursor: pointer;
   transition: all 0.3s ease;
   text-align: left;
 }
 
 .scenarioItem:hover {
-  background-color: #f0f0f0;
+  background-color: var(--border-color);
   border-color: #d0d0d0;
 }
 
 .scenarioItem.active {
   background-color: #d8ffdd;
-  border-color: #1b7b4f;
-  color: #1b7b4f;
+  border-color: var(--accent-text);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -94,16 +124,16 @@
   font-size: 14px;
   font-weight: 500;
   padding: 10px 12px;
-  background-color: #f8fafc;
-  border: 1px solid #e8e8e8;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  color: #4a5568;
+  color: var(--text-tertiary);
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .timeButton:hover {
-  background-color: #f0f0f0;
+  background-color: var(--border-color);
   border-color: #d0d0d0;
 }
 
@@ -120,7 +150,7 @@
   gap: 12px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid #e8e8e8;
+  border-top: 1px solid var(--border-color);
 }
 
 .customDaysCheckboxLabel {
@@ -130,7 +160,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #2d3748;
+  color: var(--text-secondary);
   cursor: pointer;
   user-select: none;
 }
@@ -152,8 +182,8 @@
   flex-direction: column;
   gap: 10px;
   padding: 10px;
-  background-color: #f8fafc;
-  border: 1px solid #e8e8e8;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   animation: slideDown 0.3s ease-out;
 }
@@ -176,7 +206,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 13px;
   font-weight: 500;
-  color: #2d3748;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -191,16 +221,17 @@
   width: 100%;
   padding: 10px 12px;
   padding-right: 45px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 14px;
-  color: #2d3748;
+  color: var(--text-secondary);
+  background-color: var(--input-bg);
   transition: all 0.3s ease;
 }
 
 .customDaysInput:focus {
   outline: none;
-  border-color: #1b7b4f;
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
 }
 
@@ -212,25 +243,25 @@
   position: absolute;
   right: 12px;
   font-weight: 500;
-  color: #718096;
+  color: var(--text-tertiary);
   pointer-events: none;
   font-size: 13px;
 }
 
 .customDaysInfo {
   padding: 8px 12px;
-  background-color: #e8f5e9;
-  border: 1px solid rgba(27, 123, 79, 0.12);
+  background-color: var(--accent-bg);
+  border: 1px solid var(--accent-border);
   border-radius: 6px;
   font-family: "Poppins", sans-serif;
   font-size: 13px;
-  color: #1b7b4f;
+  color: var(--accent-text);
   text-align: center;
 }
 
 .customDaysInfo strong {
   font-weight: 600;
-  color: #0f4a2d;
+  color: var(--accent-dark);
 }
 
 /* Input Fields */
@@ -247,7 +278,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 13px;
   font-weight: 500;
-  color: #2d3748;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -262,16 +293,17 @@
   width: 100%;
   padding: 10px 12px;
   padding-right: 30px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 14px;
-  color: #2d3748;
+  color: var(--text-secondary);
+  background-color: var(--input-bg);
   transition: border-color 0.3s ease;
 }
 
 .input:focus {
   outline: none;
-  border-color: #1b7b4f;
+  border-color: var(--accent-text);
   box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
 }
 
@@ -279,7 +311,7 @@
   position: absolute;
   right: 12px;
   font-weight: 500;
-  color: #718096;
+  color: var(--text-tertiary);
   pointer-events: none;
 }
 
@@ -289,10 +321,10 @@
   align-items: center;
   gap: 6px;
   padding: 8px 12px;
-  background-color: #e8f5e9;
-  border: 1px solid rgba(27, 123, 79, 0.12);
+  background-color: var(--accent-bg);
+  border: 1px solid var(--accent-border);
   border-radius: 8px;
-  color: #1b7b4f;
+  color: var(--accent-text);
 }
 
 .locationSelect {
@@ -305,15 +337,15 @@
   font-family: "Poppins", sans-serif;
   font-size: 14px;
   font-weight: 500;
-  color: #1b7b4f;
+  color: var(--accent-text);
   cursor: pointer;
   flex: 1;
   min-width: 0;
 }
 
 .locationSelect option {
-  background-color: #ffffff;
-  color: #2d3748;
+  background-color: var(--bg-card);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -325,11 +357,11 @@
 .locationInput {
   font-family: "Poppins", sans-serif;
   padding: 10px 12px;
-  border: 1px solid #e8e8e8;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 14px;
-  color: #4a5568;
-  background-color: #f8fafc;
+  color: var(--text-tertiary);
+  background-color: var(--input-bg);
   cursor: not-allowed;
 }
 
@@ -342,7 +374,7 @@
   font-size: 14px;
   font-weight: 600;
   padding: 12px 28px;
-  background-color: #1b7b4f;
+  background-color: var(--accent-text);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -356,7 +388,7 @@
 }
 
 .generateBtn:active {
-  background-color: #0f4a2d;
+  background-color: var(--accent-dark);
 }
 
 /* Results Grid */
@@ -380,8 +412,8 @@
 
 /* Chart Card */
 .chartCard {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 24px;
 }
@@ -390,7 +422,7 @@
   font-family: "Poppins", sans-serif;
   font-size: 18px;
   font-weight: 700;
-  color: #1a202c;
+  color: var(--text-main);
   margin: 0 0 16px 0;
 }
 
@@ -403,7 +435,7 @@
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border-color);
   justify-content: space-evenly;
 }
 
@@ -429,8 +461,8 @@ align-items: center;
 
 /* Analysis Card */
 .analysisCard {
-  background-color: #ffffff;
-  border: 1px solid #e8e8e8;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
   border-radius: 16px;
   padding: 24px;
   display: flex;
@@ -443,7 +475,7 @@ align-items: center;
   justify-content: space-between;
   align-items: center;
   padding-bottom: 16px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .analysisHeader .sectionTitle {
@@ -457,15 +489,15 @@ align-items: center;
   font-weight: 600;
   padding: 8px 16px;
   background-color: transparent;
-  color: #1b7b4f;
-  border: 2px solid #1b7b4f;
+  color: var(--accent-text);
+  border: 2px solid var(--accent-text);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.3s ease;
 }
 
 .saveBtn:hover {
-  background-color: #1b7b4f;
+  background-color: var(--accent-text);
   color: #ffffff;
 }
 
@@ -482,7 +514,7 @@ align-items: center;
 }
 
 .tableRow {
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .tableRow:last-child {
@@ -492,29 +524,29 @@ align-items: center;
 .tableLabel {
   padding: 12px 0;
   font-weight: 600;
-  color: #2d3748;
+  color: var(--text-secondary);
   text-align: left;
 }
 
 .tableValue {
   padding: 12px 8px;
-  color: #4a5568;
+  color: var(--text-tertiary);
   text-align: right;
 }
 
 .original {
-  color: #718096;
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 
 .projected {
-  color: #1b7b4f;
+  color: var(--accent-text);
   font-weight: 600;
 }
 
 .tableArrow {
   padding: 12px 8px;
-  color: #cbd5e0;
+  color: var(--border-color);
   text-align: center;
   width: 20px;
 }
@@ -524,12 +556,12 @@ align-items: center;
   font-family: "Poppins", sans-serif;
   font-size: 15px;
   line-height: 1.6;
-  color: #000000;
+  color: var(--text-secondary);
   margin: 0;
   padding: 12px;
-  background-color: #ffffff;
+  background-color: var(--input-bg);
   border-radius: 8px;
-  border-left: 4px solid #1b7b4f;
+  border-left: 4px solid var(--accent-text);
 }
 
 /* Action Button */
@@ -538,7 +570,7 @@ align-items: center;
   font-size: 14px;
   font-weight: 600;
   padding: 12px 24px;
-  background-color: #1b7b4f;
+  background-color: var(--accent-text);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -553,7 +585,7 @@ align-items: center;
 }
 
 .actionBtn:active {
-  background-color: #0f4a2d;
+  background-color: var(--accent-dark);
 }
 
 /* Responsive Design */

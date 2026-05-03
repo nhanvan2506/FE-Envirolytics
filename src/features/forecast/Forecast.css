@@ -15,6 +15,18 @@
     --radius-md: 12px;
 }
 
+html[data-theme="dark"] {
+    --bg: #111827;
+    --text: #f9fafb;
+    --muted: #d1d5db;
+    --card: #1f2937;
+    --border: #374151;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    
+    --green: #10b981;
+    --green-dark: #059669;
+}
+
 * {
     margin: 0;
     padding: 0;

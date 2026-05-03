@@ -1,9 +1,37 @@
 /* Activity Create Container */
+:root {
+  /* Light mode */
+  --ac-bg-page: #f9f9f9;
+  --ac-bg-main: #ffffff;
+  --ac-border: #e8e8e8;
+  --ac-text-title: #000000;
+  --ac-text-body: #000000;
+  --ac-text-muted: #505050;
+  --ac-btn-bg: #1b7b4f;
+  --ac-btn-hover: #f0f0f0;
+  --ac-card-bg: #ffffff;
+  --ac-input-bg: #ffffff;
+}
+
+html[data-theme="dark"] {
+  /* Dark mode */
+  --ac-bg-page: #111827;
+  --ac-bg-main: #1f2937;
+  --ac-border: #374151;
+  --ac-text-title: #f9fafb;
+  --ac-text-body: #f9fafb;
+  --ac-text-muted: #d1d5db;
+  --ac-btn-bg: #059669;
+  --ac-btn-hover: #374151;
+  --ac-card-bg: #1f2937;
+  --ac-input-bg: #374151;
+}
+
 .activityCreateContainer {
     display: flex;
     width: 100%;
     min-height: 100vh;
-    background: #f9f9f9;
+    background: var(--ac-bg-page);
 }
 
 /* Create Main Content */
@@ -12,7 +40,7 @@
     display: flex;
     flex-direction: column;
     padding: 32px;
-    background: #ffffff;
+    background: var(--ac-bg-main);
     gap: 24px;
 }
 
@@ -29,7 +57,7 @@
     gap: 6px;
     padding: 10px 16px;
     background: transparent;
-    color: #1b7b4f;
+    color: var(--ac-btn-bg);
     border: none;
     border-radius: 6px;
     font-size: 13px;
@@ -40,14 +68,14 @@
 }
 
 .backBtn:hover {
-    background: #f0f0f0;
+    background: var(--ac-btn-hover);
 }
 
 .headerTitle {
     font-family: "Poppins", sans-serif;
     font-size: 32px;
     font-weight: 600;
-    color: #000000;
+    color: var(--ac-text-title);
     margin: 0;
 }
 
@@ -56,8 +84,8 @@
     display: flex;
     flex-direction: column;
     padding: 32px;
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
+    background: var(--ac-card-bg);
+    border: 1px solid var(--ac-border);
     border-radius: 16px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
@@ -74,10 +102,10 @@
     font-family: "Poppins", sans-serif;
     font-size: 18px;
     font-weight: 600;
-    color: #000000;
+    color: var(--ac-text-title);
     margin: 0;
     padding-bottom: 12px;
-    border-bottom: 2px solid #e8e8e8;
+    border-bottom: 2px solid var(--ac-border);
 }
 
 /* Form Group */
@@ -91,7 +119,7 @@
     font-family: "Poppins", sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #000000;
+    color: var(--ac-text-body);
     margin: 0;
 }
 

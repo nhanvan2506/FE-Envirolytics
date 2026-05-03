@@ -1,9 +1,41 @@
 /* Dashboard Container */
+:root {
+  /* Light mode */
+  --db-bg-page: #f9f9f9;
+  --db-bg-main: #ffffff;
+  --db-border: #e0e0e0;
+  --db-text-title: #000000;
+  --db-text-body: #333333;
+  --db-text-muted: #909090;
+  --db-btn-bg: #1b7b4f;
+  --db-btn-hover: #155a3a;
+  --db-search-bg: #f5f5f5;
+  --db-card-bg: #ffffff;
+  --db-card-border: #e0e0e0;
+  --db-card-text: #333333;
+}
+
+html[data-theme="dark"] {
+  /* Dark mode */
+  --db-bg-page: #111827;
+  --db-bg-main: #1f2937;
+  --db-border: #374151;
+  --db-text-title: #f9fafb;
+  --db-text-body: #e5e7eb;
+  --db-text-muted: #9ca3af;
+  --db-btn-bg: #059669;
+  --db-btn-hover: #047857;
+  --db-search-bg: #374151;
+  --db-card-bg: #1f2937;
+  --db-card-border: #374151;
+  --db-card-text: #d1d5db;
+}
+
 .dashboardContainer {
     display: flex;
     width: 100%;
     min-height: 100vh;
-    background: #f9f9f9;
+    background: var(--db-bg-page);
 }
 
 /* Main Content Area */
@@ -12,7 +44,7 @@
     display: flex;
     flex-direction: column;
     padding: 32px;
-    background: #ffffff;
+    background: var(--db-bg-main);
     gap: 16px;
 }
 
@@ -29,7 +61,7 @@
     font-family: "Poppins", sans-serif;
     font-size: 28px;
     font-weight: 600;
-    color: #000000;
+    color: var(--db-text-title);
     margin: 0;
 }
 
@@ -38,7 +70,7 @@
     align-items: center;
     gap: 6px;
     padding: 8px 16px;
-    background: #1b7b4f;
+    background: var(--db-btn-bg);
     color: #ffffff;
     border: none;
     border-radius: 6px;
@@ -50,7 +82,7 @@
 }
 
 .createBtn:hover {
-    background: #155a3a;
+    background: var(--db-btn-hover);
 }
 
 /* Add this new class for the Parent Container */
@@ -62,10 +94,10 @@
     margin-bottom: 16px;
 
     /* The Outline Border */
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--db-border);
     border-radius: 24px;
     padding: 16px;
-    background-color: #ffffff;
+    background-color: var(--db-card-bg);
 }
 
 /* Search Bar */
@@ -74,14 +106,14 @@
     align-items: center;
     gap: 12px;
     padding: 10px 16px;
-    background: #f5f5f5;
+    background: var(--db-search-bg);
     border: none;
     border-radius: 8px;
     margin-bottom: 8px;
 }
 
 .searchIcon {
-    color: #909090;
+    color: var(--db-text-muted);
     font-size: 18px;
     flex-shrink: 0;
 }
@@ -92,12 +124,12 @@
     flex: 1;
     font-family: "Poppins", sans-serif;
     font-size: 13px;
-    color: #333333;
+    color: var(--db-text-body);
     background: transparent;
 }
 
 .searchBar input::placeholder {
-    color: #909090;
+    color: var(--db-text-muted);
 }
 
 .searchBtn {
@@ -106,7 +138,7 @@
     justify-content: center;
     gap: 6px;
     padding: 6px 12px;
-    background: #1b7b4f;
+    background: var(--db-btn-bg);
     color: #ffffff;
     border: none;
     border-radius: 6px;
@@ -119,7 +151,7 @@
 }
 
 .searchBtn:hover {
-    background: #155a3a;
+    background: var(--db-btn-hover);
 }
 
 /* Filters Row - BORDER IS HERE NOW */
@@ -154,14 +186,14 @@
 
 /* Style for the hyphen separator */
 .dateInputGroup span {
-    color: #909090;
+    color: var(--db-text-muted);
     font-weight: 500;
     font-family: "Poppins", sans-serif;
     user-select: none;
 }
 
 .filterIconMui {
-    color: #909090 !important;
+    color: var(--db-text-muted) !important;
     font-size: 18px !important;
     flex-shrink: 0;
 }

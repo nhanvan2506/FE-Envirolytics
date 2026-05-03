@@ -1,9 +1,57 @@
+/* --- Khai báo biến màu sắc --- */
 .settingsContainer {
+  /* Light Mode Colors */
+  --bg-main: #f9f9f9;
+  --bg-surface: #ffffff;
+  --bg-card: #f9f9f9;
+  --bg-input: #f9f9f9;
+  --bg-input-focus: #ffffff;
+  --bg-input-readonly: #f5f5f5;
+  
+  --text-main: #000000;
+  --text-primary: #333333;
+  --text-muted: #666666;
+  
+  --border-light: #e8e8e8;
+  --border-input: #d0d0d0;
+  
+  --accent: #1B7B4F;
+  --accent-hover-bg: #f0f0f0;
+  --accent-hover-text: #165b3f;
+  
+  --shadow: rgba(0, 0, 0, 0.08);
+
   width: 100%;
-  background-color: #f9f9f9;
+  background-color: var(--bg-main);
   padding: 40px 20px;
   font-family: 'Poppins', sans-serif;
+  transition: background-color 0.3s ease;
 }
+
+/* Kích hoạt Dark Mode dựa trên data-theme của thẻ html */
+:global(html[data-theme="dark"]) .settingsContainer {
+  --bg-main: #111827;
+  --bg-surface: #1f2937;
+  --bg-card: #111827;
+  --bg-input: #374151;
+  --bg-input-focus: #4b5563;
+  --bg-input-readonly: #1f2937;
+  
+  --text-main: #f9fafb;
+  --text-primary: #e5e7eb;
+  --text-muted: #9ca3af;
+  
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-input: #4b5563;
+  
+  --accent: #10b981;
+  --accent-hover-bg: rgba(16, 185, 129, 0.2);
+  --accent-hover-text: #34d399;
+  
+  --shadow: rgba(0, 0, 0, 0.4);
+}
+
+/* -------------------------------------- */
 
 .settingsContent {
   max-width: 1400px;
@@ -15,18 +63,18 @@
 
 /* Section Styling */
 .section {
-  background-color: white;
+  background-color: var(--bg-surface);
   border-radius: 12px;
   padding: 32px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px var(--shadow);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .sectionTitle {
   font-size: 20px;
   font-weight: 600;
-  color: #000000;
+  color: var(--text-main);
   margin: 0 0 24px 0;
-  font-family: 'Poppins', sans-serif;
 }
 
 /* Profile Section */
@@ -46,7 +94,7 @@
   height: 120px;
   border-radius: 12px;
   object-fit: cover;
-  border: 2px solid #d0d0d0;
+  border: 2px solid var(--border-input);
 }
 
 .verifiedBadge {
@@ -55,13 +103,13 @@
   right: 0;
   width: 32px;
   height: 32px;
-  background-color: white;
+  background-color: var(--bg-surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid white;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border: 2px solid var(--bg-surface);
+  box-shadow: 0 2px 4px var(--shadow);
 }
 
 .verifiedBadge svg {
@@ -80,7 +128,7 @@
   align-items: flex-start;
   margin-bottom: 28px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #e8e8e8;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .formTitleRow {
@@ -92,18 +140,17 @@
 .formTitle {
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   margin: 0;
-  font-family: 'Poppins', sans-serif;
 }
 
-.editBtn {
+.editBtn, .changePasswordBtn {
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  background-color: #1B7B4F;
-  border: none;
+  background-color: var(--accent);
+  border: 1px solid transparent;
   border-radius: 8px;
   color: #ffffff;
   cursor: pointer;
@@ -113,29 +160,10 @@
   transition: all 0.2s ease;
 }
 
-.editBtn:hover {
-  background-color: #f0f0f0;
-  border-color: #1b7b4f;
-  color: #165b3f;
-}
-
-.changePasswordBtn {
-  padding: 10px 20px;
-  background-color: #1B7B4F;
-  border: none;
-  border-radius: 8px;
-  color: #ffffff;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  font-family: 'Poppins', sans-serif;
-  transition: all 0.2s ease;
-}
-
-.changePasswordBtn:hover {
-  background-color: #f9f9f9;
-  color: #165b3f;
-  border-color: #165b3f;
+.editBtn:hover, .changePasswordBtn:hover {
+  background-color: var(--accent-hover-bg);
+  border-color: var(--accent);
+  color: var(--accent-hover-text);
 }
 
 /* Form Grid */
@@ -161,31 +189,30 @@
 .formField label {
   font-size: 13px;
   font-weight: 500;
-  color: #666;
+  color: var(--text-muted);
   text-transform: capitalize;
-  font-family: 'Poppins', sans-serif;
 }
 
 .formField input {
   padding: 12px 14px;
-  border: 1px solid #d0d0d0;
+  border: 1px solid var(--border-input);
   border-radius: 8px;
   font-size: 14px;
   font-family: 'Poppins', sans-serif;
-  color: #333;
-  background-color: #f9f9f9;
-  transition: border-color 0.2s ease;
+  color: var(--text-primary);
+  background-color: var(--bg-input);
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .formField input:focus {
   outline: none;
-  border-color: #1b7b4f;
-  background-color: white;
-  box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
+  border-color: var(--accent);
+  background-color: var(--bg-input-focus);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
 }
 
 .formField input:read-only {
-  background-color: #f5f5f5;
+  background-color: var(--bg-input-readonly);
   cursor: default;
 }
 
@@ -193,17 +220,17 @@
 .locationTitle {
   font-size: 15px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   margin: 0 0 16px 0;
-  font-family: 'Poppins', sans-serif;
 }
 
 /* Activity Section */
 .activitySection {
-  background-color: white;
+  background-color: var(--bg-surface);
   border-radius: 12px;
   padding: 32px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px var(--shadow);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .activityContent {
@@ -214,9 +241,10 @@
 }
 
 .chartContainer {
-  background-color: #f9f9f9;
+  background-color: var(--bg-card);
   border-radius: 12px;
   padding: 20px;
+  transition: background-color 0.3s ease;
 }
 
 /* Stats Grid */
@@ -227,13 +255,14 @@
 }
 
 .statCard {
-  background-color: #f9f9f9;
+  background-color: var(--bg-card);
   border-radius: 12px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-left: 3px solid #1b7b4f;
+  border-left: 3px solid var(--accent);
+  transition: background-color 0.3s ease;
 }
 
 .statLabel {
@@ -242,12 +271,11 @@
   gap: 8px;
   font-size: 12px;
   font-weight: 500;
-  color: #666;
-  font-family: 'Poppins', sans-serif;
+  color: var(--text-muted);
 }
 
 .statLabel svg {
-  color: #1b7b4f;
+  color: var(--accent);
   stroke-width: 2;
 }
 
@@ -255,82 +283,44 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: 'Poppins', sans-serif;
 }
 
 .statSublabel {
   font-size: 16px;
-  color: #1b7b4f;
-  font-family: 'Poppins', sans-serif;
+  color: var(--accent);
   font-weight: 400;
   align-items: center;
 }
 
 .chartTooltip {
-  background-color: #1b7b4f;
+  background-color: var(--accent);
   color: white;
   padding: 6px 12px;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 500;
-  font-family: 'Poppins', sans-serif;
 }
 
 /* Responsive Design */
 @media (max-width: 1024px) {
-  .activityContent {
-    grid-template-columns: 1fr;
-  }
-
-  .formGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
+  .activityContent { grid-template-columns: 1fr; }
+  .formGrid { grid-template-columns: repeat(2, 1fr); }
   .profileSection {
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 32px;
   }
-
-  .formSection {
-    width: 100%;
-  }
-
-  .formHeader {
-    flex-direction: column;
-    gap: 16px;
-  }
+  .formSection { width: 100%; }
+  .formHeader { flex-direction: column; gap: 16px; }
 }
 
 @media (max-width: 768px) {
-  .settingsContent {
-    gap: 24px;
-  }
-
-  .section {
-    padding: 24px 16px;
-  }
-
-  .profileAvatar {
-    width: 100px;
-    height: 100px;
-  }
-
-  .formGrid,
-  .formGrid2 {
-    grid-template-columns: 1fr;
-  }
-
-  .statsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .sectionTitle {
-    font-size: 18px;
-  }
-
-  .formTitle {
-    font-size: 16px;
-  }
+  .settingsContent { gap: 24px; }
+  .section, .activitySection { padding: 24px 16px; }
+  .profileAvatar { width: 100px; height: 100px; }
+  .formGrid, .formGrid2 { grid-template-columns: 1fr; }
+  .statsGrid { grid-template-columns: repeat(2, 1fr); }
+  .sectionTitle { font-size: 18px; }
+  .formTitle { font-size: 16px; }
 }

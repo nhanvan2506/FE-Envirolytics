@@ -1,9 +1,42 @@
+/* ============================================
+   Dashboard — CSS Variables (Dark Mode Ready)
+   ============================================ */
+
+:root {
+  --db-text-heading: #000000;
+  --db-text-body: #000000;
+  --db-text-muted: #666666;
+  --db-text-faint: #999999;
+  --db-bg-card: #ffffff;
+  --db-bg-inner: #F9FAFB;
+  --db-border: #e8e8e8;
+  --db-divider: #f0f0f0;
+  --db-accent: #1B7B4F;
+  --db-accent-number: #1B7B4F;
+  --db-danger: #DC2626;
+}
+
+html[data-theme="dark"] {
+  --db-text-heading: #f9fafb;
+  --db-text-body: #e5e7eb;
+  --db-text-muted: #9ca3af;
+  --db-text-faint: #6b7280;
+  --db-bg-card: #1f2937;
+  --db-bg-inner: #111827;
+  --db-border: #374151;
+  --db-divider: #374151;
+  --db-accent: #34d399;
+  --db-accent-number: #34d399;
+  --db-danger: #f87171;
+}
+
 /* Dashboard Container */
 .dashboardContainer {
   font-family: 'Poppins', sans-serif;
   padding: 32px;
-  background: var(--bg-card, #ffffff);
+  background: var(--db-bg-card);
   min-height: 100vh;
+  transition: background 0.3s ease, color 0.3s ease;
 }
 
 /* Dashboard Header */
@@ -17,8 +50,9 @@
 .dashboardTitle {
   font-size: 32px;
   font-weight: 600;
-  color: #000000;
+  color: var(--db-text-heading);   /* ✅ was hardcoded #000000 */
   margin: 0;
+  transition: color 0.3s ease;
 }
 
 .locationSelector {
@@ -37,6 +71,10 @@
   font-family: 'Poppins', sans-serif;
   cursor: pointer;
   min-width: 180px;
+}
+
+html[data-theme="dark"] .locationSelector select {
+  background: #059669;
 }
 
 .locationSelector select:focus {
@@ -87,15 +125,19 @@
 
 /* Card Styles */
 .card {
-  background: var(--bg-card, #ffffff);
-  border: 1px solid #e8e8e8;
+  background: var(--db-bg-card);
+  border: 1px solid var(--db-border);
   border-radius: 16px;
   padding: 24px;
-  transition: box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
 }
 
 .card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] .card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
 .cardLarge {
@@ -112,8 +154,9 @@
 .cardHeader h2 {
   font-size: 18px;
   font-weight: 600;
-  color: #000000;
+  color: var(--db-text-heading);   /* ✅ was hardcoded #000000 */
   margin: 0;
+  transition: color 0.3s ease;
 }
 
 .periodSelect {
@@ -126,6 +169,10 @@
   font-weight: 500;
   font-family: 'Poppins', sans-serif;
   cursor: pointer;
+}
+
+html[data-theme="dark"] .periodSelect {
+  background: #059669;
 }
 
 .periodSelect:focus {
@@ -155,17 +202,17 @@
 .gaugeLabel {
   font-size: 28px;
   font-weight: 600;
-  fill: #000000;
+  fill: var(--db-text-heading);    /* ✅ was hardcoded #000000 — SVG text */
 }
 
 .gaugeUnit {
   font-size: 14px;
-  fill: #666666;
+  fill: var(--db-text-muted);      /* ✅ was hardcoded #666666 */
 }
 
 .gaugeMark {
   font-size: 12px;
-  fill: #999999;
+  fill: var(--db-text-faint);      /* ✅ was hardcoded #999999 */
 }
 
 .windDetails {
@@ -173,7 +220,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-
 }
 
 .windRow {
@@ -181,7 +227,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--db-divider);
+  transition: border-color 0.3s ease;
 }
 
 .windRow:last-child {
@@ -190,14 +237,16 @@
 
 .windLabel {
   font-size: 13px;
-  color: #666666;
+  color: var(--db-text-muted);     /* ✅ was hardcoded #666666 */
   font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .windValue {
   font-size: 14px;
-  color: #000000;
+  color: var(--db-text-body);      /* ✅ was hardcoded #000000 */
   font-weight: 600;
+  transition: color 0.3s ease;
 }
 
 /* Current Value Display */
@@ -207,20 +256,23 @@
   align-items: center;
   margin-bottom: 16px;
   padding: 12px 16px;
-  background: #F9FAFB;
+  background: var(--db-bg-inner);  /* ✅ was hardcoded #F9FAFB */
   border-radius: 8px;
+  transition: background 0.3s ease;
 }
 
 .currentLabel {
   font-size: 13px;
-  color: #666666;
+  color: var(--db-text-muted);     /* ✅ was hardcoded #666666 */
   font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .currentNumber {
   font-size: 24px;
-  color: #1B7B4F;
+  color: var(--db-accent-number);
   font-weight: 700;
+  transition: color 0.3s ease;
 }
 
 /* UV Index Card */
@@ -239,13 +291,15 @@
 .uvCurrent {
   font-size: 16px;
   font-weight: 600;
-  color: #000000;
+  color: var(--db-text-heading);   /* ✅ was hardcoded #000000 */
+  transition: color 0.3s ease;
 }
 
 .uvWarning {
   font-size: 12px;
-  color: #DC2626;
+  color: var(--db-danger);         /* ✅ now adjusts in dark mode */
   font-weight: 500;
+  transition: color 0.3s ease;
 }
 
 .uvSlider {
@@ -289,21 +343,23 @@
   appearance: none;
   width: 24px;
   height: 24px;
-  background: #ffffff;
-  border: 3px solid #DC2626;
+  background: var(--db-bg-card);
+  border: 3px solid var(--db-danger);
   border-radius: 50%;
   cursor: default;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 .uvRange::-moz-range-thumb {
   width: 24px;
   height: 24px;
-  background: #ffffff;
-  border: 3px solid #DC2626;
+  background: var(--db-bg-card);
+  border: 3px solid var(--db-danger);
   border-radius: 50%;
   cursor: default;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  transition: background 0.3s ease, border-color 0.3s ease;
 }
 
 /* Recharts Customization */
@@ -314,6 +370,36 @@
 .rechartsLegendWrapper {
   font-family: 'Poppins', sans-serif;
   font-size: 12px;
+}
+
+/* Date Header */
+.dateHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--db-border);
+  margin-bottom: 20px;
+  transition: border-color 0.3s ease;
+}
+
+.currentDateTime h3 {
+  margin: 0;
+  color: var(--db-text-heading);   /* ✅ was hardcoded #2D3748 */
+  transition: color 0.3s ease;
+}
+
+.currentDateTime p {
+  margin: 4px 0 0;
+  color: var(--db-text-muted);     /* ✅ was hardcoded #666 */
+  font-size: 14px;
+  transition: color 0.3s ease;
+}
+
+.datePicker label {
+  margin-right: 8px;
+  color: var(--db-text-muted);     /* ✅ was hardcoded #666 */
+  transition: color 0.3s ease;
 }
 
 /* Responsive Design */
@@ -377,29 +463,4 @@
   .periodSelect {
     width: 100%;
   }
-
-  .dateHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px 0;
-  border-bottom: 1px solid #eee;
-  margin-bottom: 20px;
-}
-
-.currentDateTime h3 {
-  margin: 0;
-  color: #2D3748;
-}
-
-.currentDateTime p {
-  margin: 4px 0 0;
-  color: #666;
-  font-size: 14px;
-}
-
-.datePicker label {
-  margin-right: 8px;
-  color: #666;
-}
 }

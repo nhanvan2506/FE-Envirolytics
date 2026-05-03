@@ -99,6 +99,12 @@ const ApproveFeedback = React.lazy(
 const AdminMasterDataPage = React.lazy(
     () => import('../features/admin/pages/AdminMasterDataPage.tsx')
 );
+const ReportingPage = React.lazy(
+    () => import('../features/reporting/pages/ReportingPage.tsx')
+);
+const WhatIfDetail = React.lazy(
+    () => import('../features/saved-scenario/pages/WhatIfDetail.tsx')
+);
 
 // --- Components ---
 
@@ -308,8 +314,20 @@ function App() {
                                     ])}
                                 />
                                 <Route
+                                    path="reporting"
+                                    element={withRoleGuard(ReportingPage, [
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route
                                     path="saved-scenario"
                                     element={withRoleGuard(SavedScenario, [
+                                        'local_government',
+                                    ])}
+                                />
+                                <Route
+                                    path="saved-scenario/what-if/:id"
+                                    element={withRoleGuard(WhatIfDetail, [
                                         'local_government',
                                     ])}
                                 />
