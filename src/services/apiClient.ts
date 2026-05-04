@@ -8,8 +8,8 @@ import API_BASE_URL from "../config/api.config";
 
 type RetriableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
 
-// Accept either Record or FormData for flexible data types
-type ApiClientData = Record<string, unknown> | FormData;
+// Accept structured request bodies without forcing index signatures on every DTO.
+type ApiClientData = object | FormData;
 
 class ApiClient {
   private axiosInstance: AxiosInstance;
@@ -24,16 +24,16 @@ class ApiClient {
   constructor() {
     this.axiosInstance = axios.create({
       baseURL: API_BASE_URL,
-      timeout: 10000,
+      timeout: 100000,
       headers: { "Content-Type": "application/json" },
-      withCredentials: true,
+      withCredentials: false,
     });
 
     this.refreshInstance = axios.create({
       baseURL: API_BASE_URL,
-      timeout: 10000,
+      timeout: 100000,
       headers: { "Content-Type": "application/json" },
-      withCredentials: true,
+      withCredentials: false,
     });
 
     this.axiosInstance.interceptors.response.use(
