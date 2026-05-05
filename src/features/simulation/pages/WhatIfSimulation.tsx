@@ -10,22 +10,37 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import { VIETNAM_PROVINCES } from '../../../config/vietnam-province';
+import {
+    normalizeProvinceName,
+    VIETNAM_PROVINCES,
+} from '../../../config/vietnam-province';
 import {
     evaluateScenarioRecommendations,
     type GenerateSolutionsPayload,
     type SolutionsRecommendationResponse,
     type SolutionsScenarioType,
 } from '../../../services/solutionsService';
+import {
+    runAqiWhatIfSimulation,
+    type AqiWhatIfResponse,
+    type WhatIfTimeRange,
+} from '../services/whatIfService';
 import styles from './WhatIfSimulation.module.css';
 
 type ScenarioType = 'Air Quality' | 'Rainfall' | 'Temperature' | 'Wind Speed';
-type TimeRange = '24hours' | '3days' | 'week' | 'custom';
 
 interface ChartDataPoint {
     time: string;
-    primary: number;
+    primary?: number;
     secondary?: number;
+    baselineAqi?: number;
+    projectedAqi?: number;
+}
+
+interface ResultTableRow {
+    label: string;
+    original: string;
+    projected: string;
 }
 
 interface ScenarioUiConfig {
@@ -38,12 +53,6 @@ interface ScenarioUiConfig {
     secondaryBaseSeries?: number[];
     projectedIndicatorKey: string;
     baseIndicatorKey: string;
-}
-
-interface ResultTableRow {
-    label: string;
-    original: string;
-    projected: string;
 }
 
 interface RecommendationActionState {
@@ -181,27 +190,81 @@ const DEFAULT_FORECAST_PAYLOADS: Record<
 };
 
 const STORAGE_KEY = 'envirolytics.latestSolutionsRecommendation';
+const SAVED_SCENARIOS_KEY = 'envirolytics-whatif-scenarios';
+
+function formatTimestampLabel(value: string) {
+    const timestamp = new Date(value);
+    return Number.isNaN(timestamp.getTime())
+        ? value
+        : timestamp.toLocaleString([], {
+              month: 'short',
+              day: 'numeric',
+              hour: '2-digit',
+          });
+}
+
+function extractErrorMessage(error: unknown) {
+    const maybeError = error as {
+        response?: {
+            data?: {
+                error?: string;
+                errors?: string[];
+            };
+        };
+    };
+
+    if (typeof maybeError.response?.data?.error === 'string') {
+        return maybeError.response.data.error;
+    }
+    if (
+        Array.isArray(maybeError.response?.data?.errors) &&
+        maybeError.response.data.errors.length > 0
+    ) {
+        return maybeError.response.data.errors.join(' ');
+    }
+    return error instanceof Error
+        ? error.message
+        : 'Unable to run the what-if simulation right now.';
+}
+
+function buildAqiForecastPayload(
+    result: AqiWhatIfResponse
+): Record<string, unknown> {
+    return {
+        forecast_id: result.forecast_id,
+        province: result.province,
+        aqi: result.summary.projected_avg_aqi,
+        baseline_aqi: result.summary.baseline_avg_aqi,
+        peak_aqi: result.summary.projected_peak_aqi,
+        baseline_peak_aqi: result.summary.baseline_peak_aqi,
+        risk_level: result.summary.risk_level,
+        projected_category: result.summary.projected_category,
+        forecast_horizon_hours: result.forecast_horizon_hours,
+    };
+}
 
 const WhatIfSimulation = () => {
     const navigate = useNavigate();
     const [selectedScenario, setSelectedScenario] =
         useState<ScenarioType>('Air Quality');
-    const [timeRange, setTimeRange] = useState<TimeRange>('24hours');
-    const [enableCustomDays, setEnableCustomDays] = useState<boolean>(false);
-    const [customDays, setCustomDays] = useState<number>(1);
-    const [pm25Increase, setPM25Increase] = useState<number>(30);
-    const [pm10Increase, setPM10Increase] = useState<number>(70);
-    const [selectedLocation, setSelectedLocation] = useState<string>('79'); // HCMC code
+    const [timeRange, setTimeRange] = useState<WhatIfTimeRange>('24hours');
+    const [enableCustomDays, setEnableCustomDays] = useState(false);
+    const [customDays, setCustomDays] = useState(1);
+    const [pm25Increase, setPM25Increase] = useState(30);
+    const [pm10Increase, setPM10Increase] = useState(70);
+    const [selectedLocation, setSelectedLocation] = useState('79');
     const [showResults, setShowResults] = useState(false);
     const [isGenerating, setIsGenerating] = useState(false);
     const [requestError, setRequestError] = useState<string | null>(null);
+    const [saveMessage, setSaveMessage] = useState<string | null>(null);
     const [recommendationResponse, setRecommendationResponse] =
         useState<SolutionsRecommendationResponse | null>(null);
+    const [aqiResult, setAqiResult] = useState<AqiWhatIfResponse | null>(null);
 
     const locationName = useMemo(() => {
         return (
             VIETNAM_PROVINCES.find(
-                (p) => String(p.code) === String(selectedLocation)
+                (province) => String(province.code) === String(selectedLocation)
             )?.name ?? 'Ho Chi Minh City'
         );
     }, [selectedLocation]);
@@ -280,6 +343,14 @@ const WhatIfSimulation = () => {
     }, [pm10Increase, pm25Increase, selectedScenarioType]);
 
     const chartData = useMemo<ChartDataPoint[]>(() => {
+        if (aqiResult) {
+            return aqiResult.predictions.map((prediction) => ({
+                time: formatTimestampLabel(prediction.timestamp),
+                baselineAqi: prediction.baseline_aqi,
+                projectedAqi: prediction.aqi,
+            }));
+        }
+
         const primaryMultiplier = 1 + pm25Increase / 100;
         const secondaryMultiplier = scenarioUiConfig.supportsSecondaryOverride
             ? 1 + pm10Increase / 100
@@ -303,9 +374,47 @@ const WhatIfSimulation = () => {
                       )
                     : undefined,
         }));
-    }, [pm10Increase, pm25Increase, scenarioUiConfig]);
+    }, [aqiResult, pm10Increase, pm25Increase, scenarioUiConfig]);
 
     const resultTableData: ResultTableRow[] = useMemo(() => {
+        if (aqiResult) {
+            const summary = aqiResult.summary;
+            return [
+                {
+                    label: 'Risk Level',
+                    original: summary.baseline_category,
+                    projected: summary.projected_category || summary.risk_level,
+                },
+                {
+                    label: 'Average AQI',
+                    original: summary.baseline_avg_aqi.toFixed(2),
+                    projected: summary.projected_avg_aqi.toFixed(2),
+                },
+                {
+                    label: 'Peak AQI',
+                    original: summary.baseline_peak_aqi.toFixed(2),
+                    projected: summary.projected_peak_aqi.toFixed(2),
+                },
+                {
+                    label: 'PM2.5 Change',
+                    original: '0%',
+                    projected: `${summary.pm25_increase_pct}%`,
+                },
+                {
+                    label: 'PM10 Change',
+                    original: '0%',
+                    projected: `${summary.pm10_increase_pct}%`,
+                },
+                {
+                    label: 'Generated cards',
+                    original: '0',
+                    projected: String(
+                        recommendationResponse?.cards.length ?? 0
+                    ),
+                },
+            ];
+        }
+
         const cards = recommendationResponse?.cards ?? [];
         const topCard = cards[0];
         const topInputs = topCard?.inputs_used ?? {};
@@ -352,6 +461,7 @@ const WhatIfSimulation = () => {
             },
         ];
     }, [
+        aqiResult,
         pm10Increase,
         pm25Increase,
         recommendationResponse,
@@ -360,42 +470,111 @@ const WhatIfSimulation = () => {
     ]);
 
     const analysisText = useMemo(() => {
+        if (aqiResult) {
+            const summary = aqiResult.summary;
+            return `For ${locationName}, the simulated PM2.5 and PM10 adjustments raise the average AQI from ${summary.baseline_avg_aqi.toFixed(
+                2
+            )} to ${summary.projected_avg_aqi.toFixed(
+                2
+            )}. The peak AQI reaches ${summary.projected_peak_aqi.toFixed(
+                2
+            )}, which corresponds to a ${summary.risk_level} risk level.`;
+        }
+
         const topCard = recommendationResponse?.cards?.[0];
         if (!topCard) {
             return `Generate a ${selectedScenario.toLowerCase()} scenario for ${locationName} to receive ranked recommendation cards and an explainable mitigation summary.`;
         }
 
         return `${topCard.summary} ${topCard.rationale}`;
-    }, [locationName, recommendationResponse, selectedScenario]);
+    }, [aqiResult, locationName, recommendationResponse, selectedScenario]);
 
     const handleGenerate = async () => {
-        const payload: GenerateSolutionsPayload = {
-            region_id: Number(selectedLocation),
-            region_name: locationName,
-            forecast_time: new Date().toISOString(),
-            scenario_type: selectedScenarioType,
-            time_range: enableCustomDays ? `${customDays}days` : timeRange,
-            request_mode: 'DIRECT',
-            forecast_payload: forecastPayload,
-            scenario_overrides: scenarioOverrides,
-        };
+        setSaveMessage(null);
+        setRequestError(null);
+        setRecommendationResponse(null);
+        setAqiResult(null);
 
         try {
             setIsGenerating(true);
-            setRequestError(null);
+
+            if (selectedScenarioType === 'AIR_QUALITY') {
+                const response = await runAqiWhatIfSimulation({
+                    location: normalizeProvinceName(locationName),
+                    time_range: enableCustomDays ? 'custom' : timeRange,
+                    custom_days: enableCustomDays ? customDays : undefined,
+                    scenario: 'Air Quality',
+                    pm25_adjustment_pct: pm25Increase,
+                    pm10_adjustment_pct: pm10Increase,
+                });
+
+                setAqiResult(response);
+                setShowResults(true);
+
+                const recommendation = await evaluateScenarioRecommendations({
+                    region_id: Number(selectedLocation),
+                    region_name: locationName,
+                    forecast_time: response.created_at,
+                    scenario_type: selectedScenarioType,
+                    time_range: enableCustomDays
+                        ? `${customDays}days`
+                        : timeRange,
+                    request_mode: 'DIRECT',
+                    forecast_payload: buildAqiForecastPayload(response),
+                    scenario_overrides: scenarioOverrides,
+                });
+                setRecommendationResponse(recommendation);
+                return;
+            }
+
+            const payload: GenerateSolutionsPayload = {
+                region_id: Number(selectedLocation),
+                region_name: locationName,
+                forecast_time: new Date().toISOString(),
+                scenario_type: selectedScenarioType,
+                time_range: enableCustomDays ? `${customDays}days` : timeRange,
+                request_mode: 'DIRECT',
+                forecast_payload: forecastPayload,
+                scenario_overrides: scenarioOverrides,
+            };
+
             const response = await evaluateScenarioRecommendations(payload);
             setRecommendationResponse(response);
             setShowResults(true);
         } catch (error) {
-            const fallbackMessage =
-                error instanceof Error
-                    ? error.message
-                    : 'Unable to generate recommendations for the selected scenario.';
-            setRecommendationResponse(null);
-            setRequestError(fallbackMessage);
-            setShowResults(true);
+            setRequestError(extractErrorMessage(error));
+            setShowResults(Boolean(aqiResult));
         } finally {
             setIsGenerating(false);
+        }
+    };
+
+    const handleSave = () => {
+        if (!aqiResult) {
+            return;
+        }
+
+        const savedScenario = {
+            id: aqiResult.forecast_id,
+            name: `${locationName} Air Quality What-If`,
+            category: selectedScenario,
+            description: `PM2.5 +${aqiResult.summary.pm25_increase_pct}% and PM10 +${aqiResult.summary.pm10_increase_pct}% over ${aqiResult.forecast_horizon_hours} hours.`,
+            date: new Date(aqiResult.created_at).toISOString().slice(0, 10),
+            payload: aqiResult,
+        };
+
+        try {
+            const existingRaw = localStorage.getItem(SAVED_SCENARIOS_KEY);
+            const existing = existingRaw
+                ? (JSON.parse(existingRaw) as unknown[])
+                : [];
+            localStorage.setItem(
+                SAVED_SCENARIOS_KEY,
+                JSON.stringify([savedScenario, ...existing])
+            );
+            setSaveMessage('Simulation saved to local storage.');
+        } catch {
+            setRequestError('Unable to save simulation to local storage.');
         }
     };
 
@@ -432,15 +611,12 @@ const WhatIfSimulation = () => {
 
     return (
         <div className={styles.container}>
-            {/* Header */}
             <div className={styles.header}>
                 <h1 className={styles.title}>What-if Scenario</h1>
             </div>
 
-            {/* Controls Card */}
             <div className={styles.controlsCard}>
                 <div className={styles.controlsGrid}>
-                    {/* Column 1: Choose Scenario */}
                     <div className={styles.column}>
                         <h3 className={styles.columnTitle}>Choose Scenario</h3>
                         <div className={styles.scenarioList}>
@@ -451,6 +627,7 @@ const WhatIfSimulation = () => {
                                     onClick={() =>
                                         setSelectedScenario(scenario)
                                     }
+                                    type="button"
                                 >
                                     {scenario}
                                 </button>
@@ -458,7 +635,6 @@ const WhatIfSimulation = () => {
                         </div>
                     </div>
 
-                    {/* Column 2: Time Range */}
                     <div className={styles.column}>
                         <h3 className={styles.columnTitle}>Time Range</h3>
                         <div className={styles.timeRangeButtons}>
@@ -468,6 +644,7 @@ const WhatIfSimulation = () => {
                                     setTimeRange('24hours');
                                     setEnableCustomDays(false);
                                 }}
+                                type="button"
                             >
                                 Next 24 hours
                             </button>
@@ -477,6 +654,7 @@ const WhatIfSimulation = () => {
                                     setTimeRange('3days');
                                     setEnableCustomDays(false);
                                 }}
+                                type="button"
                             >
                                 Next 3 days
                             </button>
@@ -486,20 +664,21 @@ const WhatIfSimulation = () => {
                                     setTimeRange('week');
                                     setEnableCustomDays(false);
                                 }}
+                                type="button"
                             >
                                 Next week
                             </button>
                         </div>
 
-                        {/* Custom Days Input */}
                         <div className={styles.customDaysSection}>
                             <label className={styles.customDaysCheckboxLabel}>
                                 <input
                                     type="checkbox"
                                     checked={enableCustomDays}
-                                    onChange={(e) => {
-                                        setEnableCustomDays(e.target.checked);
-                                        if (e.target.checked) {
+                                    onChange={(event) => {
+                                        const checked = event.target.checked;
+                                        setEnableCustomDays(checked);
+                                        if (checked) {
                                             setTimeRange('custom');
                                         }
                                     }}
@@ -521,10 +700,16 @@ const WhatIfSimulation = () => {
                                             <input
                                                 type="number"
                                                 value={customDays}
-                                                onChange={(e) => {
-                                                    const value = Math.max(
-                                                        1,
-                                                        Number(e.target.value)
+                                                onChange={(event) => {
+                                                    const value = Math.min(
+                                                        30,
+                                                        Math.max(
+                                                            1,
+                                                            Number(
+                                                                event.target
+                                                                    .value
+                                                            ) || 1
+                                                        )
                                                     );
                                                     setCustomDays(value);
                                                 }}
@@ -532,7 +717,7 @@ const WhatIfSimulation = () => {
                                                     styles.customDaysInput
                                                 }
                                                 min="1"
-                                                max="365"
+                                                max="30"
                                                 placeholder="Enter days"
                                             />
                                             <span
@@ -554,7 +739,6 @@ const WhatIfSimulation = () => {
                         </div>
                     </div>
 
-                    {/* Column 3: Input */}
                     <div className={styles.column}>
                         <h3 className={styles.columnTitle}>Input</h3>
                         <div className={styles.inputGroup}>
@@ -566,14 +750,13 @@ const WhatIfSimulation = () => {
                                     <input
                                         type="number"
                                         value={pm25Increase}
-                                        onChange={(e) =>
+                                        onChange={(event) =>
                                             setPM25Increase(
-                                                Number(e.target.value)
+                                                Number(event.target.value) || 0
                                             )
                                         }
                                         className={styles.input}
                                         min="0"
-                                        max="100"
                                     />
                                     <span className={styles.suffix}>%</span>
                                 </div>
@@ -588,14 +771,15 @@ const WhatIfSimulation = () => {
                                         <input
                                             type="number"
                                             value={pm10Increase}
-                                            onChange={(e) =>
+                                            onChange={(event) =>
                                                 setPM10Increase(
-                                                    Number(e.target.value)
+                                                    Number(
+                                                        event.target.value
+                                                    ) || 0
                                                 )
                                             }
                                             className={styles.input}
                                             min="0"
-                                            max="100"
                                         />
                                         <span className={styles.suffix}>%</span>
                                     </div>
@@ -604,14 +788,13 @@ const WhatIfSimulation = () => {
                         </div>
                     </div>
 
-                    {/* Column 4: Location */}
                     <div className={styles.column}>
                         <h3 className={styles.columnTitle}>Location</h3>
                         <div className={styles.locationDropdown}>
                             <select
                                 value={selectedLocation}
-                                onChange={(e) =>
-                                    setSelectedLocation(e.target.value)
+                                onChange={(event) =>
+                                    setSelectedLocation(event.target.value)
                                 }
                                 className={styles.locationSelect}
                             >
@@ -640,20 +823,25 @@ const WhatIfSimulation = () => {
                     </div>
                 </div>
 
-                {/* Generate Button */}
+                {requestError && (
+                    <div className={styles.errorBanner}>{requestError}</div>
+                )}
+                {saveMessage && (
+                    <div className={styles.successBanner}>{saveMessage}</div>
+                )}
+
                 <button
                     className={styles.generateBtn}
                     onClick={handleGenerate}
                     disabled={isGenerating}
+                    type="button"
                 >
                     {isGenerating ? 'Generating...' : 'Generate'}
                 </button>
             </div>
 
-            {/* Results Section */}
             {showResults && (
                 <div className={styles.resultsGrid}>
-                    {/* Left: Chart */}
                     <div className={styles.chartCard}>
                         <h2 className={styles.sectionTitle}>
                             Predicted Outcome
@@ -676,60 +864,121 @@ const WhatIfSimulation = () => {
                                     />
                                     <Tooltip />
                                     <Legend />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="primary"
-                                        stroke="#1b7b4f"
-                                        strokeWidth={2}
-                                        dot={{ r: 4 }}
-                                        name={
-                                            scenarioUiConfig.primarySeriesLabel
-                                        }
-                                        isAnimationActive={false}
-                                    />
-                                    {scenarioUiConfig.secondarySeriesLabel ? (
-                                        <Line
-                                            type="monotone"
-                                            dataKey="secondary"
-                                            stroke="#8CD895"
-                                            strokeWidth={2}
-                                            dot={{ r: 4 }}
-                                            name={
-                                                scenarioUiConfig.secondarySeriesLabel
-                                            }
-                                            isAnimationActive={false}
-                                        />
-                                    ) : null}
+                                    {aqiResult ? (
+                                        <>
+                                            <Line
+                                                type="monotone"
+                                                dataKey="baselineAqi"
+                                                stroke="#94a3b8"
+                                                strokeWidth={2}
+                                                dot={{ r: 3 }}
+                                                name="Baseline AQI"
+                                                isAnimationActive={false}
+                                            />
+                                            <Line
+                                                type="monotone"
+                                                dataKey="projectedAqi"
+                                                stroke="#1b7b4f"
+                                                strokeWidth={2}
+                                                dot={{ r: 4 }}
+                                                name="Projected AQI"
+                                                isAnimationActive={false}
+                                            />
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Line
+                                                type="monotone"
+                                                dataKey="primary"
+                                                stroke="#1b7b4f"
+                                                strokeWidth={2}
+                                                dot={{ r: 4 }}
+                                                name={
+                                                    scenarioUiConfig.primarySeriesLabel
+                                                }
+                                                isAnimationActive={false}
+                                            />
+                                            {scenarioUiConfig.secondarySeriesLabel ? (
+                                                <Line
+                                                    type="monotone"
+                                                    dataKey="secondary"
+                                                    stroke="#8CD895"
+                                                    strokeWidth={2}
+                                                    dot={{ r: 4 }}
+                                                    name={
+                                                        scenarioUiConfig.secondarySeriesLabel
+                                                    }
+                                                    isAnimationActive={false}
+                                                />
+                                            ) : null}
+                                        </>
+                                    )}
                                 </LineChart>
                             </ResponsiveContainer>
                         </div>
                         <div className={styles.badgesContainer}>
-                            <span className={styles.badge}>
-                                {scenarioUiConfig.primarySeriesLabel}{' '}
-                                <span className={styles.badge_percent}>
-                                    +{pm25Increase}%
-                                </span>
-                            </span>
-                            {scenarioUiConfig.supportsSecondaryOverride &&
-                            scenarioUiConfig.secondarySeriesLabel ? (
-                                <span className={styles.badge}>
-                                    {scenarioUiConfig.secondarySeriesLabel}{' '}
-                                    <span className={styles.badge_percent}>
-                                        +{pm10Increase}%
+                            {aqiResult ? (
+                                <>
+                                    <span className={styles.badge}>
+                                        PM2.5{' '}
+                                        <span className={styles.badge_percent}>
+                                            +
+                                            {
+                                                aqiResult.summary
+                                                    .pm25_increase_pct
+                                            }
+                                            %
+                                        </span>
                                     </span>
-                                </span>
-                            ) : scenarioUiConfig.secondarySeriesLabel ? (
-                                <span className={styles.badge}>
-                                    {scenarioUiConfig.secondarySeriesLabel}{' '}
-                                    <span className={styles.badge_percent}>
-                                        Context
+                                    <span className={styles.badge}>
+                                        PM10{' '}
+                                        <span className={styles.badge_percent}>
+                                            +
+                                            {
+                                                aqiResult.summary
+                                                    .pm10_increase_pct
+                                            }
+                                            %
+                                        </span>
                                     </span>
-                                </span>
-                            ) : null}
+                                </>
+                            ) : (
+                                <>
+                                    <span className={styles.badge}>
+                                        {scenarioUiConfig.primarySeriesLabel}{' '}
+                                        <span className={styles.badge_percent}>
+                                            +{pm25Increase}%
+                                        </span>
+                                    </span>
+                                    {scenarioUiConfig.supportsSecondaryOverride &&
+                                    scenarioUiConfig.secondarySeriesLabel ? (
+                                        <span className={styles.badge}>
+                                            {
+                                                scenarioUiConfig.secondarySeriesLabel
+                                            }{' '}
+                                            <span
+                                                className={styles.badge_percent}
+                                            >
+                                                +{pm10Increase}%
+                                            </span>
+                                        </span>
+                                    ) : scenarioUiConfig.secondarySeriesLabel ? (
+                                        <span className={styles.badge}>
+                                            {
+                                                scenarioUiConfig.secondarySeriesLabel
+                                            }{' '}
+                                            <span
+                                                className={styles.badge_percent}
+                                            >
+                                                Context
+                                            </span>
+                                        </span>
+                                    ) : null}
+                                </>
+                            )}
                         </div>
                     </div>
 
-                    {/* Right: Analysis */}
                     <div className={styles.analysisCard}>
                         <div className={styles.analysisHeader}>
                             <h2 className={styles.sectionTitle}>
@@ -737,23 +986,20 @@ const WhatIfSimulation = () => {
                             </h2>
                             <button
                                 className={styles.saveBtn}
-                                onClick={() =>
-                                    alert(
-                                        'What-If Simulation saved to Local Storage!'
-                                    )
-                                }
+                                onClick={handleSave}
+                                disabled={!aqiResult}
+                                type="button"
                             >
                                 Save
                             </button>
                         </div>
 
-                        {/* Data Table */}
                         <div className={styles.tableWrapper}>
                             <table className={styles.resultTable}>
                                 <tbody>
-                                    {resultTableData.map((row, idx) => (
+                                    {resultTableData.map((row) => (
                                         <tr
-                                            key={idx}
+                                            key={row.label}
                                             className={styles.tableRow}
                                         >
                                             <td className={styles.tableLabel}>
@@ -782,23 +1028,14 @@ const WhatIfSimulation = () => {
                             </table>
                         </div>
 
-                        {/* Analysis Text */}
                         <h2 className={styles.sectionTitle}>Analysis</h2>
-                        {requestError ? (
-                            <p className={styles.analysisText}>
-                                {requestError}
-                            </p>
-                        ) : (
-                            <p className={styles.analysisText}>
-                                {analysisText}
-                            </p>
-                        )}
+                        <p className={styles.analysisText}>{analysisText}</p>
 
-                        {/* Action Button */}
                         <button
                             className={styles.actionBtn}
                             onClick={handleOpenRecommendations}
                             disabled={!recommendationResponse}
+                            type="button"
                         >
                             Recommended Action
                         </button>

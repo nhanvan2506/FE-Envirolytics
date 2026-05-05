@@ -71,6 +71,14 @@ html[data-theme="dark"] {
   gap: 12px;
 }
 
+.helperText {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9a3412;
+}
+
 .columnTitle {
   font-family: "Poppins", sans-serif;
   font-size: 14px;
@@ -387,10 +395,37 @@ html[data-theme="dark"] {
   box-shadow: 0 4px 12px rgba(27, 123, 79, 0.3);
 }
 
+.generateBtn:disabled {
+  cursor: wait;
+  opacity: 0.8;
+  box-shadow: none;
+}
+
 .generateBtn:active {
   background-color: var(--accent-dark);
 }
 
+.errorBanner,
+.successBanner {
+  margin-top: 8px;
+  margin-right: 144px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-family: "Poppins", sans-serif;
+  font-size: 13px;
+}
+
+.errorBanner {
+  background-color: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+}
+
+.successBanner {
+  background-color: #ecfdf3;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
 /* Results Grid */
 .resultsGrid {
   display: grid;
@@ -622,10 +657,15 @@ align-items: center;
   }
 
   .generateBtn {
-    width: calc(100% - 48px);
-    bottom: 24px;
-    left: 24px;
-    right: 24px;
+      width: calc(100% - 48px);
+      bottom: 24px;
+      left: 24px;
+      right: 24px;
+    }
+
+  .errorBanner,
+  .successBanner {
+    margin-right: 0;
   }
 
   .analysisHeader {

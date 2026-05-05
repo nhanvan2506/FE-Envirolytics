@@ -17,8 +17,8 @@ type RetriableConfig = InternalAxiosRequestConfig & {
     suppressAuthRedirect?: boolean;
 };
 
-// Accept either Record or FormData for flexible data types
-type ApiClientData = Record<string, unknown> | FormData;
+// Accept structured request bodies without forcing index signatures on every DTO.
+type ApiClientData = object | FormData;
 
 // Event listeners for logout
 // This allows UserContext and other components to be notified when token expires
