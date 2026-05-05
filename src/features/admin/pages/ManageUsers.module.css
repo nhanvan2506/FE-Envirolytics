@@ -41,7 +41,8 @@
 .addButton,
 .secondaryButton,
 .primaryButton,
-.ghostButton {
+.ghostButton,
+.refreshButton {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -63,10 +64,39 @@
     color: #ffffff;
 }
 
+.addButton {
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    transition: background 0.3s ease;
+}
+
+.refreshButton {
+    border-radius: 10px;
+    background-color: #1b7b4f;
+    color: #ffffff;
+    padding: 12px 18px;
+}
+
 .addButton:hover:not(:disabled),
+.addButton:focus-visible:not(:disabled) {
+    background-color: #155a3a;
+    box-shadow: none;
+}
+
+.addButton:focus-visible {
+    outline: none;
+}
+
 .primaryButton:hover:not(:disabled) {
     background-color: #165b3f;
     box-shadow: 0 4px 8px rgba(27, 123, 79, 0.2);
+}
+
+.refreshButton:hover:not(:disabled) {
+    background-color: #165b3f;
+    box-shadow: 0 8px 20px rgba(27, 123, 79, 0.18);
 }
 
 .secondaryButton,
@@ -95,6 +125,7 @@
 .secondaryButton:disabled,
 .primaryButton:disabled,
 .ghostButton:disabled,
+.refreshButton:disabled,
 .iconButton:disabled {
     opacity: 0.7;
     cursor: not-allowed;
@@ -646,6 +677,182 @@
 
 .emptyPanel .primaryButton {
     margin-top: 8px;
+}
+
+:global(html[data-theme='dark']) .manageUsers {
+    background-color: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .header {
+    border-bottom-color: #374151;
+}
+
+:global(html[data-theme='dark']) .title,
+:global(html[data-theme='dark']) .summaryValue,
+:global(html[data-theme='dark']) .stateCard h3,
+:global(html[data-theme='dark']) .emptyPanel h3,
+:global(html[data-theme='dark']) .cardTitle,
+:global(html[data-theme='dark']) .metricValue,
+:global(html[data-theme='dark']) .detailValue,
+:global(html[data-theme='dark']) .searchInput,
+:global(html[data-theme='dark']) .input,
+:global(html[data-theme='dark']) .userName,
+:global(html[data-theme='dark']) .fieldLabel {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .subtitle,
+:global(html[data-theme='dark']) .panelDescription,
+:global(html[data-theme='dark']) .summaryLabel,
+:global(html[data-theme='dark']) .stateCard p,
+:global(html[data-theme='dark']) .emptyPanel p,
+:global(html[data-theme='dark']) .metricLabel,
+:global(html[data-theme='dark']) .detailLabel,
+:global(html[data-theme='dark']) .userMeta,
+:global(html[data-theme='dark']) .fieldHelperText,
+:global(html[data-theme='dark']) .detailHint,
+:global(html[data-theme='dark']) .searchField {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .summaryCard,
+:global(html[data-theme='dark']) .card,
+:global(html[data-theme='dark']) .stateCard,
+:global(html[data-theme='dark']) .emptyPanel {
+    border-color: #374151;
+    background: #1f2937;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+:global(html[data-theme='dark']) .secondaryButton,
+:global(html[data-theme='dark']) .ghostButton,
+:global(html[data-theme='dark']) .iconButton,
+:global(html[data-theme='dark']) .searchField,
+:global(html[data-theme='dark']) .input {
+    border-color: #4b5563;
+    background-color: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .secondaryButton:hover:not(:disabled),
+:global(html[data-theme='dark']) .ghostButton:hover:not(:disabled),
+:global(html[data-theme='dark']) .iconButton:hover:not(:disabled) {
+    background-color: #1f2937;
+}
+
+:global(html[data-theme='dark']) .summaryIcon,
+:global(html[data-theme='dark']) .toolbarStat {
+    background: rgba(16, 185, 129, 0.16);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .metricItem,
+:global(html[data-theme='dark']) .selectedUserIdentity,
+:global(html[data-theme='dark']) .detailItem {
+    border-color: #374151;
+    background-color: #111827;
+}
+
+:global(html[data-theme='dark']) .cardHeader,
+:global(html[data-theme='dark']) .panelHeader,
+:global(html[data-theme='dark']) .tableWrapper,
+:global(html[data-theme='dark']) .table th,
+:global(html[data-theme='dark']) .table td {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .table th {
+    background: #111827;
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .table tbody tr:hover {
+    background-color: rgba(52, 211, 153, 0.08);
+}
+
+:global(html[data-theme='dark']) .selectedRow {
+    background-color: rgba(16, 185, 129, 0.14);
+}
+
+:global(html[data-theme='dark']) .avatar,
+:global(html[data-theme='dark']) .avatar img {
+    border-color: #374151;
+    background-color: #111827;
+}
+
+:global(html[data-theme='dark']) .roleBadge {
+    background: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+}
+
+:global(html[data-theme='dark']) .status-active {
+    background: rgba(22, 101, 52, 0.3);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .status-inactive,
+:global(html[data-theme='dark']) .status-unknown {
+    background: rgba(148, 163, 184, 0.16);
+    border-color: #4b5563;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .status-suspended {
+    background: rgba(194, 65, 12, 0.2);
+    border-color: rgba(251, 146, 60, 0.35);
+    color: #fdba74;
+}
+
+:global(html[data-theme='dark']) .status-locked,
+:global(html[data-theme='dark']) .deleteButton,
+:global(html[data-theme='dark']) .dangerButton {
+    background: rgba(185, 28, 28, 0.16);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .deleteButton:hover:not(:disabled),
+:global(html[data-theme='dark']) .dangerButton:hover:not(:disabled) {
+    background: rgba(185, 28, 28, 0.24);
+}
+
+:global(html[data-theme='dark']) .errorBanner {
+    background-color: rgba(185, 28, 28, 0.18);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+:global(html[data-theme='dark']) .warningBanner {
+    background-color: rgba(146, 64, 14, 0.2);
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+:global(html[data-theme='dark']) .successBanner {
+    background-color: rgba(22, 101, 52, 0.26);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+:global(html[data-theme='dark']) .loadingSpinner {
+    border-color: #374151;
+    border-top-color: #34d399;
+}
+
+:global(html[data-theme='dark'])
+    .manageUsers
+    :global(.recharts-cartesian-grid line) {
+    stroke: #374151;
+}
+
+:global(html[data-theme='dark']) .manageUsers :global(.recharts-text),
+:global(html[data-theme='dark'])
+    .manageUsers
+    :global(.recharts-legend-item-text) {
+    fill: #cbd5e1;
+    color: #cbd5e1 !important;
 }
 
 @keyframes spin {

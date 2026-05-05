@@ -224,7 +224,11 @@ const AdminMasterDataPage: React.FC = () => {
                         />
                         Active
                     </label>
-                    <button type="submit" disabled={saving}>
+                    <button
+                        type="submit"
+                        
+                        disabled={saving}
+                    >
                         {saving
                             ? 'Saving...'
                             : editingId !== null

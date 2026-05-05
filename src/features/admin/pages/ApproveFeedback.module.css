@@ -6,7 +6,13 @@
 
 /* Header Section */
 .header {
-    margin-bottom: 16px;
+    display: flex;
+    justify-content: space-between; /* Đẩy Title và Actions ra 2 đầu */
+    align-items: center; /* Canh giữa theo chiều dọc */
+    gap: 16px;
+    flex-wrap: wrap; /* Cho phép rớt dòng nếu màn hình quá nhỏ */
+    margin-bottom: 24px;
+    /* margin-bottom: 16px; */
 }
 
 .title {
@@ -44,12 +50,38 @@
 }
 
 .refreshButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 10px;
+    background-color: #1b7b4f;
+    color: #ffffff;
+    padding: 12px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
     white-space: nowrap;
+}
+
+.refreshButton:hover:not(:disabled) {
+    background-color: #165b3f;
+    box-shadow: 0 8px 20px rgba(27, 123, 79, 0.18);
+}
+
+.refreshButton:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+.spinningIcon {
+    animation: spin 1s linear infinite;
 }
 
 .filterToolbar {
     display: grid;
-    grid-template-columns: minmax(280px, 1.6fr) repeat(2, minmax(180px, 1fr));
+    grid-template-columns: minmax(280px, 1fr) repeat(2, 180px);
     gap: 12px;
     margin-bottom: 20px;
 }
@@ -107,6 +139,24 @@
     appearance: none;
     padding: 13px 36px 13px 42px;
     cursor: pointer;
+}
+
+.selectField > div > button {
+    min-height: 46px;
+    padding: 13px 36px 13px 42px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #1a202c;
+    box-shadow: none;
+}
+
+.selectField > div > button:hover,
+.selectField > div > button:focus-visible,
+.selectField > div > button[aria-expanded='true'] {
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
 }
 
 .sortBar {
@@ -563,6 +613,179 @@
     background-color: #fee2e2;
     color: #7f1d1d;
     border: 1px solid #f87171;
+}
+
+:global(html[data-theme='dark']) .approveFeedback {
+    background: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .title,
+:global(html[data-theme='dark']) .searchInput,
+:global(html[data-theme='dark']) .filterSelect,
+:global(html[data-theme='dark']) .sortSelect,
+:global(html[data-theme='dark']) .userName,
+:global(html[data-theme='dark']) .feedbackTitle {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .subtitle,
+:global(html[data-theme='dark']) .sortLabel,
+:global(html[data-theme='dark']) .resultCount,
+:global(html[data-theme='dark']) .date,
+:global(html[data-theme='dark']) .ratingText,
+:global(html[data-theme='dark']) .description,
+:global(html[data-theme='dark']) .attachmentItem,
+:global(html[data-theme='dark']) .emptyState p {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .hiddenNotice {
+    color: #fde68a;
+}
+
+:global(html[data-theme='dark']) .searchField,
+:global(html[data-theme='dark']) .selectField,
+:global(html[data-theme='dark']) .sortSelect,
+:global(html[data-theme='dark']) .card,
+:global(html[data-theme='dark']) .emptyState {
+    border-color: #374151;
+    background: #1f2937;
+}
+
+:global(html[data-theme='dark']) .searchField:focus-within,
+:global(html[data-theme='dark']) .selectField:focus-within,
+:global(html[data-theme='dark']) .sortSelect:focus {
+    border-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+}
+
+:global(html[data-theme='dark']) .selectField > div > button,
+:global(html[data-theme='dark']) .selectField > div > button:hover,
+:global(html[data-theme='dark']) .selectField > div > button:focus-visible,
+:global(html[data-theme='dark'])
+    .selectField
+    > div
+    > button[aria-expanded='true'] {
+    background: transparent;
+    border-color: transparent;
+    color: #f9fafb;
+    box-shadow: none;
+}
+
+:global(html[data-theme='dark']) .searchIcon,
+:global(html[data-theme='dark']) .selectIcon,
+:global(html[data-theme='dark']) .attachmentIcon {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .tabs,
+:global(html[data-theme='dark']) .cardFooter,
+:global(html[data-theme='dark']) .statusBadge {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .tab {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .tab:hover,
+:global(html[data-theme='dark']) .activeTab,
+:global(html[data-theme='dark']) .attachmentLink:hover {
+    color: #34d399;
+}
+
+:global(html[data-theme='dark']) .activeTab::after,
+:global(html[data-theme='dark']) .tabCount {
+    background-color: #34d399;
+    color: #052e2b;
+}
+
+:global(html[data-theme='dark']) .card:hover {
+    border-color: rgba(52, 211, 153, 0.45);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+}
+
+:global(html[data-theme='dark']) .roleBadgeCitizen,
+:global(html[data-theme='dark']) .categoryBadge {
+    background-color: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .roleBadgeGov {
+    background-color: rgba(59, 130, 246, 0.18);
+    color: #93c5fd;
+}
+
+:global(html[data-theme='dark']) .catHazard {
+    background-color: rgba(220, 38, 38, 0.18);
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .catSystem {
+    background-color: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+}
+
+:global(html[data-theme='dark']) .catForecast {
+    background-color: rgba(126, 34, 206, 0.22);
+    color: #d8b4fe;
+}
+
+:global(html[data-theme='dark']) .attachmentItem,
+:global(html[data-theme='dark']) .attachmentPreviewImage {
+    border-color: #374151;
+    background-color: #111827;
+}
+
+:global(html[data-theme='dark']) .rejectBtn {
+    background-color: transparent;
+    color: #fca5a5;
+    border-color: #f87171;
+}
+
+:global(html[data-theme='dark']) .rejectBtn:hover {
+    background-color: rgba(248, 113, 113, 0.14);
+    color: #fecaca;
+}
+
+:global(html[data-theme='dark']) .deleteBtn {
+    background-color: #1f2937;
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.45);
+}
+
+:global(html[data-theme='dark']) .deleteBtn:hover {
+    background-color: rgba(185, 28, 28, 0.24);
+    color: #fecaca;
+}
+
+:global(html[data-theme='dark']) .statusApproved,
+:global(html[data-theme='dark']) .approved {
+    background-color: rgba(22, 101, 52, 0.3);
+    color: #86efac;
+    border-color: rgba(34, 197, 94, 0.35);
+}
+
+:global(html[data-theme='dark']) .statusRejected,
+:global(html[data-theme='dark']) .rejected,
+:global(html[data-theme='dark']) .deleted {
+    background-color: rgba(185, 28, 28, 0.2);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+:global(html[data-theme='dark']) .statusHidden,
+:global(html[data-theme='dark']) .hidden {
+    background-color: rgba(146, 64, 14, 0.2);
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @keyframes slideIn {

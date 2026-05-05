@@ -76,6 +76,37 @@
     flex: 1;
 }
 
+.createInputStack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.createTextarea {
+    width: 100%;
+    min-height: 112px;
+    border: 1px solid #e6e6e6;
+    border-radius: 12px;
+    outline: none;
+    resize: none;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.55;
+    background: #fff;
+    color: #111827;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.createTextarea:focus {
+    border-color: #1b7b4f;
+    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.08);
+}
+
 .inputBox input {
     width: 100%;
     padding: 12px 14px;
@@ -88,27 +119,94 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 12px;
+    gap: 16px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #edf0f2;
+    flex-wrap: wrap;
 }
 
+.toolbarGroup,
+.categoryGroup,
 .pillRow {
     display: flex;
     gap: 8px;
     align-items: center;
 }
 
+.toolbarGroup {
+    padding-right: 14px;
+    border-right: 1px solid #e5e7eb;
+}
+
+.categoryGroup {
+    flex: 1;
+    gap: 12px;
+}
+
+.categoryLabel {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.iconAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    color: #5f6b7a;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.iconAction:hover,
+.iconAction:focus-visible {
+    background: #ecfdf5;
+    border-color: #bbf7d0;
+    color: #047857;
+    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.08);
+    outline: none;
+}
+
 .pill {
-    padding: 6px 10px;
+    padding: 7px 12px;
+    border: 1px solid transparent;
     border-radius: 999px;
     background: #f1f1f1;
+    color: #374151;
     font-size: 12px;
+    font-weight: 600;
     cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.pill:hover,
+.pill:focus-visible {
+    border-color: #86efac;
+    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.08);
+    outline: none;
 }
 
 .pill.active {
-    background: #d8ffdd;
-    color: #1b7b4f;
-    font-weight: 600;
+    background: #bbf7d0;
+    color: #065f46;
+    border-color: #34d399;
+    font-weight: 700;
 }
 
 .postBtn {
@@ -197,49 +295,8 @@
 
 /* ================= LOCATION STYLES ================= */
 
-/* 1. Khung chọn vị trí ở form Tạo bài viết */
-.locationInputWrapper {
-    display: flex;
-    align-items: center;
-    background: #fcfcfc;
-    padding: 8px 14px;
-    border-radius: 12px;
-    border: 1px solid #e6e6e6;
-    margin-top: 8px;
-    gap: 8px;
-    transition: all 0.2s ease;
-}
 
-.locationInputWrapper:hover,
-.locationInputWrapper:focus-within {
-    border-color: #1b7b4f;
-    background: #ffffff;
-    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.08);
-}
-
-.locationSelect {
-    background: transparent;
-    border: none;
-    outline: none;
-    width: 100%;
-    font-size: 14px;
-    font-family: inherit;
-    cursor: pointer;
-}
-
-.locationHint {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: #f0fdf4;
-    color: #1b7b4f;
-    font-size: 12px;
-    font-weight: 500;
-}
-
-/* 2. Thẻ hiển thị vị trí ở từng Bài viết (Feed) */
+/* Location tag displayed on feed items */
 .locationTag {
     display: inline-flex;
     align-items: center;
@@ -415,4 +472,145 @@
     .postComments {
         width: 100%;
     }
+}
+
+:global(html[data-theme='dark']) .page {
+    background: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .pageTitle,
+:global(html[data-theme='dark']) .filterLabel,
+:global(html[data-theme='dark']) .commentsTitle,
+:global(html[data-theme='dark']) .userName {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .card,
+:global(html[data-theme='dark']) .commentBubble,
+:global(html[data-theme='dark']) .commentInput {
+    background: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .inputBox input,
+:global(html[data-theme='dark']) .inputBox textarea,
+:global(html[data-theme='dark']) .commentInput input {
+    background: #111827;
+    border-color: #4b5563;
+    color: #f9fafb !important;
+}
+
+:global(html[data-theme='dark']) .createTextarea {
+    border: 1px solid #4b5563 !important;
+    border-radius: 12px;
+    padding: 12px 14px;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .inputBox input:focus,
+:global(html[data-theme='dark']) .inputBox textarea:focus,
+:global(html[data-theme='dark']) .commentInput input:focus {
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+}
+
+:global(html[data-theme='dark']) .inputBox input::placeholder,
+:global(html[data-theme='dark']) .inputBox textarea::placeholder,
+:global(html[data-theme='dark']) .commentInput input::placeholder {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .pill,
+:global(html[data-theme='dark']) .filterTag,
+:global(html[data-theme='dark']) .statusCanceled {
+    background: #374151;
+    color: #d1d5db;
+}
+
+:global(html[data-theme='dark']) .pill {
+    border-color: #4b5563;
+}
+
+:global(html[data-theme='dark']) .pill:hover,
+:global(html[data-theme='dark']) .pill:focus-visible {
+    border-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+}
+
+:global(html[data-theme='dark']) .pill.active,
+:global(html[data-theme='dark']) .active {
+    background: rgba(16, 185, 129, 0.32);
+    color: #d1fae5;
+    border-color: #34d399;
+}
+
+:global(html[data-theme='dark']) .verticalDivider,
+:global(html[data-theme='dark']) .commentsTitle,
+:global(html[data-theme='dark']) .commentRow:not(:last-child),
+:global(html[data-theme='dark']) .commentInput {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .createFooter {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .toolbarGroup {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .categoryLabel {
+    color: #9ca3af;
+}
+
+:global(html[data-theme='dark']) .iconAction {
+    color: #d1d5db;
+}
+
+:global(html[data-theme='dark']) .iconAction:hover,
+:global(html[data-theme='dark']) .iconAction:focus-visible {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #34d399;
+    color: #a7f3d0;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.12);
+}
+
+:global(html[data-theme='dark']) .locationTag,
+:global(html[data-theme='dark']) .userRole {
+    background: rgba(59, 130, 246, 0.18);
+    color: #bfdbfe;
+}
+
+:global(html[data-theme='dark']) .time,
+:global(html[data-theme='dark']) .btnInline {
+    color: #9ca3af;
+}
+
+:global(html[data-theme='dark']) .btnInline:hover,
+:global(html[data-theme='dark']) .btnInline.active {
+    color: #6ee7b7;
+}
+
+:global(html[data-theme='dark']) .cat-Hazard,
+:global(html[data-theme='dark']) .statusRejected {
+    background: rgba(248, 113, 113, 0.16);
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .cat-System,
+:global(html[data-theme='dark']) .statusPending {
+    background: rgba(251, 191, 36, 0.16);
+    color: #fcd34d;
+}
+
+:global(html[data-theme='dark']) .cat-Forecast {
+    background: rgba(168, 85, 247, 0.18);
+    color: #d8b4fe;
+}
+
+:global(html[data-theme='dark']) .statusApproved {
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
 }

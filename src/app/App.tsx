@@ -1,11 +1,13 @@
 import React, { Suspense, type ReactNode } from 'react';
 import {
+    Link,
     Navigate,
     Outlet,
     Route,
     BrowserRouter as Router,
     Routes,
 } from 'react-router-dom';
+import fullLogo from '../assets/full_logo-optimized.png';
 import { ThemeProvider } from '../context/ThemeContext';
 import { UserProvider, useUser } from '../context/UserContext/index';
 import ActivateAccount from '../features/account/pages/ActivateAccount.tsx';
@@ -71,12 +73,6 @@ const LandingPage = React.lazy(
 );
 const AdminSystemOverviewPage = React.lazy(
     () => import('../features/admin/pages/AdminSystemOverviewPage.tsx')
-);
-const AdminServicesControlPage = React.lazy(
-    () => import('../features/admin/pages/AdminServicesControlPage.tsx')
-);
-const AdminPipelinesMonitoringPage = React.lazy(
-    () => import('../features/admin/pages/AdminPipelinesMonitoringPage.tsx')
 );
 const AdminMetricsPage = React.lazy(
     () => import('../features/admin/pages/AdminMetricsPage.tsx')
@@ -159,27 +155,41 @@ const withSuspense = (
     </Suspense>
 );
 
-function RoleBasedHome() {
-    const { user, loading } = useUser();
-    const role = getUserRole(user);
-    const defaultRoute = getDefaultRouteForRole(role);
-
-    if (loading) {
-        return <PageLoader />;
-    }
-
-    if (!user || !hasResolvedUserRole(user) || !defaultRoute) {
-        return <Navigate to="/login" replace />;
-    }
-
-    return <Navigate to={defaultRoute} replace />;
-}
-
 function NotFound() {
+    const { user, loading } = useUser();
+    const showLoginLink = !loading && !hasResolvedUserRole(user);
+
     return (
-        <div className="p-6 text-center text-red-500 font-bold">
-            404 - Page not found
-        </div>
+        <main className="not-found-page">
+            <section
+                className="not-found-card"
+                aria-labelledby="not-found-title"
+            >
+                <img
+                    className="not-found-logo"
+                    src={fullLogo}
+                    alt="Envirolytics Logo"
+                />
+                <p className="not-found-eyebrow">404</p>
+                <h1 id="not-found-title" className="not-found-title">
+                    Page not found
+                </h1>
+                <p className="not-found-message">
+                    The page you are looking for does not exist or has been
+                    moved.
+                </p>
+                <div className="not-found-actions">
+                    <Link className="not-found-primary-link" to="/">
+                        Back to home
+                    </Link>
+                    {showLoginLink && (
+                        <Link className="not-found-secondary-link" to="/login">
+                            Log in
+                        </Link>
+                    )}
+                </div>
+            </section>
+        </main>
     );
 }
 
@@ -195,6 +205,17 @@ const ProtectedRoute = () => {
 
     if (loading) return <PageLoader />;
     if (!user) return <Navigate to="/login" replace />;
+
+    return <Outlet />;
+};
+
+const PublicAuthRoute = () => {
+    const { user, loading } = useUser();
+    const defaultRoute = getDefaultRouteForRole(getUserRole(user));
+
+    if (loading) return <PageLoader />;
+    if (user && defaultRoute) return <Navigate to={defaultRoute} replace />;
+    if (user) return <Navigate to="/" replace />;
 
     return <Outlet />;
 };
@@ -241,32 +262,41 @@ function App() {
                 <Router>
                     <Routes>
                         {/* Public Routes */}
+                        <Route path="/" element={withSuspense(LandingPage)} />
                         <Route
                             path="/landing"
                             element={withSuspense(LandingPage)}
                         />
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route
-                            path="/activate-account"
-                            element={<ActivateAccount />}
-                        />
-                        <Route
-                            path="/forgot-password"
-                            element={<ForgotPassword />}
-                        />
-                        <Route
-                            path="/reset-password"
-                            element={<ResetPassword />}
-                        />
+                        <Route element={<PublicAuthRoute />}>
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route
+                                path="/activate-account"
+                                element={<ActivateAccount />}
+                            />
+                            <Route
+                                path="/activation"
+                                element={<ActivateAccount />}
+                            />
+                            <Route
+                                path="/validation"
+                                element={<ActivateAccount />}
+                            />
+                            <Route
+                                path="/forgot-password"
+                                element={<ForgotPassword />}
+                            />
+                            <Route
+                                path="/reset-password"
+                                element={<ResetPassword />}
+                            />
+                        </Route>
 
                         {/* Protected Routes (Wrapped in ProtectedRoute -> MainLayout) */}
                         <Route element={<ProtectedRoute />}>
                             <Route element={<MainLayout />}>
-                                <Route index element={<RoleBasedHome />} />
-
                                 <Route
-                                    path="dashboard/local-government"
+                                    path="dashboard"
                                     element={withRoleGuard(LocalGovDashboard, [
                                         'citizen',
                                         'local_government',
@@ -342,7 +372,7 @@ function App() {
                                     ])}
                                 />
 
-                                {/* Admin Section - Cấu trúc Refactor của bạn */}
+                                {/* Admin Section */}
                                 <Route
                                     path="admin"
                                     element={
@@ -365,15 +395,15 @@ function App() {
                                     />
                                     <Route
                                         path="services"
-                                        element={withSuspense(
-                                            AdminServicesControlPage
-                                        )}
+                                        element={
+                                            <Navigate to="overview" replace />
+                                        }
                                     />
                                     <Route
                                         path="pipelines"
-                                        element={withSuspense(
-                                            AdminPipelinesMonitoringPage
-                                        )}
+                                        element={
+                                            <Navigate to="overview" replace />
+                                        }
                                     />
                                     <Route
                                         path="metrics"
@@ -479,10 +509,10 @@ function App() {
                                         )}
                                     />
                                 </Route>
-
-                                <Route path="*" element={<NotFound />} />
                             </Route>
                         </Route>
+
+                        <Route path="*" element={<NotFound />} />
                     </Routes>
                 </Router>
             </ThemeProvider>

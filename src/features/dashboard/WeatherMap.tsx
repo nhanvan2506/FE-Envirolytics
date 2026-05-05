@@ -8,6 +8,7 @@ import type {
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import CustomSelect from '../../components/CustomSelect';
 import { GeoJSON, MapContainer, TileLayer, useMap } from 'react-leaflet';
 import geoJsonUrl from '../../assets/geo/vietnam-provinces.geojson';
 import { VIETNAM_PROVINCES } from '../../config/vietnam-province';
@@ -455,19 +456,15 @@ const WeatherMap: React.FC<WeatherMapProps> = ({
         <div className={styles.mapWrapper}>
             {/* Floating Metric Selector */}
             <div className={styles.metricSelector}>
-                <select
+                <CustomSelect
                     value={activeMetric}
-                    onChange={(e) =>
-                        setActiveMetric(e.target.value as MetricKey)
-                    }
-                    className={styles.metricSelect}
-                >
-                    {METRIC_OPTIONS.map((opt) => (
-                        <option key={opt.key} value={opt.key}>
-                            {opt.label}
-                        </option>
-                    ))}
-                </select>
+                    onChange={(value) => setActiveMetric(value as MetricKey)}
+                    options={METRIC_OPTIONS.map((opt) => ({
+                        value: opt.key,
+                        label: opt.label,
+                    }))}
+                    ariaLabel="Weather map metric"
+                />
             </div>
 
             <MapContainer
@@ -523,11 +520,11 @@ const WeatherMap: React.FC<WeatherMapProps> = ({
                 </div>
             </div>
 
-            {Object.keys(valueByCode).length === 0 && (
+            {/* {Object.keys(valueByCode).length === 0 && (
                 <div className={styles.noDataBadge}>
                     Select a province to view data
                 </div>
-            )}
+            )} */}
         </div>
     );
 };

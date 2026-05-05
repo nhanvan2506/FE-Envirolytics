@@ -1,10 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import {
-    FiActivity,
-    FiClock,
-    FiExternalLink,
-    FiRefreshCw,
-} from 'react-icons/fi';
+import { FiClock, FiExternalLink, FiRefreshCw } from 'react-icons/fi';
+import CustomSelect from '../../../components/CustomSelect';
 import GrafanaEmbed from '../../../components/GrafanaEmbed';
 import GRAFANA_BASE_URL from '../../../config/grafana.config';
 import styles from './AdminMetricsPage.module.css';
@@ -59,7 +55,7 @@ const AdminMetricsPage: React.FC = () => {
         <div className={styles.adminMetricsPage}>
             <header className={styles.header}>
                 <div>
-                    <span className={styles.eyebrow}>Prometheus + Grafana</span>
+                    {/* <span className={styles.eyebrow}>Prometheus + Grafana</span> */}
                     <h1 className={styles.title}>System Metrics</h1>
                     <p className={styles.subtitle}>
                         Embedded Grafana panels backed by Prometheus telemetry
@@ -71,21 +67,17 @@ const AdminMetricsPage: React.FC = () => {
                 <div className={styles.headerActions}>
                     <div className={styles.timeRangeControl}>
                         <FiClock aria-hidden="true" />
-                        <select
-                            aria-label="Select metrics time range"
+                        <CustomSelect
+                            ariaLabel="Select metrics time range"
                             value={selectedRangeIndex}
-                            onChange={(event) =>
-                                setSelectedRangeIndex(
-                                    Number(event.target.value)
-                                )
+                            onChange={(value) =>
+                                setSelectedRangeIndex(Number(value))
                             }
-                        >
-                            {TIME_RANGES.map((range, index) => (
-                                <option key={range.label} value={index}>
-                                    {range.label}
-                                </option>
-                            ))}
-                        </select>
+                            options={TIME_RANGES.map((range, index) => ({
+                                value: String(index),
+                                label: range.label,
+                            }))}
+                        />
                     </div>
 
                     <button
@@ -108,7 +100,7 @@ const AdminMetricsPage: React.FC = () => {
                 </div>
             </header>
 
-            <section className={styles.infoBanner}>
+            {/* <section className={styles.infoBanner}>
                 <FiActivity aria-hidden="true" />
                 <div>
                     <strong>Live telemetry view</strong>
@@ -119,7 +111,7 @@ const AdminMetricsPage: React.FC = () => {
                         provisioned behind the `/grafana/` subpath.
                     </p>
                 </div>
-            </section>
+            </section> */}
 
             <div className={styles.metricsGrid} key={refreshKey}>
                 <GrafanaEmbed

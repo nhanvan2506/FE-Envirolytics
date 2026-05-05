@@ -616,6 +616,143 @@
     color: #9a3412;
 }
 
+:global(html[data-theme='dark']) .status-healthy {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .status-degraded {
+    background: rgba(245, 158, 11, 0.18);
+    color: #fcd34d;
+}
+
+:global(html[data-theme='dark']) .status-unhealthy {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .status-unknown {
+    background: rgba(148, 163, 184, 0.16);
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .alertBanner {
+    border-color: rgba(245, 158, 11, 0.28);
+    background: rgba(146, 64, 14, 0.18);
+    color: #fde68a;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+:global(html[data-theme='dark']) .alertHeader h2,
+:global(html[data-theme='dark']) .alertHeader p,
+:global(html[data-theme='dark']) .alertSummaryText,
+:global(html[data-theme='dark']) .alertDisclosure summary,
+:global(html[data-theme='dark']) .alertCount {
+    color: #fde68a;
+}
+
+:global(html[data-theme='dark']) .alertGroup,
+:global(html[data-theme='dark']) .alertDisclosure {
+    border-color: rgba(245, 158, 11, 0.24);
+    background: rgba(17, 24, 39, 0.66);
+}
+
+:global(html[data-theme='dark']) .alertDetailItem,
+:global(html[data-theme='dark']) .detailList li,
+:global(html[data-theme='dark']) .compactDependencyItem,
+:global(html[data-theme='dark']) .detailItem,
+:global(html[data-theme='dark']) .compactMetricList div,
+:global(html[data-theme='dark']) .pipelineMetricCard {
+    background: #111827;
+}
+
+:global(html[data-theme='dark']) .alertDetailItem strong,
+:global(html[data-theme='dark']) .detailItemTitle,
+:global(html[data-theme='dark']) .serviceCellTitle,
+:global(html[data-theme='dark']) .latencyValue,
+:global(html[data-theme='dark']) .pipelineFlowHeader h3,
+:global(html[data-theme='dark']) .pipelineFlowStepLabel,
+:global(html[data-theme='dark']) .pipelineKpiValue,
+:global(html[data-theme='dark']) .compactMetricList dd,
+:global(html[data-theme='dark']) .pipelineMetricCard strong {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .alertDetailItem span,
+:global(html[data-theme='dark']) .detailItemMeta,
+:global(html[data-theme='dark']) .hiddenNoiseNote,
+:global(html[data-theme='dark']) .inlineNotes,
+:global(html[data-theme='dark']) .italicNote,
+:global(html[data-theme='dark']) .subduedValue,
+:global(html[data-theme='dark']) .serviceCellMeta,
+:global(html[data-theme='dark']) .dependencySummary,
+:global(html[data-theme='dark']) .notesCell,
+:global(html[data-theme='dark']) .resultMeta,
+:global(html[data-theme='dark']) .pipelineFlowHeader p,
+:global(html[data-theme='dark']) .pipelineDescription,
+:global(html[data-theme='dark']) .pipelineFlowFallbackNote,
+:global(html[data-theme='dark']) .pipelineFlowFooter {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .servicesGridWrapper,
+:global(html[data-theme='dark']) .disclosure,
+:global(html[data-theme='dark']) .pipelineFlowCard {
+    border-color: #374151;
+    background: #1f2937;
+    box-shadow: none;
+}
+
+:global(html[data-theme='dark']) .servicesTable th {
+    background: #111827;
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .servicesTable th,
+:global(html[data-theme='dark']) .servicesTable td,
+:global(html[data-theme='dark']) .pipelineKpiCard {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .servicesTable tbody tr:hover,
+:global(html[data-theme='dark']) .filterButton:hover {
+    background: rgba(52, 211, 153, 0.08);
+}
+
+:global(html[data-theme='dark']) .filterButton,
+:global(html[data-theme='dark']) .emptyFilterState,
+:global(html[data-theme='dark']) .freshnessPanel,
+:global(html[data-theme='dark']) .ingestionPanel,
+:global(html[data-theme='dark']) .pipelineSectionBlock {
+    border-color: #374151;
+    background: #111827;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .filterButtonActive {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.16);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .panelEyebrow,
+:global(html[data-theme='dark']) .pipelineKpiLabel,
+:global(html[data-theme='dark']) .compactMetricList dt,
+:global(html[data-theme='dark']) .pipelineMetricCard span,
+:global(html[data-theme='dark']) .pipelineMetricCard small {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .pipelineFlowStepIcon {
+    background: #111827;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .pipelineNote {
+    background: rgba(146, 64, 14, 0.2);
+    color: #fde68a;
+}
+
 @media (max-width: 960px) {
     .alertSummaryRow,
     .alertDetailItem,

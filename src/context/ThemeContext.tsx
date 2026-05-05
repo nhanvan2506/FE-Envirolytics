@@ -15,22 +15,14 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     });
 
     // Apply theme to DOM
-    const applyTheme = (newTheme: ThemeType) => {
+    useEffect(() => {
         const htmlElement = document.documentElement;
-        if (newTheme === 'dark') {
+
+        if (theme === 'dark') {
             htmlElement.setAttribute('data-theme', 'dark');
-            document.body.style.backgroundColor = '#111827';
-            document.body.style.color = '#f9fafb';
         } else {
             htmlElement.removeAttribute('data-theme');
-            document.body.style.backgroundColor = '#f8f9fa';
-            document.body.style.color = '#1a202c';
         }
-    };
-
-    // Apply theme on mount and when theme changes
-    useEffect(() => {
-        applyTheme(theme);
     }, [theme]);
 
     const toggleTheme = () => {

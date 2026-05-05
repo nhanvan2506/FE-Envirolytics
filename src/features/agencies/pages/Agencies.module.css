@@ -84,20 +84,28 @@
 }
 
 .addButton {
-    background: #00724c;
-    color: white;
-    border: none;
-    padding: 10px 14px;
-    border-radius: 10px;
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    cursor: pointer;
+    gap: 6px;
+    padding: 8px 16px;
+    background: #1b7b4f;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
     font-weight: 600;
+    font-family: 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: background 0.3s ease;
 }
 
-.addButton:hover {
-    filter: brightness(0.95);
+.addButton:hover,
+.addButton:focus-visible {
+    background: #155a3a;
+}
+
+.addButton:focus-visible {
+    outline: none;
 }
 
 .grid {
@@ -313,6 +321,118 @@
 .editButton:hover,
 .sendButton:hover {
     filter: brightness(0.95);
+}
+
+:global(html[data-theme='dark']) .container {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .title,
+:global(html[data-theme='dark']) .agencyName,
+:global(html[data-theme='dark']) .content,
+:global(html[data-theme='dark']) .meta {
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .searchInput {
+    background: #111827;
+    border-color: #334155;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .searchInput::placeholder {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .searchInput:focus {
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+}
+
+:global(html[data-theme='dark']) .addButton {
+    background: #059669;
+}
+
+:global(html[data-theme='dark']) .addButton:hover,
+:global(html[data-theme='dark']) .addButton:focus-visible {
+    background: #047857;
+}
+
+:global(html[data-theme='dark']) .searchIcon {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .iconImg {
+    filter: invert(72%) sepia(12%) saturate(587%) hue-rotate(176deg)
+        brightness(86%) contrast(85%);
+}
+
+:global(html[data-theme='dark']) .card {
+    background: #111827;
+    border-color: #334155;
+}
+
+:global(html[data-theme='dark']) .card:hover {
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+}
+
+:global(html[data-theme='dark']) .avatar,
+:global(html[data-theme='dark']) .avatarPlaceholder {
+    border-color: #334155;
+}
+
+:global(html[data-theme='dark']) .avatarPlaceholder {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
+:global(html[data-theme='dark']) .labelPill {
+    background: #064e3b;
+    color: #bbf7d0;
+}
+
+:global(html[data-theme='dark']) .metaEmail {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .noticeSuccess {
+    background: #052e1b;
+    color: #bbf7d0;
+    border-color: #166534;
+}
+
+:global(html[data-theme='dark']) .noticeWarning {
+    background: #431407;
+    color: #fed7aa;
+    border-color: #9a3412;
+}
+
+:global(html[data-theme='dark']) .badgeVerified,
+:global(html[data-theme='dark']) .badgeActive {
+    background: #064e3b;
+    color: #a7f3d0;
+}
+
+:global(html[data-theme='dark']) .badgePending {
+    background: #431407;
+    color: #fed7aa;
+}
+
+:global(html[data-theme='dark']) .badgeInactive {
+    background: #1f2937;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .verifyButton {
+    background: #064e3b;
+    color: #bbf7d0;
+    border-color: #166534;
+}
+
+:global(html[data-theme='dark']) .editButton {
+    background: #1e1b4b;
+    color: #c7d2fe;
+    border-color: #3730a3;
 }
 
 @media (max-width: 900px) {

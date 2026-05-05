@@ -229,7 +229,10 @@ const Agencies: React.FC = () => {
             {!loading && !error && (
                 <div className={styles.grid}>
                     {filtered.map((agency) => (
-                        <div key={agency.id} className={styles.card}>
+                        <div
+                            key={agency.id}
+                            className={styles.card}
+                        >
                             <div className={styles.cardHeader}>
                                 <div className={styles.leftHeader}>
                                     {agency.logoUrl ? (

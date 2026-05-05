@@ -1,28 +1,53 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/src/assets/logo.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/png" href="/src/assets/logo.png" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <script>
+            (function () {
+                try {
+                    var storedTheme = localStorage.getItem('theme');
+                    var prefersDark = window.matchMedia(
+                        '(prefers-color-scheme: dark)'
+                    ).matches;
 
-    <title>Envirolytics - Data-Driven Environmental Insights</title>
-    <meta
-      name="description"
-      content="Envirolytics provides comprehensive environmental monitoring and analytics for local governments, agencies, and businesses. Track campaigns, monitor activities, and make data-driven decisions for environmental sustainability."
-    />
+                    if (
+                        storedTheme === 'dark' ||
+                        (!storedTheme && prefersDark)
+                    ) {
+                        document.documentElement.setAttribute(
+                            'data-theme',
+                            'dark'
+                        );
+                    }
+                } catch (_error) {
+                    // Keep the default light theme when storage or media queries are unavailable.
+                }
+            })();
+        </script>
 
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <title>Envirolytics - Data-Driven Environmental Insights</title>
+        <meta
+            name="description"
+            content="Envirolytics provides comprehensive environmental monitoring and analytics for local governments, agencies, and businesses. Track campaigns, monitor activities, and make data-driven decisions for environmental sustainability."
+        />
 
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+        <link
+            rel="preconnect"
+            href="https://fonts.googleapis.com"
+            crossorigin
+        />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/app/main.tsx"></script>
-  </body>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/app/main.tsx"></script>
+    </body>
 </html>

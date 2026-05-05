@@ -1,5 +1,6 @@
 /* Register Page */
 .register {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -18,7 +19,7 @@
     width: 100%;
     max-width: 720px;
     margin: 0 auto;
-    background: #ffffff;
+    background: var(--bg-card, #ffffff);
     border-radius: 20px;
     box-shadow: 0 10px 40px rgba(45, 90, 71, 0.1);
     overflow: hidden;
@@ -32,7 +33,7 @@
     align-items: center;
     padding: 60px 40px 40px 40px;
     background: linear-gradient(135deg, #f0f9f6 0%, #e8f6f1 100%);
-    border-bottom: 1px solid #e5e5e5;
+    border-bottom: 1px solid var(--border-color, #e5e5e5);
 }
 
 /* Logo */
@@ -118,7 +119,7 @@
     font-weight: 500;
     font-size: 14px;
     line-height: 22px;
-    color: #1a1a1a;
+    color: var(--text-primary, #1a1a1a);
     margin-bottom: 8px;
     display: block;
 }
@@ -143,17 +144,17 @@
     gap: 8px;
     width: 100%;
     height: 48px;
-    border: 1px solid #d4d6dd;
+    border: 1px solid var(--border-color, #d4d6dd);
     border-radius: 12px;
-    background: #ffffff;
-    background-color: #ffffff;
+    background: var(--bg-card, #ffffff);
+    background-color: var(--bg-card, #ffffff);
     font-family: 'Inter', sans-serif;
     font-style: normal;
     font-weight: 400;
     font-size: 14px;
     line-height: 20px;
     transition: border-color 0.2s ease;
-    color: #1a1a1a;
+    color: var(--text-primary, #1a1a1a);
     appearance: none;
     -webkit-appearance: none;
 }
@@ -443,7 +444,7 @@
     font-family: 'Inter', sans-serif;
     font-size: 12px;
     line-height: 1.5;
-    color: #5f6b76;
+    color: var(--text-secondary, #5f6b76);
 }
 
 .password-checklist-item--met {
@@ -471,7 +472,7 @@
     font-size: 14px;
     line-height: 17px;
     text-align: center;
-    color: #5a7a6f;
+    color: var(--text-secondary, #5a7a6f);
 }
 
 .register-login-link a {
@@ -484,6 +485,70 @@
 .register-login-link a:hover {
     color: #005a3f;
     text-decoration: underline;
+}
+
+html[data-theme='dark'] .register {
+    background:
+        linear-gradient(rgba(17, 24, 39, 0.25), rgba(17, 24, 39, 0.25)),
+        url(../../../assets/login/Login_Background_Dark.jpg) center/cover
+            no-repeat;
+    background-attachment: fixed;
+}
+
+html[data-theme='dark'] .register-wrapper {
+    border: 1px solid #374151;
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.38);
+}
+
+html[data-theme='dark'] .register-header {
+    background: linear-gradient(135deg, #13241f 0%, #111827 100%);
+}
+
+html[data-theme='dark'] .text-field-input,
+html[data-theme='dark'] .password-field-input,
+html[data-theme='dark'] .confirm-password-input {
+    border-color: #374151;
+    background: #1f2937;
+    background-color: #1f2937;
+    color: #f9fafb;
+}
+
+html[data-theme='dark'] .text-field-input::placeholder,
+html[data-theme='dark'] .password-field-input::placeholder,
+html[data-theme='dark'] .confirm-password-input::placeholder {
+    color: #9ca3af;
+}
+
+html[data-theme='dark'] .text-field-input:-webkit-autofill,
+html[data-theme='dark'] .text-field-input:-webkit-autofill:hover,
+html[data-theme='dark'] .text-field-input:-webkit-autofill:focus,
+html[data-theme='dark'] .password-field-input:-webkit-autofill,
+html[data-theme='dark'] .password-field-input:-webkit-autofill:hover,
+html[data-theme='dark'] .password-field-input:-webkit-autofill:focus,
+html[data-theme='dark'] .confirm-password-input:-webkit-autofill,
+html[data-theme='dark'] .confirm-password-input:-webkit-autofill:hover,
+html[data-theme='dark'] .confirm-password-input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f9fafb;
+    -webkit-box-shadow: 0 0 0 1000px #1f2937 inset;
+    box-shadow: 0 0 0 1000px #1f2937 inset;
+}
+
+html[data-theme='dark'] .password-toggle-button {
+    color: #cbd5e1;
+}
+
+html[data-theme='dark'] .password-toggle-button:hover,
+html[data-theme='dark'] .password-toggle-button:focus {
+    background: rgba(52, 211, 153, 0.12);
+    color: #34d399;
+}
+
+html[data-theme='dark'] .terms-checkbox-label {
+    color: #cbd5e1;
+}
+
+html[data-theme='dark'] .field-error-text {
+    color: #fca5a5;
 }
 
 /* Responsive Design */

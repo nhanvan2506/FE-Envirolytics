@@ -1,7 +1,9 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import full_logo from '../../../assets/full_logo.png';
+import full_logo from '../../../assets/full_logo-optimized.png';
+import CustomSelect from '../../../components/CustomSelect';
+import ThemeToggle from '../../../components/ThemeToggle';
 import { VIETNAM_PROVINCES } from '../../../config/vietnam-province';
 import apiClient from '../../../services/apiClient';
 import {
@@ -336,6 +338,9 @@ export default function Register() {
 
     return (
         <div className="register">
+            <div className="auth-theme-toggle">
+                <ThemeToggle />
+            </div>
             <div className="register-wrapper">
                 <div className="register-header">
                     <div className="register-logo">
@@ -499,28 +504,32 @@ export default function Register() {
                                 >
                                     Location
                                 </label>
-                                <select
-                                    id="register-region"
+                                <CustomSelect
                                     name="region_id"
-                                    className="text-field-input"
                                     value={formData.region_id}
-                                    onChange={handleChange}
-                                    onBlur={handleBlur}
-                                    aria-invalid={Boolean(regionError)}
-                                    required
-                                >
-                                    <option value="">
-                                        Select a province/city
-                                    </option>
-                                    {VIETNAM_PROVINCES.map((province) => (
-                                        <option
-                                            key={province.code}
-                                            value={province.code}
-                                        >
-                                            {province.name}
-                                        </option>
-                                    ))}
-                                </select>
+                                    onChange={(value) =>
+                                        handleChange({
+                                            target: {
+                                                name: 'region_id',
+                                                value,
+                                                type: 'select-one',
+                                            },
+                                        } as React.ChangeEvent<HTMLSelectElement>)
+                                    }
+                                    onBlur={() =>
+                                        setFieldError(
+                                            'region_id',
+                                            validateField('region_id', formData)
+                                        )
+                                    }
+                                    placeholder="Select a province/city"
+                                    options={VIETNAM_PROVINCES.map((province) => ({
+                                        value: String(province.code),
+                                        label: province.name,
+                                    }))}
+                                    ariaLabel="Registration location"
+                                    invalid={Boolean(regionError)}
+                                />
                                 {regionError && (
                                     <div className="field-meta">
                                         <div className="field-error-text">

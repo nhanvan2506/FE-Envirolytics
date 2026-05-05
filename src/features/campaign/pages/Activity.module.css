@@ -655,20 +655,47 @@
 
 /* Date inputs */
 .filterInputDate {
-    padding: 6px 10px;
-    background: #ffffff;
-    border: 1px solid #d0d0d0;
-    border-radius: 8px;
-    font-size: 12px;
+    min-width: 155px;
+    padding: 11px 14px;
+    background: #f9fafb;
+    border: 1px solid #dfe5eb;
+    border-radius: 14px;
+    font-size: 14px;
     font-family: 'Poppins', sans-serif;
     cursor: pointer;
-    color: #333333;
-    font-weight: 500;
+    color: #111827;
+    color-scheme: light;
+    font-weight: 600;
 }
 
 .filterDropdown:hover,
 .filterInputDate:hover {
-    border-color: #b0b0b0;
+    background: #ffffff;
+    border-color: #cbd5e1;
+}
+
+.filterInputDate:focus-visible {
+    background: #ffffff;
+    border-color: #1b7b4f;
+    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
+    outline: none;
+}
+
+:global(html[data-theme='dark']) .filterInputDate {
+    color-scheme: dark;
+    background: #111827;
+    border-color: #4b5563;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .filterInputDate:hover,
+:global(html[data-theme='dark']) .filterInputDate:focus-visible {
+    background: #172033;
+    border-color: #34d399;
+}
+
+:global(html[data-theme='dark']) .filterInputDate:focus-visible {
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
 }
 
 .filterTag {
@@ -1134,4 +1161,141 @@
         font-size: 12px;
         white-space: nowrap;
     }
+}
+
+:global(html[data-theme='dark']) .activityContainer,
+:global(html[data-theme='dark']) .activityMain {
+    background: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .campaignInfoSection,
+:global(html[data-theme='dark']) .controlsContainer,
+:global(html[data-theme='dark']) .searchFiltersContainer,
+:global(html[data-theme='dark']) .activityCard,
+:global(html[data-theme='dark']) .statItem,
+:global(html[data-theme='dark']) .attachmentCard {
+    background: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .campaignInfoTitle,
+:global(html[data-theme='dark']) .sectionTitle,
+:global(html[data-theme='dark']) .statValue,
+:global(html[data-theme='dark']) .headerTitle,
+:global(html[data-theme='dark']) .attachmentName,
+:global(html[data-theme='dark']) .campaignTitle,
+:global(html[data-theme='dark']) .activityTitle,
+:global(html[data-theme='dark']) .detailValue.dateValue {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .campaignInfoMeta,
+:global(html[data-theme='dark']) .campaignDescriptionText,
+:global(html[data-theme='dark']) .statLabel,
+:global(html[data-theme='dark']) .attachmentMeta,
+:global(html[data-theme='dark']) .dateInputGroup span,
+:global(html[data-theme='dark']) .filterLabel,
+:global(html[data-theme='dark']) .sortLabel,
+:global(html[data-theme='dark']) .activityMeta,
+:global(html[data-theme='dark']) .activityDescription,
+:global(html[data-theme='dark']) .detailValue,
+:global(html[data-theme='dark']) .tabBtn {
+    color: #d1d5db;
+}
+
+:global(html[data-theme='dark']) .searchBar,
+:global(html[data-theme='dark']) .filterDropdown,
+:global(html[data-theme='dark']) .filterInputDate,
+:global(html[data-theme='dark']) .filterTag,
+:global(html[data-theme='dark']) .statusActionBtn,
+:global(html[data-theme='dark']) .detailValue.dateValue,
+:global(html[data-theme='dark']) .attachmentIcon {
+    background: #111827;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .searchBar input {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .searchBar input::placeholder {
+    color: #9ca3af;
+}
+
+:global(html[data-theme='dark']) .activityCard:hover,
+:global(html[data-theme='dark']) .attachmentCard:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme='dark']) .campaignTitleRow,
+:global(html[data-theme='dark']) .activitiesSectionHeader,
+:global(html[data-theme='dark']) .tabsNavigation {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .filterDropdown:first-of-type,
+:global(html[data-theme='dark']) .lightBlue {
+    background: rgba(59, 130, 246, 0.18);
+    color: #bfdbfe;
+    border-color: transparent;
+}
+
+:global(html[data-theme='dark']) .orange,
+:global(html[data-theme='dark']) .status_in_progress {
+    background: rgba(251, 146, 60, 0.16);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.35);
+}
+
+:global(html[data-theme='dark']) .pink,
+:global(html[data-theme='dark']) .status_cancelled {
+    background: rgba(244, 114, 182, 0.16);
+    color: #f9a8d4;
+    border-color: rgba(244, 114, 182, 0.35);
+}
+
+:global(html[data-theme='dark']) .green,
+:global(html[data-theme='dark']) .active,
+:global(html[data-theme='dark']) .detailLabel,
+:global(html[data-theme='dark']) .status_open,
+:global(html[data-theme='dark']) .status_published {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.45);
+}
+
+:global(html[data-theme='dark']) .purple,
+:global(html[data-theme='dark']) .status_archived {
+    background: rgba(168, 85, 247, 0.18);
+    color: #d8b4fe;
+    border-color: rgba(168, 85, 247, 0.35);
+}
+
+:global(html[data-theme='dark']) .status_completed {
+    background: rgba(59, 130, 246, 0.18);
+    color: #bfdbfe;
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+:global(html[data-theme='dark']) .status_planned,
+:global(html[data-theme='dark']) .status_draft {
+    background: #374151;
+    color: #d1d5db;
+    border-color: #4b5563;
+}
+
+:global(html[data-theme='dark']) .backBtn:hover,
+:global(html[data-theme='dark']) .filterTag:hover {
+    background: #374151;
+}
+
+:global(html[data-theme='dark']) .activitiesList::-webkit-scrollbar-track {
+    background: #111827;
+}
+
+:global(html[data-theme='dark']) .activitiesList::-webkit-scrollbar-thumb {
+    background: #4b5563;
 }

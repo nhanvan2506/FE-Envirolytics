@@ -36,7 +36,7 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
             items: [
                 {
                     label: 'Dashboard',
-                    path: '/dashboard/local-government',
+                    path: '/dashboard',
                     icon: home,
                 },
                 { label: 'Feedback Page', path: '/feedback', icon: feedback },
@@ -70,16 +70,6 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
                     label: 'System Overview',
                     path: '/admin/overview',
                     icon: home,
-                },
-                {
-                    label: 'Services Control',
-                    path: '/admin/services',
-                    icon: managesystem,
-                },
-                {
-                    label: 'Pipelines Monitoring',
-                    path: '/admin/pipelines',
-                    icon: monitor,
                 },
                 {
                     label: 'System Metrics',
@@ -121,7 +111,7 @@ export const SIDEBAR_ITEMS: RoleNavConfig = {
             items: [
                 {
                     label: 'Dashboard',
-                    path: '/dashboard/local-government',
+                    path: '/dashboard',
                     icon: home,
                 },
                 { label: 'Feedback Page', path: '/feedback', icon: feedback },

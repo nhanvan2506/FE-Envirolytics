@@ -187,6 +187,7 @@
 
 .inputWrapper {
     position: relative;
+    min-width: 0;
 }
 
 .inputIcon {
@@ -203,6 +204,8 @@
 .pageSizeSelect,
 .multiSelectTrigger {
     width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
     border: 1px solid #dce3ea;
     border-radius: 10px;
     padding: 11px 12px;
@@ -219,10 +222,28 @@
     padding-left: 38px;
 }
 
+.dateTimeInput {
+    min-height: 44px;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    color: #111827;
+    font-weight: 600;
+    color-scheme: light;
+}
+
+.dateTimeInput :global(.MuiInputBase-input),
+.dateTimeInput :global(.MuiOutlinedInput-input),
+.dateTimeInput :global(.MuiPickersInputBase-input) {
+    padding-left: 38px !important;
+}
+
 .textInput:focus,
 .selectInput:focus,
 .pageSizeSelect:focus,
-.multiSelectTrigger:focus {
+.multiSelectTrigger:focus,
+.dateTimeInput:focus-visible {
     outline: none;
     border-color: #1b7b4f;
     box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.12);
@@ -740,6 +761,181 @@
 .paginationButton:disabled {
     cursor: not-allowed;
     opacity: 0.5;
+}
+
+:global(html[data-theme='dark']) .auditLogsPage {
+    background-color: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .header {
+    border-bottom-color: #374151;
+}
+
+:global(html[data-theme='dark']) .title,
+:global(html[data-theme='dark']) .summaryValue,
+:global(html[data-theme='dark']) .summaryValueSmall,
+:global(html[data-theme='dark']) .filterTitle,
+:global(html[data-theme='dark']) .fieldLabel,
+:global(html[data-theme='dark']) .textInput,
+:global(html[data-theme='dark']) .selectInput,
+:global(html[data-theme='dark']) .pageSizeSelect,
+:global(html[data-theme='dark']) .multiSelectTrigger,
+:global(html[data-theme='dark']) .multiSelectValue,
+:global(html[data-theme='dark']) .multiSelectMenuTitle,
+:global(html[data-theme='dark']) .optionLabel,
+:global(html[data-theme='dark']) .secondaryButton,
+:global(html[data-theme='dark']) .tableTitle,
+:global(html[data-theme='dark']) .primaryCell,
+:global(html[data-theme='dark']) .identityPrimary,
+:global(html[data-theme='dark']) .codeText,
+:global(html[data-theme='dark']) .stateCard h3,
+:global(html[data-theme='dark']) .paginationButton {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .subtitle,
+:global(html[data-theme='dark']) .summaryLabel,
+:global(html[data-theme='dark']) .filterDescription,
+:global(html[data-theme='dark']) .optionMeta,
+:global(html[data-theme='dark']) .tableDescription,
+:global(html[data-theme='dark']) .pageSizeControl,
+:global(html[data-theme='dark']) .secondaryCell,
+:global(html[data-theme='dark']) .identitySecondaryButton,
+:global(html[data-theme='dark']) .identitySecondaryText,
+:global(html[data-theme='dark']) .stateCard,
+:global(html[data-theme='dark']) .stateCard p,
+:global(html[data-theme='dark']) .paginationText,
+:global(html[data-theme='dark']) .paginationIndicator {
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .summaryCard,
+:global(html[data-theme='dark']) .filterCard,
+:global(html[data-theme='dark']) .tableCard {
+    border-color: #374151;
+    background: #1f2937;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.22);
+}
+
+:global(html[data-theme='dark']) .summaryIcon {
+    background-color: rgba(16, 185, 129, 0.16);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .filterTitleGroup,
+:global(html[data-theme='dark']) .clearSelectionButton,
+:global(html[data-theme='dark']) .payloadDetails summary,
+:global(html[data-theme='dark']) .identitySecondaryButton:hover {
+    color: #34d399;
+}
+
+:global(html[data-theme='dark']) .textInput,
+:global(html[data-theme='dark']) .selectInput,
+:global(html[data-theme='dark']) .pageSizeSelect,
+:global(html[data-theme='dark']) .multiSelectTrigger,
+:global(html[data-theme='dark']) .multiSelectMenu,
+:global(html[data-theme='dark']) .optionButton,
+:global(html[data-theme='dark']) .secondaryButton,
+:global(html[data-theme='dark']) .paginationButton {
+    border-color: #4b5563;
+    background-color: #111827;
+}
+
+:global(html[data-theme='dark']) .textInput:focus,
+:global(html[data-theme='dark']) .selectInput:focus,
+:global(html[data-theme='dark']) .pageSizeSelect:focus,
+:global(html[data-theme='dark']) .multiSelectTrigger:focus,
+:global(html[data-theme='dark']) .dateTimeInput:focus-visible {
+    border-color: #34d399;
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+}
+
+:global(html[data-theme='dark']) .dateTimeInput {
+    background: transparent;
+    color: #f9fafb;
+    color-scheme: dark;
+}
+
+:global(html[data-theme='dark']) .inputIcon,
+:global(html[data-theme='dark']) .multiSelectChevron {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .optionButton:hover,
+:global(html[data-theme='dark']) .optionButtonActive {
+    border-color: #34d399;
+    background: rgba(16, 185, 129, 0.14);
+}
+
+:global(html[data-theme='dark']) .optionTick {
+    border-color: #64748b;
+}
+
+:global(html[data-theme='dark']) .optionTickActive {
+    border-color: #34d399;
+    background: #34d399;
+    color: #052e2b;
+}
+
+:global(html[data-theme='dark']) .emptyOptionState {
+    background: #111827;
+    color: #cbd5e1;
+}
+
+:global(html[data-theme='dark']) .secondaryButton:hover,
+:global(html[data-theme='dark']) .paginationButton:hover:not(:disabled) {
+    border-color: #34d399;
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .errorBanner {
+    background-color: rgba(185, 28, 28, 0.18);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
+}
+
+:global(html[data-theme='dark']) .warningBanner {
+    background-color: rgba(146, 64, 14, 0.2);
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.35);
+}
+
+:global(html[data-theme='dark']) .table thead {
+    background-color: #111827;
+}
+
+:global(html[data-theme='dark']) .table th,
+:global(html[data-theme='dark']) .table td {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .table th {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .table tbody tr:hover {
+    background-color: rgba(52, 211, 153, 0.08);
+}
+
+:global(html[data-theme='dark']) .serviceBadge {
+    background-color: rgba(22, 101, 52, 0.3);
+    color: #86efac;
+}
+
+:global(html[data-theme='dark']) .entityBadge {
+    background-color: rgba(67, 56, 202, 0.24);
+    color: #c4b5fd;
+}
+
+:global(html[data-theme='dark']) .payloadPre {
+    background-color: #020617;
+    color: #e2e8f0;
+}
+
+:global(html[data-theme='dark']) .loadingSpinner {
+    border-color: #374151;
+    border-top-color: #34d399;
 }
 
 @keyframes spin {

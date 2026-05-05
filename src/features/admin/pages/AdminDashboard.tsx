@@ -4,67 +4,35 @@ import {
     FiArrowDownRight,
     FiArrowRight,
     FiArrowUpRight,
-    FiClock,
-    FiDatabase,
     FiRefreshCw,
-    FiServer,
     FiShield,
-    FiTrendingUp,
     FiUserCheck,
     FiUsers,
 } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 import {
-    CartesianGrid,
     Cell,
     Legend,
-    Line,
-    LineChart,
     Pie,
     PieChart,
     ResponsiveContainer,
     Tooltip,
-    XAxis,
-    YAxis,
 } from 'recharts';
 import {
-    fetchAdminDashboardSummary,
-    fetchAdminPipelineMonitoring,
-    fetchAdminServiceManagement,
-} from '../../../services/adminDashboardService';
-import type {
-    AdminDashboardIssue,
-    AdminDashboardPipelineMonitoringResponse,
-    AdminDashboardServiceManagementResponse,
-    AdminDashboardSummaryResponse,
-    LoginSummaryWindow,
-    SecurityAlertRecord,
-    UsageMetricsWindow,
-} from '../../../types/adminDashboard';
+    fetchAdminUsers,
+    fetchAdminUsersSummary,
+    type AdminUserRecord,
+    type AdminUsersSummaryResponse,
+} from '../../../services/adminUsersService';
+import { fetchPendingModerationFeedbackCount } from '../../../services/approveFeedbackService';
+import { fetchCentralizedAuditLogs } from '../../../services/auditLogService';
+import type { CentralizedAuditLog } from '../../../types/auditLog';
 import styles from './AdminDashboard.module.css';
 
-interface CustomTooltipProps {
-    active?: boolean;
-    label?: string;
-    payload?: Array<{
-        value?: number | string;
-        payload?: {
-            label: string;
-        };
-    }>;
-}
-
-type TrendMetric = 'usage' | 'success' | 'failure';
-
 type DashboardSectionErrors = {
-    summary: string | null;
-    pipelines: string | null;
-    services: string | null;
-};
-
-type ChartPoint = {
-    label: string;
-    value: number;
+    users: string | null;
+    auditLogs: string | null;
+    feedback: string | null;
 };
 
 type StatCardConfig = {
@@ -77,34 +45,14 @@ type StatCardConfig = {
     color: string;
 };
 
-const SERVICE_DISPLAY_ORDER = [
-    'auth-service',
-    'weather-service',
-    'campaign-service',
-    'feedback-service',
-    'forecast-service',
-];
-
-const SERVICE_LABELS: Record<string, string> = {
-    'auth-service': 'Authentication Service',
-    'weather-service': 'Weather Service',
-    'campaign-service': 'Campaign Service',
-    'feedback-service': 'Feedback Service',
-    'forecast-service': 'Forecast Service',
+type AuditDashboardRecord = CentralizedAuditLog & {
+    actorEmail: string | null;
+    targetEmail: string | null;
 };
+
+type UserDirectory = Record<string, AdminUserRecord>;
 
 const ROLE_COLORS = ['#00724c', '#8cd895', '#bdfbc6'];
-
-const TREND_OPTIONS: Array<{ value: TrendMetric; label: string }> = [
-    { value: 'usage', label: 'Usage Events' },
-    { value: 'success', label: 'Successful Logins' },
-    { value: 'failure', label: 'Failed Logins' },
-];
-
-const getServiceOrder = (serviceName: string): number => {
-    const index = SERVICE_DISPLAY_ORDER.indexOf(serviceName);
-    return index === -1 ? Number.MAX_SAFE_INTEGER : index;
-};
 
 const formatNumber = (value: number | null | undefined): string => {
     if (typeof value !== 'number') {
@@ -112,14 +60,6 @@ const formatNumber = (value: number | null | undefined): string => {
     }
 
     return new Intl.NumberFormat('en-US').format(value);
-};
-
-const formatPercent = (value: number | null | undefined): string => {
-    if (typeof value !== 'number') {
-        return '—';
-    }
-
-    return `${value.toFixed(1)}%`;
 };
 
 const formatDateTime = (value: string | null | undefined): string => {
@@ -188,106 +128,112 @@ const toTitleCase = (value: string | null | undefined): string => {
         .join(' ');
 };
 
-const getServiceLabel = (serviceName: string): string => {
-    return SERVICE_LABELS[serviceName] ?? toTitleCase(serviceName);
+const createAuditLogFilters = (): Parameters<
+    typeof fetchCentralizedAuditLogs
+>[0] => {
+    const createdTo = new Date();
+    const createdFrom = new Date(createdTo);
+    createdFrom.setDate(createdFrom.getDate() - 7);
+
+    return {
+        actorQuery: '',
+        actionQuery: '',
+        serviceName: 'all',
+        createdFrom: createdFrom.toISOString(),
+        createdTo: createdTo.toISOString(),
+        dateRangeMode: 'latest',
+    };
 };
 
-const getStatusTone = (
-    status: string | null | undefined
-): 'healthy' | 'degraded' | 'unhealthy' | 'unknown' => {
-    const normalizedStatus = (status ?? '').toLowerCase();
-
-    if (
-        ['healthy', 'available', 'resolved', 'success'].includes(
-            normalizedStatus
-        )
-    ) {
-        return 'healthy';
-    }
-
-    if (['degraded', 'warning', 'pending'].includes(normalizedStatus)) {
-        return 'degraded';
-    }
-
-    if (
-        [
-            'unhealthy',
-            'critical',
-            'failed',
-            'failure',
-            'high',
-            'error',
-        ].includes(normalizedStatus)
-    ) {
-        return 'unhealthy';
-    }
-
-    return 'unknown';
+const buildUserDirectory = (users: AdminUserRecord[]): UserDirectory => {
+    return users.reduce<UserDirectory>((accumulator, user) => {
+        accumulator[user.id] = user;
+        return accumulator;
+    }, {});
 };
 
-const getBadgeClassName = (tone: string): string => {
-    switch (getStatusTone(tone)) {
-        case 'healthy':
-            return styles['badge-resolved'];
-        case 'degraded':
-            return styles['badge-warning'];
-        case 'unhealthy':
-            return styles['badge-critical'];
-        default:
-            return styles['badge-pending'];
+const getActorEmail = (
+    record: CentralizedAuditLog,
+    userDirectory: UserDirectory
+): string | null => {
+    if (record.actor_email) {
+        return record.actor_email;
     }
+
+    if (!record.actor_id) {
+        return null;
+    }
+
+    return userDirectory[record.actor_id]?.email ?? null;
 };
 
-const getUsageWindowTotal = (windowValue: UsageMetricsWindow): number => {
-    return Object.values(windowValue.authentication).reduce(
-        (total, currentValue) => {
-            return (
-                total + (typeof currentValue === 'number' ? currentValue : 0)
-            );
-        },
-        0
-    );
+const getTargetEmail = (
+    record: CentralizedAuditLog,
+    userDirectory: UserDirectory
+): string | null => {
+    if (record.target_entity !== 'User') {
+        return null;
+    }
+
+    if (record.target_email) {
+        return record.target_email;
+    }
+
+    if (!record.target_id) {
+        return null;
+    }
+
+    return userDirectory[record.target_id]?.email ?? null;
 };
 
-const sortWindowEntries = <T extends { started_at: string | null }>(
-    entries: Array<[string, T]>
-): Array<[string, T]> => {
-    return [...entries].sort((leftEntry, rightEntry) => {
-        const leftValue = leftEntry[1].started_at
-            ? new Date(leftEntry[1].started_at as string).getTime()
-            : 0;
-        const rightValue = rightEntry[1].started_at
-            ? new Date(rightEntry[1].started_at as string).getTime()
-            : 0;
+const getActorPrimaryText = (record: AuditDashboardRecord): string => {
+    if (record.actorEmail) {
+        return record.actorEmail;
+    }
 
-        return leftValue - rightValue;
-    });
+    if (!record.actor_id) {
+        return 'System';
+    }
+
+    return 'Unknown user';
 };
 
-const getAlertSummary = (alert: SecurityAlertRecord): string => {
-    const firstEntity = alert.affected_entities[0];
-
-    if (firstEntity?.identity) {
-        return `Identity ${firstEntity.identity}`;
+const getActorSecondaryText = (record: AuditDashboardRecord): string => {
+    if (!record.actor_id) {
+        return 'System event';
     }
 
-    if (firstEntity?.ip_address) {
-        return `Source IP ${firstEntity.ip_address}`;
-    }
-
-    if (typeof alert.threshold === 'number') {
-        return `Threshold ${alert.threshold}`;
-    }
-
-    if (typeof alert.window_minutes === 'number') {
-        return `${alert.window_minutes} minute window`;
-    }
-
-    return 'Live security event';
+    return `Actor ID: ${record.actor_id}`;
 };
 
-const buildIssueMessages = (issues: AdminDashboardIssue[]): string[] => {
-    return issues.map((issue) => issue.message).filter(Boolean);
+const getTargetPrimaryText = (record: AuditDashboardRecord): string => {
+    if (!record.target_id) {
+        return 'N/A';
+    }
+
+    if (record.target_entity === 'User') {
+        return record.targetEmail ?? 'Unknown user';
+    }
+
+    if (record.target_entity === 'UserSession') {
+        return 'User session';
+    }
+
+    if (record.target_entity === 'Agency') {
+        return 'Agency';
+    }
+
+    return toTitleCase(record.target_entity || 'Target');
+};
+
+const getTargetSecondaryText = (record: AuditDashboardRecord): string => {
+    if (!record.target_id) {
+        return 'No target';
+    }
+
+    return `${toTitleCase(record.target_entity || 'Target')} ID: ${
+        record.target_id
+    }`;
 };
 
 const StatCard: React.FC<StatCardConfig> = ({
@@ -316,45 +262,28 @@ const StatCard: React.FC<StatCardConfig> = ({
                     {isPositive ? <FiArrowUpRight /> : <FiArrowDownRight />}
                     {change}
                 </span>
-                <span className={styles.statChangeText}>live monitoring</span>
             </div>
         </div>
     );
 };
 
-const CustomTooltip: React.FC<CustomTooltipProps> = ({
-    active,
-    payload,
-    label,
-}) => {
-    if (!active || !payload || payload.length === 0) {
-        return null;
-    }
-
-    return (
-        <div className={styles.customTooltip}>
-            <p>{label}</p>
-            <p>{formatNumber(Number(payload[0].value ?? 0))}</p>
-        </div>
-    );
-};
-
 const AdminDashboard: React.FC = () => {
-    const [summary, setSummary] =
-        useState<AdminDashboardSummaryResponse | null>(null);
-    const [pipelineSummary, setPipelineSummary] =
-        useState<AdminDashboardPipelineMonitoringResponse | null>(null);
-    const [serviceManagementSummary, setServiceManagementSummary] =
-        useState<AdminDashboardServiceManagementResponse | null>(null);
+    const [usersSummary, setUsersSummary] =
+        useState<AdminUsersSummaryResponse | null>(null);
+    const [recentAuditLogs, setRecentAuditLogs] = useState<
+        AuditDashboardRecord[]
+    >([]);
+    const [pendingFeedbackCount, setPendingFeedbackCount] = useState<
+        number | null
+    >(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [sectionErrors, setSectionErrors] = useState<DashboardSectionErrors>({
-        summary: null,
-        pipelines: null,
-        services: null,
+        users: null,
+        auditLogs: null,
+        feedback: null,
     });
     const [lastRequestedAt, setLastRequestedAt] = useState<string | null>(null);
-    const [trendMetric, setTrendMetric] = useState<TrendMetric>('usage');
 
     const loadDashboard = useCallback(async () => {
         setLoading(true);
@@ -362,45 +291,68 @@ const AdminDashboard: React.FC = () => {
         setLastRequestedAt(new Date().toISOString());
 
         const results = await Promise.allSettled([
-            fetchAdminDashboardSummary(),
-            fetchAdminPipelineMonitoring(),
-            fetchAdminServiceManagement(),
+            fetchAdminUsersSummary(),
+            fetchCentralizedAuditLogs(createAuditLogFilters(), {
+                includeSummary: false,
+                maxPages: 1,
+            }),
+            fetchPendingModerationFeedbackCount(),
+            fetchAdminUsers(),
         ]);
 
         const nextSectionErrors: DashboardSectionErrors = {
-            summary: null,
-            pipelines: null,
-            services: null,
+            users: null,
+            auditLogs: null,
+            feedback: null,
         };
 
         let hasSuccessfulSection = false;
 
-        const [summaryResult, pipelinesResult, servicesResult] = results;
+        const [usersResult, auditLogsResult, feedbackResult, userListResult] =
+            results;
 
-        if (summaryResult.status === 'fulfilled') {
-            setSummary(summaryResult.value);
+        if (usersResult.status === 'fulfilled') {
+            setUsersSummary(usersResult.value);
             hasSuccessfulSection = true;
         } else {
-            setSummary(null);
-            nextSectionErrors.summary = 'Overview data could not be loaded.';
+            setUsersSummary(null);
+            nextSectionErrors.users =
+                'User analytics data is temporarily unavailable.';
         }
 
-        if (pipelinesResult.status === 'fulfilled') {
-            setPipelineSummary(pipelinesResult.value);
+        if (auditLogsResult.status === 'fulfilled') {
+            const userDirectory =
+                userListResult.status === 'fulfilled'
+                    ? buildUserDirectory(userListResult.value)
+                    : {};
+
+            setRecentAuditLogs(
+                auditLogsResult.value.records
+                    .sort(
+                        (left, right) =>
+                            right.createdAtTimestamp - left.createdAtTimestamp
+                    )
+                    .slice(0, 10)
+                    .map((record) => ({
+                        ...record,
+                        actorEmail: getActorEmail(record, userDirectory),
+                        targetEmail: getTargetEmail(record, userDirectory),
+                    }))
+            );
             hasSuccessfulSection = true;
         } else {
-            setPipelineSummary(null);
-            nextSectionErrors.pipelines =
-                'Pipeline monitoring data is temporarily unavailable.';
+            setRecentAuditLogs([]);
+            nextSectionErrors.auditLogs =
+                'Recent audit logs are temporarily unavailable.';
         }
 
-        if (servicesResult.status === 'fulfilled') {
-            setServiceManagementSummary(servicesResult.value);
+        if (feedbackResult.status === 'fulfilled') {
+            setPendingFeedbackCount(feedbackResult.value);
             hasSuccessfulSection = true;
         } else {
-            setServiceManagementSummary(null);
-            nextSectionErrors.services =
-                'Service management data is temporarily unavailable.';
+            setPendingFeedbackCount(null);
+            nextSectionErrors.feedback =
+                'Feedback moderation data is temporarily unavailable.';
         }
 
         setSectionErrors(nextSectionErrors);
@@ -426,79 +378,15 @@ const AdminDashboard: React.FC = () => {
         };
     }, [loadDashboard]);
 
-    const orderedPipelines = useMemo(() => {
-        if (!pipelineSummary) {
-            return [];
-        }
-
-        return [...pipelineSummary.pipelines].sort(
-            (leftPipeline, rightPipeline) => {
-                return (
-                    getServiceOrder(leftPipeline.service_name) -
-                        getServiceOrder(rightPipeline.service_name) ||
-                    leftPipeline.pipeline_name.localeCompare(
-                        rightPipeline.pipeline_name
-                    )
-                );
-            }
-        );
-    }, [pipelineSummary]);
-
-    const orderedServiceManagementEntries = useMemo(() => {
-        if (!serviceManagementSummary) {
-            return [];
-        }
-
-        return [...serviceManagementSummary.services].sort(
-            (leftService, rightService) => {
-                return (
-                    getServiceOrder(leftService.service_name) -
-                        getServiceOrder(rightService.service_name) ||
-                    leftService.service_name.localeCompare(
-                        rightService.service_name
-                    )
-                );
-            }
-        );
-    }, [serviceManagementSummary]);
-
-    const usageWindows = useMemo(() => {
-        return sortWindowEntries(
-            Object.entries(
-                summary?.analytics.usage_metrics.windows ?? {}
-            ) as Array<[string, UsageMetricsWindow]>
-        );
-    }, [summary]);
-
-    const loginWindows = useMemo(() => {
-        return sortWindowEntries(
-            Object.entries(
-                summary?.analytics.login_summary.windows ?? {}
-            ) as Array<[string, LoginSummaryWindow]>
-        );
-    }, [summary]);
-
     const statCards = useMemo<StatCardConfig[]>(() => {
-        const availableServices =
-            summary?.overview.available_service_count ?? null;
-        const totalServices = summary?.overview.service_count ?? null;
-        const unavailableServices =
-            summary?.overview.unavailable_service_count ?? null;
-        const availablePipelines =
-            pipelineSummary?.overview.available_pipeline_count ?? null;
-        const degradedPipelines =
-            pipelineSummary?.overview.degraded_pipeline_count ?? 0;
-        const unavailablePipelines =
-            pipelineSummary?.overview.unavailable_pipeline_count ?? 0;
-        const totalAlerts =
-            summary?.analytics.security_alerts.total_open_alerts ?? null;
-        const activeUsers = summary?.auth_domain_counts.active_users ?? null;
+        const pendingFeedback = pendingFeedbackCount ?? null;
+        const activeUsers = usersSummary?.totals.active_users ?? null;
 
         return [
             {
                 id: 'users',
                 title: 'Total Users',
-                value: formatNumber(summary?.auth_domain_counts.users),
+                value: formatNumber(usersSummary?.totals.total_users),
                 change:
                     activeUsers !== null
                         ? `Current Active User: ${formatNumber(activeUsers)}`
@@ -509,181 +397,59 @@ const AdminDashboard: React.FC = () => {
                 color: '#1b7b4f',
             },
             {
-                id: 'services',
-                title: 'Services Reachable',
-                value:
-                    availableServices !== null && totalServices !== null
-                        ? `${formatNumber(availableServices)} / ${formatNumber(totalServices)}`
-                        : '—',
+                id: 'feedback',
+                title: 'Pending Feedback',
+                value: formatNumber(pendingFeedback),
                 change:
-                    unavailableServices !== null
-                        ? `${formatNumber(unavailableServices)} unreachable`
-                        : 'Service reachability unavailable',
-                isPositive:
-                    typeof unavailableServices === 'number'
-                        ? unavailableServices === 0
-                        : false,
-                icon: FiDatabase,
-                color: '#3b82f6',
-            },
-            {
-                id: 'pipelines',
-                title: 'Fresh Pipelines',
-                value: formatNumber(availablePipelines),
-                change:
-                    typeof degradedPipelines === 'number' &&
-                    typeof unavailablePipelines === 'number'
-                        ? `${formatNumber(degradedPipelines + unavailablePipelines)} need attention`
-                        : 'Pipeline freshness unavailable',
-                isPositive: degradedPipelines + unavailablePipelines === 0,
-                icon: FiTrendingUp,
+                    pendingFeedback === null
+                        ? 'Moderation queue unavailable'
+                        : 'Awaiting admin moderation',
+                isPositive: pendingFeedback === 0,
+                icon: FiShield,
                 color: '#f59e0b',
             },
             {
-                id: 'alerts',
-                title: 'Open Security Alerts',
-                value: formatNumber(totalAlerts),
+                id: 'audit-logs',
+                title: 'Recent Audit Logs',
+                value: formatNumber(recentAuditLogs.length),
                 change:
-                    totalAlerts === 0
-                        ? 'No active alerts reported'
-                        : `Latest ${formatRelativeTime(
-                              summary?.analytics.security_alerts
-                                  .latest_security_event_at
-                          )}`,
-                isPositive: totalAlerts === 0,
+                    recentAuditLogs.length > 0
+                        ? `Latest ${formatRelativeTime(recentAuditLogs[0].created_at)}`
+                        : 'No recent logs loaded',
+                isPositive: sectionErrors.auditLogs === null,
                 icon: FiAlertCircle,
                 color: '#ef4444',
             },
         ];
-    }, [pipelineSummary, summary]);
-
-    const trendData = useMemo<ChartPoint[]>(() => {
-        if (trendMetric === 'usage') {
-            return usageWindows.map(([windowLabel, windowValue]) => ({
-                label: toTitleCase(windowLabel),
-                value: getUsageWindowTotal(windowValue),
-            }));
-        }
-
-        return loginWindows.map(([windowLabel, windowValue]) => ({
-            label: toTitleCase(windowLabel),
-            value:
-                trendMetric === 'success'
-                    ? (windowValue.success_count ?? 0)
-                    : (windowValue.failure_count ?? 0),
-        }));
-    }, [loginWindows, trendMetric, usageWindows]);
+    }, [
+        pendingFeedbackCount,
+        recentAuditLogs,
+        sectionErrors.auditLogs,
+        usersSummary,
+    ]);
 
     const roleStatisticsData = useMemo(() => {
-        const authDomainCounts = summary?.auth_domain_counts;
-
         return [
             {
-                name: 'Local Government',
-                value: authDomainCounts?.local_government_users ?? 0,
+                name: 'Admin',
+                value: usersSummary?.counts_by_role.admin ?? 0,
                 color: ROLE_COLORS[0],
             },
             {
-                name: 'Citizen',
-                value: authDomainCounts?.civilians ?? 0,
+                name: 'Local Government',
+                value: usersSummary?.counts_by_role.local_government ?? 0,
                 color: ROLE_COLORS[1],
             },
             {
-                name: 'IT/Admin',
-                value: authDomainCounts?.admins ?? 0,
+                name: 'Civilian',
+                value: usersSummary?.counts_by_role.civilian ?? 0,
                 color: ROLE_COLORS[2],
             },
         ].filter((entry) => entry.value > 0);
-    }, [summary]);
-
-    const dependencyHealthMetrics = useMemo(() => {
-        const totalServices = orderedServiceManagementEntries.length;
-        const healthyServices = orderedServiceManagementEntries.filter(
-            (service) =>
-                getStatusTone(service.health_dependency_state) === 'healthy'
-        ).length;
-        const degradedServices = orderedServiceManagementEntries.filter(
-            (service) =>
-                getStatusTone(service.health_dependency_state) === 'degraded'
-        ).length;
-        const unhealthyServices = orderedServiceManagementEntries.filter(
-            (service) =>
-                getStatusTone(service.health_dependency_state) === 'unhealthy'
-        ).length;
-        const unknownServices = Math.max(
-            totalServices -
-                healthyServices -
-                degradedServices -
-                unhealthyServices,
-            0
-        );
-        const healthyPercent =
-            totalServices > 0
-                ? Math.round((healthyServices / totalServices) * 100)
-                : 0;
-
-        return {
-            totalServices,
-            healthyServices,
-            degradedServices,
-            unhealthyServices,
-            unknownServices,
-            healthyPercent,
-        };
-    }, [orderedServiceManagementEntries]);
-
-    const recentAlerts = useMemo(() => {
-        return (
-            summary?.analytics.security_alerts.recent_alerts.slice(0, 4) ?? []
-        );
-    }, [summary]);
-
-    const serviceSnapshotRows = useMemo(() => {
-        return orderedServiceManagementEntries.slice(0, 4);
-    }, [orderedServiceManagementEntries]);
+    }, [usersSummary]);
 
     const issueMessages = useMemo(() => {
         const collectedMessages = new Set<string>();
-
-        buildIssueMessages(summary?.issues.errors ?? []).forEach((message) => {
-            collectedMessages.add(message);
-        });
-
-        buildIssueMessages(summary?.issues.warnings ?? []).forEach(
-            (message) => {
-                collectedMessages.add(message);
-            }
-        );
-
-        buildIssueMessages(summary?.analytics.warnings ?? []).forEach(
-            (message) => {
-                collectedMessages.add(message);
-            }
-        );
-
-        buildIssueMessages(pipelineSummary?.issues.errors ?? []).forEach(
-            (message) => {
-                collectedMessages.add(message);
-            }
-        );
-
-        buildIssueMessages(pipelineSummary?.issues.warnings ?? []).forEach(
-            (message) => {
-                collectedMessages.add(message);
-            }
-        );
-
-        buildIssueMessages(
-            serviceManagementSummary?.issues.errors ?? []
-        ).forEach((message) => {
-            collectedMessages.add(message);
-        });
-
-        buildIssueMessages(
-            serviceManagementSummary?.issues.warnings ?? []
-        ).forEach((message) => {
-            collectedMessages.add(message);
-        });
 
         Object.values(sectionErrors).forEach((message) => {
             if (message) {
@@ -692,9 +458,9 @@ const AdminDashboard: React.FC = () => {
         });
 
         return Array.from(collectedMessages).slice(0, 4);
-    }, [pipelineSummary, sectionErrors, serviceManagementSummary, summary]);
+    }, [sectionErrors]);
 
-    if (loading && !summary) {
+    if (loading && !usersSummary) {
         return (
             <div className={styles.adminDashboard}>
                 <div className={styles.stateCard}>
@@ -707,7 +473,11 @@ const AdminDashboard: React.FC = () => {
         );
     }
 
-    if (!summary) {
+    if (
+        !usersSummary &&
+        recentAuditLogs.length === 0 &&
+        pendingFeedbackCount === null
+    ) {
         return (
             <div className={styles.adminDashboard}>
                 <div className={styles.stateCard}>
@@ -727,17 +497,16 @@ const AdminDashboard: React.FC = () => {
         <div className={styles.adminDashboard}>
             <div className={styles.header}>
                 <div>
-                    <h1 className={styles.title}>IT/Admin Dashboard</h1>
+                    <h1 className={styles.title}>Admin Overview</h1>
                     <p className={styles.subtitle}>
-                        Live system overview for users, services, pipelines, and
-                        security activity using aggregated monitoring endpoints
-                        with separate runtime reachability and dependency health
-                        signals.
+                        Operational overview for user activity, audit trails,
+                        and feedback moderation queues using existing admin data
+                        sources.
                     </p>
                     <p className={styles.lastUpdated}>
                         Last updated:{' '}
                         {formatDateTime(
-                            summary.generated_at ?? lastRequestedAt
+                            usersSummary?.generated_at ?? lastRequestedAt
                         )}
                     </p>
                 </div>
@@ -751,7 +520,7 @@ const AdminDashboard: React.FC = () => {
                     <FiRefreshCw
                         className={loading ? styles.spinningIcon : undefined}
                     />
-                    Refresh
+                    <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
                 </button>
             </div>
 
@@ -789,241 +558,17 @@ const AdminDashboard: React.FC = () => {
                 ))}
             </div>
 
-            <div className={styles.chartsGrid}>
-                <div className={styles.card}>
+            <div className={styles.overviewGrid}>
+                <div className={`${styles.card} ${styles.auditLogCard}`}>
                     <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>
-                            Authentication Trend
-                        </h2>
-                        <select
-                            value={trendMetric}
-                            onChange={(event) => {
-                                setTrendMetric(
-                                    event.target.value as TrendMetric
-                                );
-                            }}
-                            className={styles.periodSelect}
-                        >
-                            {TREND_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                    <div className={styles.chartContainer}>
-                        {trendData.length > 0 ? (
-                            <ResponsiveContainer width="100%" height={300}>
-                                <LineChart
-                                    data={trendData}
-                                    margin={{
-                                        top: 5,
-                                        right: 24,
-                                        left: 0,
-                                        bottom: 5,
-                                    }}
-                                >
-                                    <CartesianGrid
-                                        strokeDasharray="3 3"
-                                        stroke="#e8e8e8"
-                                    />
-                                    <XAxis dataKey="label" stroke="#718096" />
-                                    <YAxis
-                                        stroke="#718096"
-                                        allowDecimals={false}
-                                    />
-                                    <Tooltip content={<CustomTooltip />} />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="value"
-                                        stroke="#1b7b4f"
-                                        strokeWidth={3}
-                                        dot={{ fill: '#1b7b4f', r: 5 }}
-                                        activeDot={{ r: 7 }}
-                                    />
-                                </LineChart>
-                            </ResponsiveContainer>
-                        ) : (
-                            <div className={styles.emptyBlock}>
-                                <FiTrendingUp />
-                                <span>
-                                    No trend data is currently available.
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                <div className={styles.card}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>Role Distribution</h2>
-                    </div>
-                    <div className={styles.chartContainer}>
-                        {roleStatisticsData.length > 0 ? (
-                            <ResponsiveContainer width="100%" height={300}>
-                                <PieChart>
-                                    <Pie
-                                        data={roleStatisticsData}
-                                        cx="50%"
-                                        cy="50%"
-                                        innerRadius={70}
-                                        outerRadius={100}
-                                        paddingAngle={0}
-                                        dataKey="value"
-                                    >
-                                        {roleStatisticsData.map(
-                                            (entry, index) => (
-                                                <Cell
-                                                    key={`${entry.name}-${index}`}
-                                                    fill={entry.color}
-                                                />
-                                            )
-                                        )}
-                                    </Pie>
-                                    <Tooltip
-                                        formatter={(value) =>
-                                            formatNumber(Number(value))
-                                        }
-                                        contentStyle={{
-                                            backgroundColor: '#37375C',
-                                            border: 'none',
-                                            borderRadius: '6px',
-                                            color: '#ffffff',
-                                        }}
-                                    />
-                                    <Legend />
-                                </PieChart>
-                            </ResponsiveContainer>
-                        ) : (
-                            <div className={styles.emptyBlock}>
-                                <FiUserCheck />
-                                <span>
-                                    No role distribution data is currently
-                                    available.
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                <div className={`${styles.card} ${styles.storageCard}`}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>
-                            Dependencies Health
-                        </h2>
-                    </div>
-                    <div className={styles.storageContent}>
-                        <div style={{ width: '100%', marginBottom: '16px' }}>
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    marginBottom: '8px',
-                                }}
-                            >
-                                <span
-                                    style={{
-                                        fontSize: '14px',
-                                        fontWeight: '600',
-                                        color: '#1a202c',
-                                    }}
-                                >
-                                    Healthy dependency checks
-                                </span>
-                                <span
-                                    style={{
-                                        fontSize: '13px',
-                                        color: '#718096',
-                                    }}
-                                >
-                                    {formatNumber(
-                                        dependencyHealthMetrics.healthyServices
-                                    )}{' '}
-                                    /{' '}
-                                    {formatNumber(
-                                        dependencyHealthMetrics.totalServices
-                                    )}{' '}
-                                    ({dependencyHealthMetrics.healthyPercent}%)
-                                </span>
-                            </div>
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    height: '12px',
-                                    backgroundColor: '#e8e8e8',
-                                    borderRadius: '6px',
-                                    overflow: 'hidden',
-                                    boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
-                                }}
-                            >
-                                <div
-                                    style={{
-                                        width: `${dependencyHealthMetrics.healthyPercent}%`,
-                                        backgroundColor: '#1b7b4f',
-                                        transition: 'all 0.3s ease',
-                                    }}
-                                />
-                            </div>
+                        <div>
+                            <h2 className={styles.cardTitle}>
+                                Recent Audit Logs
+                            </h2>
+                            <p className={styles.cardDescription}>
+                                Latest events from the centralized audit trail.
+                            </p>
                         </div>
-
-                        <div className={styles.storageStats}>
-                            <div className={styles.storageStat}>
-                                <div
-                                    className={styles.storageIndicator}
-                                    style={{ backgroundColor: '#1b7b4f' }}
-                                />
-                                <span>
-                                    Healthy:{' '}
-                                    {formatNumber(
-                                        dependencyHealthMetrics.healthyServices
-                                    )}
-                                </span>
-                            </div>
-                            <div className={styles.storageStat}>
-                                <div
-                                    className={styles.storageIndicator}
-                                    style={{ backgroundColor: '#f59e0b' }}
-                                />
-                                <span>
-                                    Degraded:{' '}
-                                    {formatNumber(
-                                        dependencyHealthMetrics.degradedServices
-                                    )}
-                                </span>
-                            </div>
-                            <div className={styles.storageStat}>
-                                <div
-                                    className={styles.storageIndicator}
-                                    style={{ backgroundColor: '#ef4444' }}
-                                />
-                                <span>
-                                    Errors:{' '}
-                                    {formatNumber(
-                                        dependencyHealthMetrics.unhealthyServices
-                                    )}
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className={styles.storageWarning}>
-                            <FiDatabase />
-                            <span>
-                                Dependency snapshot generated{' '}
-                                {formatRelativeTime(summary.generated_at)}.
-                                {dependencyHealthMetrics.unknownServices > 0
-                                    ? ` ${formatNumber(dependencyHealthMetrics.unknownServices)} services still have no dependency telemetry.`
-                                    : ''}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className={styles.tablesGrid}>
-                <div className={styles.card}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>Recent Alerts</h2>
                         <Link
                             to="/admin/audit-logs"
                             className={styles.quickActionLabel}
@@ -1031,439 +576,239 @@ const AdminDashboard: React.FC = () => {
                             View audit logs <FiArrowRight />
                         </Link>
                     </div>
-                    <div className={styles.tableContainer}>
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th>Alert</th>
-                                    <th>Severity</th>
-                                    <th>Status</th>
-                                    <th>Detected</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {recentAlerts.length > 0 ? (
-                                    recentAlerts.map((alert) => (
-                                        <tr
-                                            key={`${alert.code}-${alert.detected_at}`}
+                    {recentAuditLogs.length > 0 ? (
+                        <div className={styles.auditLogList}>
+                            {recentAuditLogs.map((record) => (
+                                <article
+                                    key={`${record.original_service_name}-${record.id}`}
+                                    className={styles.auditLogItem}
+                                >
+                                    <div className={styles.auditLogTime}>
+                                        <span>
+                                            {formatRelativeTime(
+                                                record.created_at
+                                            )}
+                                        </span>
+                                        <strong>
+                                            {formatDateTime(record.created_at)}
+                                        </strong>
+                                    </div>
+                                    <div className={styles.auditLogDetails}>
+                                        <div className={styles.auditLogMainRow}>
+                                            <span className={styles.typeBadge}>
+                                                {record.actionLabel}
+                                            </span>
+                                            <span
+                                                className={
+                                                    styles.auditLogService
+                                                }
+                                            >
+                                                {record.serviceLabel}
+                                            </span>
+                                        </div>
+                                        <div
+                                            className={styles.auditLogMetaGrid}
                                         >
-                                            <td>
-                                                <div
-                                                    className={styles.userName}
-                                                >
-                                                    {toTitleCase(alert.code)}
-                                                </div>
-                                                <div
-                                                    className={styles.timeText}
-                                                >
-                                                    {getAlertSummary(alert)}
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className={`${styles.badge} ${getBadgeClassName(
-                                                        alert.severity
-                                                    )}`}
-                                                >
-                                                    {toTitleCase(
-                                                        alert.severity
+                                            <div>
+                                                <span>Actor</span>
+                                                <strong>
+                                                    {getActorPrimaryText(
+                                                        record
                                                     )}
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <span
-                                                    className={`${styles.badge} ${getBadgeClassName(
-                                                        alert.status
-                                                    )}`}
-                                                >
-                                                    {toTitleCase(alert.status)}
-                                                </span>
-                                            </td>
-                                            <td className={styles.dateText}>
-                                                {formatRelativeTime(
-                                                    alert.detected_at
-                                                )}
-                                            </td>
-                                        </tr>
-                                    ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={4}>
-                                            <div className={styles.emptyBlock}>
-                                                <FiShield />
-                                                <span>
-                                                    No recent security alerts
-                                                    are currently available.
-                                                </span>
+                                                </strong>
+                                                <small>
+                                                    {getActorSecondaryText(
+                                                        record
+                                                    )}
+                                                </small>
                                             </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
+                                            <div>
+                                                <span>Target</span>
+                                                <strong>
+                                                    {getTargetPrimaryText(
+                                                        record
+                                                    )}
+                                                </strong>
+                                                <small>
+                                                    {getTargetSecondaryText(
+                                                        record
+                                                    )}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className={styles.emptyBlock}>
+                            <FiShield />
+                            <span>
+                                Recent audit logs are not currently available.
+                            </span>
+                        </div>
+                    )}
                 </div>
 
-                <div className={styles.card}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>
-                            Service Control Snapshot
-                        </h2>
-                        <Link
-                            to="/admin/services"
-                            className={styles.quickActionLabel}
-                        >
-                            Open services <FiArrowRight />
-                        </Link>
+                <div className={styles.overviewSideStack}>
+                    <div className={styles.card}>
+                        <div className={styles.cardHeader}>
+                            <div>
+                                <h2 className={styles.cardTitle}>
+                                    Role Distribution
+                                </h2>
+                                <p className={styles.cardDescription}>
+                                    Current users grouped by application role.
+                                </p>
+                            </div>
+                        </div>
+                        <div className={styles.chartContainer}>
+                            {roleStatisticsData.length > 0 ? (
+                                <ResponsiveContainer width="100%" height={260}>
+                                    <PieChart>
+                                        <Pie
+                                            data={roleStatisticsData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={58}
+                                            outerRadius={86}
+                                            paddingAngle={0}
+                                            dataKey="value"
+                                        >
+                                            {roleStatisticsData.map(
+                                                (entry, index) => (
+                                                    <Cell
+                                                        key={`${entry.name}-${index}`}
+                                                        fill={entry.color}
+                                                    />
+                                                )
+                                            )}
+                                        </Pie>
+                                        <Tooltip
+                                            formatter={(value) =>
+                                                formatNumber(Number(value))
+                                            }
+                                            contentStyle={{
+                                                backgroundColor: '#37375C',
+                                                border: 'none',
+                                                borderRadius: '6px',
+                                                color: '#ffffff',
+                                            }}
+                                        />
+                                        <Legend />
+                                    </PieChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className={styles.emptyBlock}>
+                                    <FiUserCheck />
+                                    <span>
+                                        No role distribution data is currently
+                                        available.
+                                    </span>
+                                </div>
+                            )}
+                        </div>
                     </div>
-                    <div className={styles.tableContainer}>
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th>Service</th>
-                                    <th>Runtime</th>
-                                    <th>Dependencies Health</th>
-                                    <th>Updated</th>
-                                    <th>Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {serviceSnapshotRows.length > 0 ? (
-                                    serviceSnapshotRows.map((service) => {
-                                        const reportedDependencyCount =
-                                            service.health_dependencies.length;
-                                        const fallbackDependencyCount =
-                                            service.control_actions
-                                                .dependency_count;
-                                        const dependencyCount =
-                                            reportedDependencyCount > 0
-                                                ? reportedDependencyCount
-                                                : fallbackDependencyCount > 0
-                                                  ? fallbackDependencyCount
-                                                  : null;
-                                        const healthyDependencyCount =
-                                            reportedDependencyCount > 0
-                                                ? service.health_dependencies.filter(
-                                                      (dependency) => {
-                                                          return (
-                                                              dependency.status ===
-                                                                  'healthy' ||
-                                                              dependency.status ===
-                                                                  'available'
-                                                          );
-                                                      }
-                                                  ).length
-                                                : dependencyCount !== null
-                                                  ? service.control_actions
-                                                        .healthy_dependency_count
-                                                  : null;
+                    <div className={styles.card}>
+                        <div className={styles.cardHeader}>
+                            <h2 className={styles.cardTitle}>
+                                Feedback Moderation Overview
+                            </h2>
+                            <Link
+                                to="/admin/approve-feedback"
+                                className={styles.quickActionLabel}
+                            >
+                                Open queue <FiArrowRight />
+                            </Link>
+                        </div>
+                        <div className={styles.storageContent}>
+                            <div className={styles.queueStatBlock}>
+                                <div className={styles.queueNumberWrapper}>
+                                    <div
+                                        className={styles.queueIndicator}
+                                        style={{ backgroundColor: '#f59e0b' }}
+                                    />
+                                    {/* Phân tách riêng con số ra để CSS làm to */}
+                                    <span className={styles.queueValue}>
+                                        {formatNumber(pendingFeedbackCount)}
+                                    </span>
+                                </div>
+                                <span className={styles.queueLabel}>
+                                    Pending Item{pendingFeedbackCount !== 1 ? 's' : ''}
+                                </span>
+                            </div>
+                            
+                            <div className={styles.storageWarning}>
+                                <FiShield />
+                                <span>
+                                    {pendingFeedbackCount === null
+                                        ? 'Pending feedback data is currently unavailable.'
+                                        : 'Pending feedback items are ready for admin review.'}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
 
-                                        return (
-                                            <tr key={service.service_name}>
-                                                <td>
-                                                    <div
-                                                        className={
-                                                            styles.userName
-                                                        }
-                                                    >
-                                                        {getServiceLabel(
-                                                            service.service_name
-                                                        )}
-                                                    </div>
-                                                    <div
-                                                        className={
-                                                            styles.timeText
-                                                        }
-                                                    >
-                                                        {service.service_domain}
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        className={`${styles.badge} ${getBadgeClassName(
-                                                            service.status
-                                                        )}`}
-                                                    >
-                                                        {toTitleCase(
-                                                            service.status
-                                                        )}
-                                                    </span>
-                                                    <div
-                                                        className={
-                                                            styles.timeText
-                                                        }
-                                                    >
-                                                        Reachability{' '}
-                                                        {toTitleCase(
-                                                            service.availability
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        className={`${styles.badge} ${getBadgeClassName(
-                                                            service.health_dependency_state
-                                                        )}`}
-                                                    >
-                                                        {toTitleCase(
-                                                            service.health_dependency_state
-                                                        )}
-                                                    </span>
-                                                    <div
-                                                        className={
-                                                            styles.timeText
-                                                        }
-                                                    >
-                                                        {dependencyCount ===
-                                                            null ||
-                                                        healthyDependencyCount ===
-                                                            null
-                                                            ? 'Dependency telemetry not reported'
-                                                            : `${formatNumber(healthyDependencyCount)}/${formatNumber(dependencyCount)} healthy checks`}
-                                                    </div>
-                                                </td>
-                                                <td className={styles.dateText}>
-                                                    {formatRelativeTime(
-                                                        service.last_updated_at
-                                                    )}
-                                                </td>
-                                                <td>
-                                                    <div
-                                                        className={
-                                                            styles.actionButtons
-                                                        }
-                                                    >
-                                                        <Link
-                                                            to="/admin/services"
-                                                            className={`${styles.actionBtn} ${styles.approveBtn}`}
-                                                        >
-                                                            Review
-                                                        </Link>
-                                                        <Link
-                                                            to="/admin/audit-logs"
-                                                            className={`${styles.actionBtn} ${styles.rejectBtn}`}
-                                                        >
-                                                            Logs
-                                                        </Link>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                ) : (
-                                    <tr>
-                                        <td colSpan={5}>
-                                            <div className={styles.emptyBlock}>
-                                                <FiServer />
-                                                <span>
-                                                    Service management data is
-                                                    currently unavailable.
-                                                </span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div className={styles.tablesGrid}>
-                <div className={styles.card}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>Pipeline Overview</h2>
-                        <Link
-                            to="/admin/pipelines"
-                            className={styles.quickActionLabel}
-                        >
-                            Monitor pipelines <FiArrowRight />
-                        </Link>
-                    </div>
-                    <div className={styles.tableContainer}>
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th>Pipeline</th>
-                                    <th>Availability</th>
-                                    <th>Freshness</th>
-                                    <th>Last Sync</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {orderedPipelines.slice(0, 4).length > 0 ? (
-                                    orderedPipelines
-                                        .slice(0, 4)
-                                        .map((pipeline) => (
-                                            <tr key={pipeline.pipeline_key}>
-                                                <td>
-                                                    <div
-                                                        className={
-                                                            styles.userName
-                                                        }
-                                                    >
-                                                        {pipeline.pipeline_name}
-                                                    </div>
-                                                    <div
-                                                        className={
-                                                            styles.timeText
-                                                        }
-                                                    >
-                                                        {getServiceLabel(
-                                                            pipeline.service_name
-                                                        )}
-                                                    </div>
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        className={`${styles.badge} ${getBadgeClassName(
-                                                            pipeline.availability
-                                                        )}`}
-                                                    >
-                                                        {toTitleCase(
-                                                            pipeline.availability
-                                                        )}
-                                                    </span>
-                                                </td>
-                                                <td
-                                                    className={styles.typeBadge}
-                                                >
-                                                    {toTitleCase(
-                                                        pipeline.data_freshness
-                                                            .status
-                                                    )}
-                                                </td>
-                                                <td className={styles.dateText}>
-                                                    {formatRelativeTime(
-                                                        pipeline.data_freshness
-                                                            .last_sync_at
-                                                    )}
-                                                </td>
-                                            </tr>
-                                        ))
-                                ) : (
-                                    <tr>
-                                        <td colSpan={4}>
-                                            <div className={styles.emptyBlock}>
-                                                <FiClock />
-                                                <span>
-                                                    Pipeline monitoring data is
-                                                    currently unavailable.
-                                                </span>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                )}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div className={styles.card}>
-                    <div className={styles.cardHeader}>
-                        <h2 className={styles.cardTitle}>
-                            Authentication Summary
-                        </h2>
-                        <span className={styles.quickActionLabel}>
-                            Snapshot {formatRelativeTime(lastRequestedAt)}
-                        </span>
-                    </div>
-                    <div className={styles.tableContainer}>
-                        <table className={styles.table}>
-                            <thead>
-                                <tr>
-                                    <th>Metric</th>
-                                    <th>Current Value</th>
-                                    <th>Source</th>
-                                    <th>Reference</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td className={styles.userName}>
-                                        Current Active User
-                                    </td>
-                                    <td className={styles.typeBadge}>
-                                        {formatNumber(
-                                            summary.analytics.online_users
-                                                .approximate_online_users
-                                        )}
-                                    </td>
-                                    <td className={styles.timeText}>
-                                        Online activity
-                                    </td>
-                                    <td className={styles.dateText}>
-                                        {formatDateTime(
-                                            summary.analytics.online_users
-                                                .latest_activity_at
-                                        )}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.userName}>
-                                        Latest successful login
-                                    </td>
-                                    <td className={styles.typeBadge}>
-                                        {formatDateTime(
-                                            summary.analytics.login_summary
-                                                .latest_success_at
-                                        )}
-                                    </td>
-                                    <td className={styles.timeText}>
-                                        Login summary
-                                    </td>
-                                    <td className={styles.dateText}>
-                                        {formatPercent(
-                                            loginWindows[
-                                                loginWindows.length - 1
-                                            ]?.[1]?.success_rate ?? null
-                                        )}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.userName}>
-                                        Latest failed login
-                                    </td>
-                                    <td className={styles.typeBadge}>
-                                        {formatDateTime(
-                                            summary.analytics.login_summary
-                                                .latest_failure_at
-                                        )}
-                                    </td>
-                                    <td className={styles.timeText}>
-                                        Login summary
-                                    </td>
-                                    <td className={styles.dateText}>
-                                        Threshold{' '}
-                                        {formatNumber(
-                                            summary.analytics.security_alerts
-                                                .thresholds
-                                                .login_failure_burst_count
-                                        )}
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td className={styles.userName}>
-                                        Audit coverage end
-                                    </td>
-                                    <td className={styles.typeBadge}>
-                                        {formatDateTime(
-                                            summary.analytics.snapshot
-                                                .coverage_ended_at
-                                        )}
-                                    </td>
-                                    <td className={styles.timeText}>
-                                        Snapshot metadata
-                                    </td>
-                                    <td className={styles.dateText}>
-                                        {
-                                            summary.analytics.online_users
-                                                .confidence
-                                        }
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div className={styles.card}>
+                        <div className={styles.cardHeader}>
+                            <div>
+                                <h2 className={styles.cardTitle}>
+                                    Authentication Summary
+                                </h2>
+                                <p className={styles.cardDescription}>
+                                    Account state counts from the admin user
+                                    summary.
+                                </p>
+                            </div>
+                            <span className={styles.quickActionLabel}>
+                                Snapshot {formatRelativeTime(lastRequestedAt)}
+                            </span>
+                        </div>
+                        {usersSummary ? (
+                            <div className={styles.accountSummaryGrid}>
+                                {[
+                                    [
+                                        'Active',
+                                        usersSummary.totals.active_users,
+                                    ],
+                                    [
+                                        'Inactive',
+                                        usersSummary.totals.inactive_users,
+                                    ],
+                                    [
+                                        'Suspended',
+                                        usersSummary.totals.suspended_users,
+                                    ],
+                                    [
+                                        'Locked',
+                                        usersSummary.totals.locked_users,
+                                    ],
+                                ].map(([label, value]) => (
+                                    <div
+                                        key={label as string}
+                                        className={styles.accountSummaryItem}
+                                    >
+                                        <span>{label}</span>
+                                        <strong>
+                                            {formatNumber(
+                                                value as number | null
+                                            )}
+                                        </strong>
+                                    </div>
+                                ))}
+                                <div className={styles.accountSummarySource}>
+                                    Source: {usersSummary.source}
+                                </div>
+                            </div>
+                        ) : (
+                            <div className={styles.emptyBlock}>
+                                <FiUserCheck />
+                                <span>
+                                    User account summary is not currently
+                                    available.
+                                </span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

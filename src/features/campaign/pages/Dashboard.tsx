@@ -3,6 +3,8 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FiPlus, FiSearch } from 'react-icons/fi';
 import { useNavigate } from 'react-router-dom';
+import CustomSelect from '../../../components/CustomSelect';
+import DateTimeField from '../../../components/DateTimeField';
 import UserAvatar from '../../../components/UserAvatar';
 import {
     VIETNAM_PROVINCES,
@@ -446,21 +448,18 @@ const Dashboard: React.FC = () => {
                             <label className={styles.filterLabel}>
                                 Location
                             </label>
-                            <select
-                                className={styles.filterDropdown}
+                            <CustomSelect
                                 value={locationFilter}
-                                onChange={(e) =>
-                                    setLocationFilter(e.target.value)
-                                }
-                                aria-label="Filter by location"
-                            >
-                                <option value="All">All</option>
-                                {provinceOptions.map((province) => (
-                                    <option key={province} value={province}>
-                                        {province}
-                                    </option>
-                                ))}
-                            </select>
+                                onChange={setLocationFilter}
+                                options={[
+                                    { value: 'All', label: 'All' },
+                                    ...provinceOptions.map((province) => ({
+                                        value: province,
+                                        label: province,
+                                    })),
+                                ]}
+                                ariaLabel="Filter by location"
+                            />
                         </div>
 
                         {/* Time Range Filter */}
@@ -469,7 +468,7 @@ const Dashboard: React.FC = () => {
                                 Time Range
                             </label>
                             <div className={styles.dateInputGroup}>
-                                <input
+                                <DateTimeField
                                     type="date"
                                     className={styles.filterInputDate}
                                     value={fromFilter}
@@ -481,7 +480,7 @@ const Dashboard: React.FC = () => {
                             </div>
                             <div className={styles.dateInputGroup}>
                                 <span>-</span>
-                                <input
+                                <DateTimeField
                                     type="date"
                                     className={styles.filterInputDate}
                                     value={toFilter}

@@ -1,6 +1,7 @@
 import Upload from 'lucide-react/dist/esm/icons/upload';
 import X from 'lucide-react/dist/esm/icons/x';
 import { useEffect, useRef, useState } from 'react';
+import CustomSelect from '../CustomSelect';
 import { VIETNAM_PROVINCES } from '../../config/vietnam-province';
 import { useUser } from '../../context/UserContext';
 import apiClient from '../../services/apiClient';
@@ -103,6 +104,15 @@ const UpdateProfileModal = ({
                     : value,
         }));
         clearFieldError(name);
+        setError(null);
+    };
+
+    const handleRegionChange = (value: string) => {
+        setFormData((prev) => ({
+            ...prev,
+            region_id: value ? parseInt(value, 10) : null,
+        }));
+        clearFieldError('region_id');
         setError(null);
     };
 
@@ -432,25 +442,19 @@ const UpdateProfileModal = ({
 
                         <div className={styles.formField}>
                             <label htmlFor="region_id">Location</label>
-                            <select
-                                id="region_id"
+                            <CustomSelect
                                 name="region_id"
                                 value={formData.region_id ?? ''}
-                                onChange={handleInputChange}
+                                onChange={handleRegionChange}
                                 disabled={loading}
-                                aria-invalid={Boolean(regionError)}
-                                required
-                            >
-                                <option value="">Select a location</option>
-                                {VIETNAM_PROVINCES.map((province) => (
-                                    <option
-                                        key={province.code}
-                                        value={province.code}
-                                    >
-                                        {province.name}
-                                    </option>
-                                ))}
-                            </select>
+                                placeholder="Select a location"
+                                options={VIETNAM_PROVINCES.map((province) => ({
+                                    value: String(province.code),
+                                    label: province.name,
+                                }))}
+                                ariaLabel="Profile location"
+                                invalid={Boolean(regionError)}
+                            />
                             <div className={styles.fieldMeta}>
                                 <div className={styles.fieldHelperText}>
                                     {REGION_REQUIREMENT}

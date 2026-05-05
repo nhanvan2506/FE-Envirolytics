@@ -10,6 +10,7 @@ import {
     FiTrash2,
     FiX,
 } from 'react-icons/fi';
+import CustomSelect from '../../../components/CustomSelect';
 import UserAvatar from '../../../components/UserAvatar';
 import {
     listModerationFeedbacks,
@@ -494,27 +495,27 @@ const ApproveFeedback: React.FC = () => {
         <div className={styles.approveFeedback}>
             <div className={styles.header}>
                 <h2 className={styles.title}>Feedback Management</h2>
-            </div>
+                
+                {/* Đưa phần toolbar vào thẳng đây, đổi thẻ div thành một wrapper nếu cần */}
+                <div className={styles.headerActions}>
+                    {hiddenCount > 0 ? (
+                        <div className={styles.hiddenNotice}>
+                            {hiddenCount} feedback item{hiddenCount > 1 ? 's' : ''} with unsupported or deleted state are hidden.
+                        </div>
+                    ) : null }
 
-            <div className={styles.toolbarHeader}>
-                {hiddenCount > 0 ? (
-                    <div className={styles.hiddenNotice}>
-                        {hiddenCount} feedback item{hiddenCount > 1 ? 's' : ''}{' '}
-                        with unsupported or deleted state are hidden.
-                    </div>
-                ) : (
-                    <div className={styles.toolbarSpacer} />
-                )}
-
-                <button
-                    type="button"
-                    onClick={() => void loadFeedbacks()}
-                    disabled={loading}
-                    className={`${styles.btn} ${styles.approveBtn} ${styles.refreshButton}`}
-                >
-                    <FiRefreshCw />
-                    <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
-                </button>
+                    <button
+                        type="button"
+                        onClick={() => void loadFeedbacks()}
+                        disabled={loading}
+                        className={styles.refreshButton}
+                    >
+                        <FiRefreshCw
+                            className={loading ? styles.spinningIcon : undefined}
+                        />
+                        <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
+                    </button>
+                </div>
             </div>
 
             <div className={styles.filterToolbar}>
@@ -532,40 +533,28 @@ const ApproveFeedback: React.FC = () => {
 
                 <label className={styles.selectField}>
                     <FiFilter className={styles.selectIcon} />
-                    <select
+                    <CustomSelect
                         value={categoryFilter}
-                        onChange={(event) =>
-                            setCategoryFilter(
-                                event.target.value as CategoryFilter
-                            )
-                        }
-                        className={styles.filterSelect}
-                        aria-label="Filter feedback by category"
-                    >
-                        {CATEGORY_FILTER_OPTIONS.map((option) => (
-                            <option key={option} value={option}>
-                                {option === 'All' ? 'All categories' : option}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(value) => setCategoryFilter(value as CategoryFilter)}
+                        options={CATEGORY_FILTER_OPTIONS.map((option) => ({
+                            value: option,
+                            label: option === 'All' ? 'All categories' : option,
+                        }))}
+                        ariaLabel="Filter feedback by category"
+                    />
                 </label>
 
                 <label className={styles.selectField}>
                     <FiFilter className={styles.selectIcon} />
-                    <select
+                    <CustomSelect
                         value={roleFilter}
-                        onChange={(event) =>
-                            setRoleFilter(event.target.value as RoleFilter)
-                        }
-                        className={styles.filterSelect}
-                        aria-label="Filter feedback by author role"
-                    >
-                        {ROLE_FILTER_OPTIONS.map((option) => (
-                            <option key={option} value={option}>
-                                {option === 'All' ? 'All roles' : option}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(value) => setRoleFilter(value as RoleFilter)}
+                        options={ROLE_FILTER_OPTIONS.map((option) => ({
+                            value: option,
+                            label: option === 'All' ? 'All roles' : option,
+                        }))}
+                        ariaLabel="Filter feedback by author role"
+                    />
                 </label>
             </div>
 
@@ -616,20 +605,12 @@ const ApproveFeedback: React.FC = () => {
             <div className={styles.sortBar}>
                 <div className={styles.sortControls}>
                     <span className={styles.sortLabel}>Sort by</span>
-                    <select
+                    <CustomSelect
                         value={sortOrder}
-                        onChange={(event) =>
-                            setSortOrder(event.target.value as SortOrder)
-                        }
-                        className={styles.sortSelect}
-                        aria-label="Sort feedback list"
-                    >
-                        {SORT_ORDER_OPTIONS.map((option) => (
-                            <option key={option.value} value={option.value}>
-                                {option.label}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={(value) => setSortOrder(value as SortOrder)}
+                        options={SORT_ORDER_OPTIONS}
+                        ariaLabel="Sort feedback list"
+                    />
                 </div>
 
                 <div className={styles.resultCount}>
@@ -649,7 +630,10 @@ const ApproveFeedback: React.FC = () => {
                         const isMutating = actingId === feedback.id;
 
                         return (
-                            <div key={feedback.id} className={styles.card}>
+                            <div
+                                key={feedback.id}
+                                className={styles.card}
+                            >
                                 <div className={styles.cardHeader}>
                                     <div className={styles.userInfo}>
                                         <UserAvatar

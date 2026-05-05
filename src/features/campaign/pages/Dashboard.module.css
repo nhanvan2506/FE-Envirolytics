@@ -1,34 +1,34 @@
 /* Dashboard Container */
 :root {
-  /* Light mode */
-  --db-bg-page: #f9f9f9;
-  --db-bg-main: #ffffff;
-  --db-border: #e0e0e0;
-  --db-text-title: #000000;
-  --db-text-body: #333333;
-  --db-text-muted: #909090;
-  --db-btn-bg: #1b7b4f;
-  --db-btn-hover: #155a3a;
-  --db-search-bg: #f5f5f5;
-  --db-card-bg: #ffffff;
-  --db-card-border: #e0e0e0;
-  --db-card-text: #333333;
+    /* Light mode */
+    --db-bg-page: #f9f9f9;
+    --db-bg-main: #ffffff;
+    --db-border: #e0e0e0;
+    --db-text-title: #000000;
+    --db-text-body: #333333;
+    --db-text-muted: #909090;
+    --db-btn-bg: #1b7b4f;
+    --db-btn-hover: #155a3a;
+    --db-search-bg: #f5f5f5;
+    --db-card-bg: #ffffff;
+    --db-card-border: #e0e0e0;
+    --db-card-text: #333333;
 }
 
-html[data-theme="dark"] {
-  /* Dark mode */
-  --db-bg-page: #111827;
-  --db-bg-main: #1f2937;
-  --db-border: #374151;
-  --db-text-title: #f9fafb;
-  --db-text-body: #e5e7eb;
-  --db-text-muted: #9ca3af;
-  --db-btn-bg: #059669;
-  --db-btn-hover: #047857;
-  --db-search-bg: #374151;
-  --db-card-bg: #1f2937;
-  --db-card-border: #374151;
-  --db-card-text: #d1d5db;
+html[data-theme='dark'] {
+    /* Dark mode */
+    --db-bg-page: #111827;
+    --db-bg-main: #111827;
+    --db-border: #374151;
+    --db-text-title: #f9fafb;
+    --db-text-body: #e5e7eb;
+    --db-text-muted: #9ca3af;
+    --db-btn-bg: #059669;
+    --db-btn-hover: #047857;
+    --db-search-bg: #374151;
+    --db-card-bg: #1f2937;
+    --db-card-border: #374151;
+    --db-card-text: #d1d5db;
 }
 
 .dashboardContainer {
@@ -58,7 +58,7 @@ html[data-theme="dark"] {
 }
 
 .headerTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 28px;
     font-weight: 600;
     color: var(--db-text-title);
@@ -76,13 +76,18 @@ html[data-theme="dark"] {
     border-radius: 6px;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
 
-.createBtn:hover {
+.createBtn:hover,
+.createBtn:focus-visible {
     background: var(--db-btn-hover);
+}
+
+.createBtn:focus-visible {
+    outline: none;
 }
 
 /* Add this new class for the Parent Container */
@@ -122,7 +127,7 @@ html[data-theme="dark"] {
     border: none;
     outline: none;
     flex: 1;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     color: var(--db-text-body);
     background: transparent;
@@ -146,7 +151,7 @@ html[data-theme="dark"] {
     transition: background 0.3s ease;
     font-weight: 600;
     font-size: 12px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     flex-shrink: 0;
 }
 
@@ -188,7 +193,7 @@ html[data-theme="dark"] {
 .dateInputGroup span {
     color: var(--db-text-muted);
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     user-select: none;
 }
 
@@ -199,23 +204,23 @@ html[data-theme="dark"] {
 }
 
 .filterLabel {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     font-weight: 500;
-    color: #505050;
+    color: var(--db-text-muted);
     white-space: nowrap;
     margin: 0;
 }
 
 .filterDropdown {
     padding: 6px 10px;
-    background: #ffffff;
-    border: 1px solid #d0d0d0;
+    background: var(--db-search-bg);
+    border: 1px solid var(--db-border);
     border-radius: 8px;
     font-size: 12px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
-    color: #333333;
+    color: var(--db-text-body);
     font-weight: 500;
 }
 
@@ -227,20 +232,47 @@ html[data-theme="dark"] {
 }
 
 .filterInputDate {
-    padding: 6px 10px;
-    background: #ffffff;
-    border: 1px solid #d0d0d0;
-    border-radius: 8px;
-    font-size: 12px;
-    font-family: "Poppins", sans-serif;
+    min-width: 155px;
+    padding: 11px 14px;
+    background: #f9fafb;
+    border: 1px solid #dfe5eb;
+    border-radius: 14px;
+    font-size: 14px;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
-    color: #333333;
-    font-weight: 500;
+    color: #111827;
+    color-scheme: light;
+    font-weight: 600;
+}
+
+:global(html[data-theme='dark']) .filterInputDate {
+    color-scheme: dark;
+    background: #111827;
+    border-color: #4b5563;
+    color: #f9fafb;
 }
 
 .filterDropdown:hover,
 .filterInputDate:hover {
-    border-color: #b0b0b0;
+    background: #ffffff;
+    border-color: #cbd5e1;
+}
+
+.filterInputDate:focus-visible {
+    background: #ffffff;
+    border-color: #1b7b4f;
+    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
+    outline: none;
+}
+
+:global(html[data-theme='dark']) .filterInputDate:hover,
+:global(html[data-theme='dark']) .filterInputDate:focus-visible {
+    background: #172033;
+    border-color: #34d399;
+}
+
+:global(html[data-theme='dark']) .filterInputDate:focus-visible {
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
 }
 
 /* TAG STYLES */
@@ -248,13 +280,13 @@ html[data-theme="dark"] {
     display: inline-flex;
     align-items: center;
     padding: 6px 12px;
-    background: #ffffff;
-    color: #505050;
+    background: var(--db-card-bg);
+    color: var(--db-text-muted);
     border-radius: 12px;
     font-size: 11px;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
-    border: 1px solid #e0e0e0;
+    font-family: 'Poppins', sans-serif;
+    border: 1px solid var(--db-border);
     cursor: pointer;
     transition: all 0.2s ease;
     white-space: nowrap;
@@ -309,8 +341,8 @@ html[data-theme="dark"] {
 .sortLabel {
     font-size: 12px;
     font-weight: 600;
-    color: #505050;
-    font-family: "Poppins", sans-serif;
+    color: var(--db-text-muted);
+    font-family: 'Poppins', sans-serif;
     white-space: nowrap;
 }
 
@@ -329,8 +361,8 @@ html[data-theme="dark"] {
     flex-direction: column;
     gap: 12px;
     padding: 20px;
-    background: #ffffff;
-    border: 1px solid #e8e8e8;
+    background: var(--db-card-bg);
+    border: 1px solid var(--db-card-border);
     border-radius: 16px;
     transition: box-shadow 0.3s ease;
 }
@@ -352,10 +384,10 @@ html[data-theme="dark"] {
 }
 
 .campaignTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
-    color: #000000;
+    color: var(--db-text-title);
     margin: 0 0 6px 0;
 }
 
@@ -364,8 +396,8 @@ html[data-theme="dark"] {
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    color: #505050;
-    font-family: "Poppins", sans-serif;
+    color: var(--db-text-muted);
+    font-family: 'Poppins', sans-serif;
 }
 
 .creatorAvatar {
@@ -384,12 +416,12 @@ html[data-theme="dark"] {
 
 .creatorName {
     font-weight: 600;
-    color: #333333;
+    color: var(--db-text-body);
 }
 
 .metaTimeRange {
-    color: #333; /* Đổi từ xám nhạt sang đen/xám đậm */
-    font-family: "Poppins", sans-serif;
+    color: var(--db-text-body);
+    font-family: 'Poppins', sans-serif;
     font-size: 1.2 rem;
     font-weight: 700; /* Rất đậm */
     white-space: nowrap;
@@ -411,7 +443,7 @@ html[data-theme="dark"] {
     border-radius: 12px;
     font-size: 11px;
     font-weight: 500;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     border: none;
 }
 
@@ -430,7 +462,7 @@ html[data-theme="dark"] {
 }
 
 .detailLabel {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 11px;
     font-weight: 600;
     color: #0f6045;
@@ -442,10 +474,10 @@ html[data-theme="dark"] {
 }
 
 .detailValue {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     font-weight: 500;
-    color: #333333;
+    color: var(--db-text-body);
 }
 
 /* Campaign Description Row */
@@ -456,10 +488,10 @@ html[data-theme="dark"] {
 }
 
 .campaignDescription {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     line-height: 1.4;
-    color: #505050;
+    color: var(--db-text-muted);
     margin: 0;
 }
 
@@ -480,7 +512,7 @@ html[data-theme="dark"] {
     border-radius: 6px;
     font-size: 11px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -502,7 +534,7 @@ html[data-theme="dark"] {
 
 .errorMessage p {
     margin: 0 0 12px 0;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
 }
 
@@ -515,7 +547,7 @@ html[data-theme="dark"] {
     cursor: pointer;
     font-size: 12px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .retryBtn:hover {
@@ -526,11 +558,11 @@ html[data-theme="dark"] {
 .noResults {
     text-align: center;
     padding: 40px;
-    color: #909090;
+    color: var(--db-text-muted);
 }
 
 .noResults p {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     margin: 0;
 }
@@ -539,11 +571,11 @@ html[data-theme="dark"] {
 .loadingMessage {
     text-align: center;
     padding: 20px;
-    color: #909090;
+    color: var(--db-text-muted);
 }
 
 .loadingMessage p {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     margin: 0;
 }
@@ -636,4 +668,52 @@ html[data-theme="dark"] {
     .sortSection {
         gap: 8px;
     }
+}
+
+:global(html[data-theme='dark']) .campaignCard:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme='dark']) .filterDropdown:first-of-type,
+:global(html[data-theme='dark']) .lightBlue,
+:global(html[data-theme='dark']) .locationTag {
+    background: rgba(59, 130, 246, 0.18);
+    color: #bfdbfe;
+    border-color: transparent;
+}
+
+:global(html[data-theme='dark']) .filterTag:hover {
+    background: #374151;
+}
+
+:global(html[data-theme='dark']) .orange {
+    background: rgba(251, 146, 60, 0.16);
+    color: #fdba74;
+}
+
+:global(html[data-theme='dark']) .pink {
+    background: rgba(244, 114, 182, 0.16);
+    color: #f9a8d4;
+}
+
+:global(html[data-theme='dark']) .green,
+:global(html[data-theme='dark']) .detailLabel,
+:global(html[data-theme='dark']) .active {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.45);
+}
+
+:global(html[data-theme='dark']) .errorMessage {
+    background: rgba(248, 113, 113, 0.12);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .campaignsList::-webkit-scrollbar-track {
+    background: #111827;
+}
+
+:global(html[data-theme='dark']) .campaignsList::-webkit-scrollbar-thumb {
+    background: #4b5563;
 }

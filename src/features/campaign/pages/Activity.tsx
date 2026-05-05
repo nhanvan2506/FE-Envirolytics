@@ -19,6 +19,8 @@ import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import customParseFormat from 'dayjs/plugin/customParseFormat';
 
+import CustomSelect from '../../../components/CustomSelect';
+import DateTimeField from '../../../components/DateTimeField';
 import { getProvinceName } from '../../../config/vietnam-province';
 import { useUser } from '../../../context/UserContext';
 import { getUserRole } from '../../../lib/rbac';
@@ -1094,31 +1096,35 @@ const Activity: React.FC = () => {
                                     <label className={styles.filterLabel}>
                                         Status
                                     </label>
-                                    <select
-                                        className={styles.filterDropdown}
+                                    <CustomSelect
                                         value={statusFilter}
-                                        onChange={(e) =>
+                                        onChange={(value) =>
                                             setStatusFilter(
-                                                e.target.value as
-                                                    | 'All'
-                                                    | ActivityStatus
+                                                value as 'All' | ActivityStatus
                                             )
                                         }
-                                        aria-label="Filter by status"
-                                    >
-                                        <option value="All">All</option>
-                                        <option value="planned">Planned</option>
-                                        <option value="open">Open</option>
-                                        <option value="in_progress">
-                                            In Progress
-                                        </option>
-                                        <option value="completed">
-                                            Completed
-                                        </option>
-                                        <option value="cancelled">
-                                            Cancelled
-                                        </option>
-                                    </select>
+                                        options={[
+                                            { value: 'All', label: 'All' },
+                                            {
+                                                value: 'planned',
+                                                label: 'Planned',
+                                            },
+                                            { value: 'open', label: 'Open' },
+                                            {
+                                                value: 'in_progress',
+                                                label: 'In Progress',
+                                            },
+                                            {
+                                                value: 'completed',
+                                                label: 'Completed',
+                                            },
+                                            {
+                                                value: 'cancelled',
+                                                label: 'Cancelled',
+                                            },
+                                        ]}
+                                        ariaLabel="Filter by status"
+                                    />
                                 </div>
 
                                 {/* Time Range */}
@@ -1128,7 +1134,7 @@ const Activity: React.FC = () => {
                                     </label>
 
                                     <div className={styles.dateInputGroup}>
-                                        <input
+                                        <DateTimeField
                                             type="date"
                                             className={styles.filterInputDate}
                                             value={
@@ -1151,7 +1157,7 @@ const Activity: React.FC = () => {
 
                                     <div className={styles.dateInputGroup}>
                                         <span>-</span>
-                                        <input
+                                        <DateTimeField
                                             type="date"
                                             className={styles.filterInputDate}
                                             value={

@@ -17,7 +17,12 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
-import { VIETNAM_PROVINCES } from '../../config/vietnam-province';
+import {
+    VIETNAM_PROVINCES,
+    type Province,
+} from '../../config/vietnam-province';
+import CustomSelect from '../../components/CustomSelect';
+import { useUser } from '../../context/UserContext';
 import apiClient from '../../services/apiClient';
 import styles from './dashboard.module.css';
 import WindCompass from './WindCompass';
@@ -50,11 +55,40 @@ const normalizeDashboardResponse = (
     return Array.isArray(data) ? data : (data.results ?? []);
 };
 
+const DEFAULT_DASHBOARD_LOCATION = 'Ho Chi Minh City';
+
+const findProvinceByRegionId = (regionId?: number | null): Province | null => {
+    if (typeof regionId !== 'number' || !Number.isInteger(regionId)) {
+        return null;
+    }
+
+    return (
+        VIETNAM_PROVINCES.find((province) => province.code === regionId) ?? null
+    );
+};
+
+const getDashboardLocationFromRegionId = (
+    regionId?: number | null
+): string | null => {
+    return findProvinceByRegionId(regionId)?.name ?? null;
+};
+
+const getSelectedProvince = (locationName: string): Province | null => {
+    return (
+        VIETNAM_PROVINCES.find((province) => province.name === locationName) ??
+        null
+    );
+};
+
 // Lazy-load the map component to avoid blocking initial page render
 const WeatherMap = React.lazy(() => import('./WeatherMap'));
 
 const Dashboard: React.FC = () => {
-    const [location, setLocation] = useState('Ho Chi Minh City');
+    const { user, loading: userLoading } = useUser();
+    const userRegionId = user?.region_id ?? null;
+    const hasUser = Boolean(user);
+    const [location, setLocation] = useState(DEFAULT_DASHBOARD_LOCATION);
+    const [profileRegionResolved, setProfileRegionResolved] = useState(false);
     const [airQualityPeriod, setAirQualityPeriod] = useState('Today');
     const [tempPeriod, setTempPeriod] = useState('Today');
     const [humidityPeriod, setHumidityPeriod] = useState('Today');
@@ -70,11 +104,27 @@ const Dashboard: React.FC = () => {
     // No custom loading state for now
 
     React.useEffect(() => {
+        if (userLoading && !hasUser) {
+            return;
+        }
+
+        const profileLocation = getDashboardLocationFromRegionId(userRegionId);
+
+        if (profileLocation) {
+            setLocation(profileLocation);
+        }
+
+        setProfileRegionResolved(true);
+    }, [hasUser, userLoading, userRegionId]);
+
+    React.useEffect(() => {
         const fetchDashboardData = async () => {
+            if (!profileRegionResolved) {
+                return;
+            }
+
             try {
-                const province = VIETNAM_PROVINCES.find(
-                    (p) => p.name === location
-                );
+                const province = getSelectedProvince(location);
                 const params: DashboardQueryParams = {
                     observed_after: subDays(new Date(), 7).toISOString(),
                 };
@@ -106,7 +156,7 @@ const Dashboard: React.FC = () => {
             }
         };
         fetchDashboardData();
-    }, [location]);
+    }, [location, profileRegionResolved]);
 
     const airQualityData2 = React.useMemo(() => {
         if (!airData.length) return [];
@@ -241,16 +291,15 @@ const Dashboard: React.FC = () => {
             <div className={styles.dashboardHeader}>
                 <h1 className={styles.dashboardTitle}>Dashboard</h1>
                 <div className={styles.locationSelector}>
-                    <select
+                    <CustomSelect
                         value={location}
-                        onChange={(e) => setLocation(e.target.value)}
-                    >
-                        {VIETNAM_PROVINCES.map((p) => (
-                            <option key={p.code} value={p.name}>
-                                {p.name}
-                            </option>
-                        ))}
-                    </select>
+                        onChange={setLocation}
+                        options={VIETNAM_PROVINCES.map((province) => ({
+                            value: province.name,
+                            label: province.name,
+                        }))}
+                        ariaLabel="Dashboard location"
+                    />
                 </div>
             </div>
 
@@ -298,16 +347,16 @@ const Dashboard: React.FC = () => {
                 <div className={`${styles.card} ${styles.cardLarge}`}>
                     <div className={styles.cardHeader}>
                         <h2>Air Quality</h2>
-                        <select
+                        <CustomSelect
                             value={airQualityPeriod}
-                            onChange={(e) =>
-                                setAirQualityPeriod(e.target.value)
-                            }
+                            onChange={setAirQualityPeriod}
+                            options={[
+                                { value: 'Today', label: 'Today' },
+                                { value: 'Weekly (Daily)', label: 'Weekly (Daily)' },
+                            ]}
                             className={styles.periodSelect}
-                        >
-                            <option>Today</option>
-                            <option>Weekly (Daily)</option>
-                        </select>
+                            ariaLabel="Air quality period"
+                        />
                     </div>
                     <div className={styles.descriptionText}>
                         <span>
@@ -448,14 +497,16 @@ const Dashboard: React.FC = () => {
                 <div className={`${styles.card} ${styles.cardLarge}`}>
                     <div className={styles.cardHeader}>
                         <h2>Temperature</h2>
-                        <select
+                        <CustomSelect
                             value={tempPeriod}
-                            onChange={(e) => setTempPeriod(e.target.value)}
+                            onChange={setTempPeriod}
+                            options={[
+                                { value: 'Today', label: 'Today' },
+                                { value: 'Weekly (Daily)', label: 'Weekly (Daily)' },
+                            ]}
                             className={styles.periodSelect}
-                        >
-                            <option>Today</option>
-                            <option>Weekly (Daily)</option>
-                        </select>
+                            ariaLabel="Temperature period"
+                        />
                     </div>
                     <ResponsiveContainer width="100%" height={250}>
                         <AreaChart data={temperatureData}>
@@ -624,14 +675,16 @@ const Dashboard: React.FC = () => {
                 <div className={styles.card}>
                     <div className={styles.cardHeader}>
                         <h2>Humidity</h2>
-                        <select
+                        <CustomSelect
                             value={humidityPeriod}
-                            onChange={(e) => setHumidityPeriod(e.target.value)}
+                            onChange={setHumidityPeriod}
+                            options={[
+                                { value: 'Today', label: 'Today' },
+                                { value: 'Weekly', label: 'Weekly' },
+                            ]}
                             className={styles.periodSelect}
-                        >
-                            <option>Today</option>
-                            <option>Weekly</option>
-                        </select>
+                            ariaLabel="Humidity period"
+                        />
                     </div>
                     <div className={styles.currentValue}>
                         <span className={styles.currentLabel}>
@@ -782,14 +835,16 @@ const Dashboard: React.FC = () => {
                 <div className={styles.card}>
                     <div className={styles.cardHeader}>
                         <h2>Rainfall</h2>
-                        <select
+                        <CustomSelect
                             value={rainfallPeriod}
-                            onChange={(e) => setRainfallPeriod(e.target.value)}
+                            onChange={setRainfallPeriod}
+                            options={[
+                                { value: 'Today', label: 'Today' },
+                                { value: 'Weekly', label: 'Weekly' },
+                            ]}
                             className={styles.periodSelect}
-                        >
-                            <option>Today</option>
-                            <option>Weekly</option>
-                        </select>
+                            ariaLabel="Rainfall period"
+                        />
                     </div>
                     <div className={styles.currentValue}>
                         <span className={styles.currentLabel}>

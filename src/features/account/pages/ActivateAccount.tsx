@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import full_logo from '../../../assets/full_logo.png';
+import full_logo from '../../../assets/full_logo-optimized.png';
+import ThemeToggle from '../../../components/ThemeToggle';
 import {
     confirmAccountActivation,
     resendAccountActivation,
@@ -156,8 +157,11 @@ function ActivateAccount() {
 
     return (
         <div className="login">
+            <div className="login-theme-toggle">
+                <ThemeToggle />
+            </div>
             <div className="login-left">
-                <Link to="/landing">
+                <Link to="/">
                     <div className="login-image">
                         <img src={full_logo} alt="Envirolytics" />
                     </div>

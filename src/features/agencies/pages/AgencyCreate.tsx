@@ -2,6 +2,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import CloudUploadIcon from '@mui/icons-material/CloudUpload';
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import CustomSelect from '../../../components/CustomSelect';
 import { VIETNAM_PROVINCES } from '../../../config/vietnam-province';
 import {
     createAgency,
@@ -462,17 +463,16 @@ const AgencyCreate: React.FC = () => {
 
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Type</label>
-                        <select
-                            className={styles.selectInput}
+                        <CustomSelect
                             value={form.type}
-                            onChange={(event) =>
-                                handleChange('type', event.target.value)
-                            }
-                        >
-                            <option>Emergency Agency</option>
-                            <option>Monitoring Agency</option>
-                            <option>Support Agency</option>
-                        </select>
+                            onChange={(value) => handleChange('type', value)}
+                            options={[
+                                { value: 'Emergency Agency', label: 'Emergency Agency' },
+                                { value: 'Monitoring Agency', label: 'Monitoring Agency' },
+                                { value: 'Support Agency', label: 'Support Agency' },
+                            ]}
+                            ariaLabel="Agency type"
+                        />
                     </div>
 
                     <div className={styles.formGroup}>
@@ -565,23 +565,17 @@ const AgencyCreate: React.FC = () => {
                         <label className={styles.label}>
                             Location <span className={styles.required}>*</span>
                         </label>
-                        <select
-                            className={`${styles.selectInput} ${locationError ? styles.inputError : ''}`}
+                        <CustomSelect
                             value={form.location}
-                            onChange={(event) =>
-                                handleChange('location', event.target.value)
-                            }
-                        >
-                            <option value="">Select a province/city</option>
-                            {VIETNAM_PROVINCES.map((province) => (
-                                <option
-                                    key={province.code}
-                                    value={province.name}
-                                >
-                                    {province.name}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(value) => handleChange('location', value)}
+                            placeholder="Select a province/city"
+                            options={VIETNAM_PROVINCES.map((province) => ({
+                                value: province.name,
+                                label: province.name,
+                            }))}
+                            ariaLabel="Agency location"
+                            invalid={Boolean(locationError)}
+                        />
                         {locationError && (
                             <div className={styles.error}>{locationError}</div>
                         )}

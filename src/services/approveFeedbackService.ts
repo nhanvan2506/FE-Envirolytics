@@ -239,6 +239,23 @@ const normalizeFeedbackModerationListResponse = (
     };
 };
 
+export const fetchPendingModerationFeedbackCount =
+    async (): Promise<number> => {
+        const response = await apiClient.get<unknown>(
+            FEEDBACK_MODERATION_ENDPOINT,
+            {
+                params: {
+                    status: 'pending',
+                    is_deleted: 'false',
+                    page_size: '1',
+                },
+            }
+        );
+        const page = normalizeFeedbackModerationListResponse(response.data);
+
+        return page.count;
+    };
+
 export const listModerationFeedbacks = async (): Promise<
     FeedbackModerationRecord[]
 > => {
@@ -315,6 +332,7 @@ export const softDeleteFeedback = async (
 };
 
 export default {
+    fetchPendingModerationFeedbackCount,
     listModerationFeedbacks,
     getModerationFeedbackDetail,
     moderateFeedback,

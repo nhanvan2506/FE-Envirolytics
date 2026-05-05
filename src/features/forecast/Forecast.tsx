@@ -10,11 +10,12 @@ import {
   AreaChart,
   Area,
 } from "recharts";
-import { useMemo, useState, useEffect, type ChangeEvent } from "react";
+import { useMemo, useState, useEffect } from "react";
 // import { useNavigate } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import AlertCircle from "lucide-react/dist/esm/icons/alert-circle";
 
+import CustomSelect from "../../components/CustomSelect";
 import "./Forecast.css";
 import { VIETNAM_PROVINCES } from "../../config/vietnam-province";
 
@@ -295,8 +296,8 @@ const Forecast = () => {
     };
   }, [provinceName]);
 
-  const handleProvinceChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setSelectedProvince(e.target.value);
+  const handleProvinceChange = (value: string) => {
+    setSelectedProvince(value);
     setSelectedDayIndex(0);
     setSelectedHourIndex(0);
   };
@@ -522,23 +523,17 @@ const Forecast = () => {
       <div className="rain-header">
         <h2 className="section-title">Rain Possibilities</h2>
         <div className="city-dropdown">
-          <select
+          <CustomSelect
             name="region_id"
-            className="province-select"
             value={selectedProvince}
             onChange={handleProvinceChange}
-          >
-            <option value="">Select a province</option>
-            {VIETNAM_PROVINCES.map((province) => (
-              <option key={province.code} value={province.code}>
-                {province.name}
-              </option>
-            ))}
-          </select>
-          {/* Custom Arrow Icon */}
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
+            placeholder="Select a province"
+            options={VIETNAM_PROVINCES.map((province) => ({
+              value: String(province.code),
+              label: province.name,
+            }))}
+            ariaLabel="Forecast province"
+          />
         </div>
       </div>
 

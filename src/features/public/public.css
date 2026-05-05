@@ -52,6 +52,10 @@ body {
     align-items: center;
     justify-content: center;
     grid-column: 2;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
 }
 
 .brand-logo-img {
@@ -66,6 +70,11 @@ body {
     align-items: center;
     grid-column: 3;
     justify-self: end;
+}
+
+.navbar-actions .theme-toggle-btn,
+.navbar-actions .theme-toggle-btn:hover {
+    border-radius: 50%;
 }
 
 /* ===== BUTTON STYLES ===== */
@@ -130,6 +139,7 @@ body {
 .landing-page {
     width: 100%;
     overflow: hidden;
+    background: var(--bg-white);
 }
 
 /* Hero Section */
@@ -535,6 +545,39 @@ body {
 
 .footer-links a:hover {
     color: var(--primary-green);
+}
+
+html[data-theme='dark'] .landing-page {
+    --bg-light: #13241f;
+    --bg-white: #111827;
+    --text-dark: #f9fafb;
+    --text-gray: #cbd5e1;
+    --border-color: #374151;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme='dark'] .public-navbar {
+    background-color: #111827;
+}
+
+html[data-theme='dark'] .feature-card {
+    background-color: #1f2937;
+}
+
+html[data-theme='dark'] .hero-section,
+html[data-theme='dark'] .values-section {
+    background: linear-gradient(135deg, #13241f 0%, #111827 100%);
+}
+
+html[data-theme='dark'] .features-section,
+html[data-theme='dark'] .mission-section,
+html[data-theme='dark'] .team-section {
+    background-color: #111827;
+}
+
+html[data-theme='dark'] .btn-ghost:hover {
+    background-color: rgba(52, 211, 153, 0.12);
 }
 
 /* ===== RESPONSIVE DESIGN ===== */

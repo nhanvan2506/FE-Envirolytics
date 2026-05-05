@@ -121,9 +121,9 @@ export const getDefaultRouteForRole = (
         case 'admin':
             return '/admin';
         case 'local_government':
-            return '/dashboard/local-government';
+            return '/dashboard';
         case 'citizen':
-            return '/dashboard/local-government';
+            return '/dashboard';
         default:
             return null;
     }
@@ -147,7 +147,7 @@ export const canAccessPath = (
         return hasRole(role, ['admin', 'citizen', 'local_government']);
     }
 
-    if (path === '/dashboard/local-government') {
+    if (path === '/dashboard') {
         return canAccessLocalGovernmentDashboard(role);
     }
 

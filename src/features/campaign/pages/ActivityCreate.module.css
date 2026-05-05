@@ -1,30 +1,30 @@
 /* Activity Create Container */
 :root {
-  /* Light mode */
-  --ac-bg-page: #f9f9f9;
-  --ac-bg-main: #ffffff;
-  --ac-border: #e8e8e8;
-  --ac-text-title: #000000;
-  --ac-text-body: #000000;
-  --ac-text-muted: #505050;
-  --ac-btn-bg: #1b7b4f;
-  --ac-btn-hover: #f0f0f0;
-  --ac-card-bg: #ffffff;
-  --ac-input-bg: #ffffff;
+    /* Light mode */
+    --ac-bg-page: #f9f9f9;
+    --ac-bg-main: #ffffff;
+    --ac-border: #e8e8e8;
+    --ac-text-title: #000000;
+    --ac-text-body: #000000;
+    --ac-text-muted: #505050;
+    --ac-btn-bg: #1b7b4f;
+    --ac-btn-hover: #f0f0f0;
+    --ac-card-bg: #ffffff;
+    --ac-input-bg: #ffffff;
 }
 
-html[data-theme="dark"] {
-  /* Dark mode */
-  --ac-bg-page: #111827;
-  --ac-bg-main: #1f2937;
-  --ac-border: #374151;
-  --ac-text-title: #f9fafb;
-  --ac-text-body: #f9fafb;
-  --ac-text-muted: #d1d5db;
-  --ac-btn-bg: #059669;
-  --ac-btn-hover: #374151;
-  --ac-card-bg: #1f2937;
-  --ac-input-bg: #374151;
+html[data-theme='dark'] {
+    /* Dark mode */
+    --ac-bg-page: #111827;
+    --ac-bg-main: #1f2937;
+    --ac-border: #374151;
+    --ac-text-title: #f9fafb;
+    --ac-text-body: #f9fafb;
+    --ac-text-muted: #d1d5db;
+    --ac-btn-bg: #059669;
+    --ac-btn-hover: #374151;
+    --ac-card-bg: #1f2937;
+    --ac-input-bg: #374151;
 }
 
 .activityCreateContainer {
@@ -64,7 +64,7 @@ html[data-theme="dark"] {
     font-weight: 600;
     cursor: pointer;
     transition: background 0.3s ease;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .backBtn:hover {
@@ -72,7 +72,7 @@ html[data-theme="dark"] {
 }
 
 .headerTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 32px;
     font-weight: 600;
     color: var(--ac-text-title);
@@ -99,7 +99,7 @@ html[data-theme="dark"] {
 }
 
 .sectionTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 600;
     color: var(--ac-text-title);
@@ -116,7 +116,7 @@ html[data-theme="dark"] {
 }
 
 .formLabel {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: var(--ac-text-body);
@@ -137,16 +137,54 @@ html[data-theme="dark"] {
     padding: 12px 16px;
     border: 1px solid #d0d0d0;
     border-radius: 8px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     color: #333333;
     background: #ffffff;
     transition: all 0.3s ease;
 }
 
+.formDateInput,
+.formDateInput :global(.MuiInputBase-root),
+.formDateInput :global(.MuiOutlinedInput-root),
+.formDateInput :global(.MuiPickersInputBase-root) {
+    width: 100%;
+    border-radius: 14px !important;
+    background: #f9fafb !important;
+}
+
+.formDateInput :global(.MuiOutlinedInput-notchedOutline),
+.formDateInput :global(.MuiPickersOutlinedInput-notchedOutline) {
+    border-color: #dfe5eb !important;
+}
+
+.formDateInput :global(.MuiInputBase-input),
+.formDateInput :global(.MuiOutlinedInput-input),
+.formDateInput :global(.MuiPickersInputBase-input) {
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    font-family: 'Poppins', sans-serif !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+}
+
+.formDateInput :global(.MuiSvgIcon-root),
+.formDateInput :global(.MuiIconButton-root) {
+    color: #667085 !important;
+}
+
 .formInput:focus,
 .formSelect:focus,
-.formDateInput:focus {
+.formDateInput:focus,
+.formDateInput
+    :global(
+        .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline
+    ),
+.formDateInput
+    :global(
+        .MuiPickersInputBase-root.Mui-focused
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
     outline: none;
     border-color: #1b7b4f;
     box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
@@ -169,7 +207,7 @@ html[data-theme="dark"] {
     padding: 12px 16px;
     border: 1px solid #d0d0d0;
     border-radius: 8px;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     color: #333333;
     background: #ffffff;
@@ -194,7 +232,7 @@ html[data-theme="dark"] {
 
 /* Error Message */
 .errorMessage {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     color: #e74c3c;
     margin-top: 4px;
@@ -220,7 +258,7 @@ html[data-theme="dark"] {
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: background 0.3s ease;
 }
@@ -245,7 +283,7 @@ html[data-theme="dark"] {
     border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     cursor: pointer;
     transition: all 0.3s ease;
 }
@@ -279,7 +317,7 @@ html[data-theme="dark"] {
     background: #fafafa;
     cursor: pointer;
     transition: all 0.3s ease;
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
 }
 
 .fileUploadLabel:hover {
@@ -310,7 +348,7 @@ html[data-theme="dark"] {
 }
 
 .previewTitle {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 14px;
     font-weight: 600;
     color: #000000;
@@ -371,7 +409,7 @@ html[data-theme="dark"] {
 }
 
 .fileName {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 12px;
     font-weight: 600;
     color: #333333;
@@ -382,7 +420,7 @@ html[data-theme="dark"] {
 }
 
 .fileSize {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 11px;
     color: #909090;
     margin: 0;
@@ -425,7 +463,7 @@ html[data-theme="dark"] {
 }
 
 .submitError span {
-    font-family: "Poppins", sans-serif;
+    font-family: 'Poppins', sans-serif;
     font-size: 13px;
     color: #e74c3c;
     margin: 0;
@@ -525,4 +563,229 @@ html[data-theme="dark"] {
     .uploadHint {
         font-size: 10px;
     }
+}
+
+:global(html[data-theme='dark']) .formInput,
+:global(html[data-theme='dark']) .formSelect,
+:global(html[data-theme='dark']) .formDateInput,
+:global(html[data-theme='dark']) .formTextarea {
+    background: #111827;
+    border-color: #4b5563;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formGroup
+    > .formLabel,
+:global(html[data-theme='dark']) .activityCreateContainer .formDateInput,
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputBase-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiOutlinedInput-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiPickersInputBase-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputBase-input),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiOutlinedInput-input),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiPickersInputBase-input),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputLabel-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiFormLabel-root) {
+    color: #f9fafb !important;
+}
+
+:global(html[data-theme='dark']) .activityCreateContainer .formDateInput,
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputBase-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiOutlinedInput-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiPickersInputBase-root) {
+    color-scheme: dark;
+    background: #111827 !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputBase-input),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiOutlinedInput-input),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiPickersInputBase-input) {
+    caret-color: #f9fafb;
+    -webkit-text-fill-color: #f9fafb !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputBase-input::placeholder),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(input::placeholder) {
+    color: #9ca3af !important;
+    opacity: 1;
+    -webkit-text-fill-color: #9ca3af !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiPickersOutlinedInput-notchedOutline) {
+    border-color: #4b5563 !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput:hover
+    :global(.MuiOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput:hover
+    :global(.MuiPickersOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(
+        .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline
+    ),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(
+        .MuiPickersInputBase-root.Mui-focused
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
+    border-color: #34d399 !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput.inputError
+    :global(.MuiOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput.inputError
+    :global(.MuiPickersOutlinedInput-notchedOutline) {
+    border-color: #f87171 !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiSvgIcon-root),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiIconButton-root) {
+    color: #d1d5db !important;
+}
+
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputBase-input.Mui-disabled),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiOutlinedInput-input.Mui-disabled),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiPickersInputBase-input.Mui-disabled),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiInputLabel-root.Mui-disabled),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiFormLabel-root.Mui-disabled),
+:global(html[data-theme='dark'])
+    .activityCreateContainer
+    .formDateInput
+    :global(.MuiSvgIcon-root.Mui-disabled) {
+    color: #9ca3af !important;
+    -webkit-text-fill-color: #9ca3af !important;
+}
+
+:global(html[data-theme='dark']) .formInput::placeholder,
+:global(html[data-theme='dark']) .formDateInput::placeholder,
+:global(html[data-theme='dark']) .formTextarea::placeholder {
+    color: #9ca3af;
+}
+
+:global(html[data-theme='dark']) .formInput.inputError,
+:global(html[data-theme='dark']) .formSelect.inputError,
+:global(html[data-theme='dark']) .formDateInput.inputError,
+:global(html[data-theme='dark']) .formTextarea.inputError,
+:global(html[data-theme='dark']) .submitError {
+    background: rgba(248, 113, 113, 0.12);
+    border-color: #f87171;
+}
+
+:global(html[data-theme='dark']) .formActions,
+:global(html[data-theme='dark']) .filePreviewItem {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .cancelBtn,
+:global(html[data-theme='dark']) .fileUploadLabel,
+:global(html[data-theme='dark']) .filePreviewItem,
+:global(html[data-theme='dark']) .filePreviewPlaceholder {
+    background: #111827;
+    border-color: #4b5563;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .fileUploadLabel:hover {
+    background: #172033;
+    border-color: #34d399;
+}
+
+:global(html[data-theme='dark']) .uploadText,
+:global(html[data-theme='dark']) .previewTitle,
+:global(html[data-theme='dark']) .fileName {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .uploadHint,
+:global(html[data-theme='dark']) .fileSize {
+    color: #9ca3af;
 }

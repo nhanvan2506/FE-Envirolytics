@@ -942,3 +942,108 @@
         font-size: 12px;
     }
 }
+
+:global(html[data-theme='dark']) .activityDetailContainer,
+:global(html[data-theme='dark']) .detailMain {
+    background: #111827;
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .campaignSection,
+:global(html[data-theme='dark']) .statCard,
+:global(html[data-theme='dark']) .detailItemBox,
+:global(html[data-theme='dark']) .participantCard,
+:global(html[data-theme='dark']) .attachmentCard {
+    background: #1f2937;
+    border-color: #374151;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .headerTitle,
+:global(html[data-theme='dark']) .campaignTitleDetail,
+:global(html[data-theme='dark']) .activityTitleDetail,
+:global(html[data-theme='dark']) .statValue,
+:global(html[data-theme='dark']) .sectionTitle,
+:global(html[data-theme='dark']) .detailValue,
+:global(html[data-theme='dark']) .participantName,
+:global(html[data-theme='dark']) .attachmentName {
+    color: #f9fafb;
+}
+
+:global(html[data-theme='dark']) .metaItem,
+:global(html[data-theme='dark']) .descriptionText,
+:global(html[data-theme='dark']) .detailLabel,
+:global(html[data-theme='dark']) .statLabel,
+:global(html[data-theme='dark']) .statMax,
+:global(html[data-theme='dark']) .participantEmail,
+:global(html[data-theme='dark']) .participantMeta,
+:global(html[data-theme='dark']) .attachmentMeta,
+:global(html[data-theme='dark']) .tabBtn,
+:global(html[data-theme='dark']) .divider {
+    color: #d1d5db;
+}
+
+:global(html[data-theme='dark']) .tabsNavigation {
+    border-color: #374151;
+}
+
+:global(html[data-theme='dark']) .backBtn:hover,
+:global(html[data-theme='dark']) .participantActionBtn,
+:global(html[data-theme='dark']) .attachmentIcon,
+:global(html[data-theme='dark']) .statIcon,
+:global(html[data-theme='dark']) .statusActionBtn,
+:global(html[data-theme='dark']) .cancelJoinBtn {
+    background: #111827;
+    border-color: #4b5563;
+}
+
+:global(html[data-theme='dark']) .statCard:hover,
+:global(html[data-theme='dark']) .participantCard:hover,
+:global(html[data-theme='dark']) .attachmentCard:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+:global(html[data-theme='dark']) .joinBtn:disabled,
+:global(html[data-theme='dark']) .cancelJoinBtn:disabled,
+:global(html[data-theme='dark']) .statusActionBtn:disabled {
+    background: #374151;
+    border-color: #4b5563;
+    color: #9ca3af;
+}
+
+:global(html[data-theme='dark']) .filterTag,
+:global(html[data-theme='dark']) .filterTag.green,
+:global(html[data-theme='dark']) .joinBtnJoined,
+:global(html[data-theme='dark']) .joinedTag,
+:global(html[data-theme='dark']) .joinNotice,
+:global(html[data-theme='dark']) .statusBadge.active,
+:global(html[data-theme='dark']) .statusBadge.completed {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(52, 211, 153, 0.45);
+}
+
+:global(html[data-theme='dark']) .filterTag.lightBlue,
+:global(html[data-theme='dark']) .statusBadge.upcoming {
+    background: rgba(59, 130, 246, 0.18);
+    color: #bfdbfe;
+    border-color: rgba(59, 130, 246, 0.35);
+}
+
+:global(html[data-theme='dark']) .filterTag.orange,
+:global(html[data-theme='dark']) .statusBadge.ongoing {
+    background: rgba(251, 146, 60, 0.16);
+    color: #fdba74;
+    border-color: rgba(251, 146, 60, 0.35);
+}
+
+:global(html[data-theme='dark']) .filterTag.pink,
+:global(html[data-theme='dark']) .statusBadge.inactive,
+:global(html[data-theme='dark']) .fullTag,
+:global(html[data-theme='dark']) .joinError,
+:global(html[data-theme='dark']) .statusError {
+    background: rgba(248, 113, 113, 0.16);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
+}
+

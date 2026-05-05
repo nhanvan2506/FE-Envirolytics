@@ -1,49 +1,66 @@
 /* ThemeToggle Styles */
 
 .theme-toggle-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: none;
-  border-radius: 50%;
-  background-color: transparent;
-  color: var(--text-primary, #1a202c);
-  cursor: pointer;
-  transition: all 0.3s ease;
-  padding: 0;
-  margin: 0 8px;
+    display: flex;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    aspect-ratio: 1 / 1;
+    border: none;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--text-primary, #1a202c);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    padding: 0;
+    margin: 0 8px;
+    box-sizing: border-box;
 }
 
 /* Hover Effect */
 .theme-toggle-btn:hover {
-  background-color: var(--bg-card-hover, #f0f0f0);
-  transform: scale(1.1);
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--bg-card-hover, #f0f0f0);
+    transform: scale(1.1);
 }
 
 /* Active/Focus State */
 .theme-toggle-btn:active {
-  transform: scale(0.95);
+    transform: scale(0.95);
 }
 
 .theme-toggle-btn:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(27, 123, 79, 0.2);
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 50%;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(27, 123, 79, 0.2);
 }
 
 .theme-icon {
-  width: 20px;
-  height: 20px;
-  stroke-width: 2;
-  color: inherit;
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+    color: inherit;
 }
 
 /* Dark Mode Styles */
-html[data-theme="dark"] .theme-toggle-btn {
-  color: #f9fafb;
+html[data-theme='dark'] .theme-toggle-btn {
+    color: #f9fafb;
 }
 
-html[data-theme="dark"] .theme-toggle-btn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+html[data-theme='dark'] .theme-toggle-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
 }

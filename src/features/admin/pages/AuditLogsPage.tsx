@@ -21,6 +21,8 @@ import {
     FiShield,
     FiUser,
 } from 'react-icons/fi';
+import CustomSelect from '../../../components/CustomSelect';
+import DateTimeField from '../../../components/DateTimeField';
 import {
     fetchAdminUsers,
     type AdminUserRecord,
@@ -802,18 +804,20 @@ const AuditLogsPage: React.FC = () => {
 
                     <label className={styles.fieldGroup}>
                         <span className={styles.fieldLabel}>Service</span>
-                        <select
+                        <CustomSelect
                             name="serviceName"
                             value={draftFilters.serviceName}
-                            onChange={handleFilterChange}
-                            className={styles.selectInput}
-                        >
-                            {AUDIT_SERVICE_OPTIONS.map((option) => (
-                                <option key={option.value} value={option.value}>
-                                    {option.label}
-                                </option>
-                            ))}
-                        </select>
+                            onChange={(value) =>
+                                handleFilterChange({
+                                    target: { name: 'serviceName', value },
+                                } as React.ChangeEvent<HTMLSelectElement>)
+                            }
+                            options={AUDIT_SERVICE_OPTIONS.map((option) => ({
+                                value: option.value,
+                                label: option.label,
+                            }))}
+                            ariaLabel="Audit service"
+                        />
                     </label>
 
                     <div className={styles.fieldGroup}>
@@ -835,11 +839,6 @@ const AuditLogsPage: React.FC = () => {
                                             draftActionCodes,
                                             availableActionOptions
                                         )}
-                                    </span>
-                                    <span className={styles.multiSelectHint}>
-                                        {draftFilters.serviceName === 'all'
-                                            ? 'Showing actions from all services'
-                                            : 'Restricted to the selected service'}
                                     </span>
                                 </div>
                                 <FiChevronDown
@@ -966,12 +965,12 @@ const AuditLogsPage: React.FC = () => {
                         <span className={styles.fieldLabel}>From</span>
                         <div className={styles.inputWrapper}>
                             <FiCalendar className={styles.inputIcon} />
-                            <input
+                            <DateTimeField
                                 type="datetime-local"
                                 name="createdFrom"
                                 value={draftFilters.createdFrom}
                                 onChange={handleFilterChange}
-                                className={styles.textInput}
+                                className={`${styles.textInput} ${styles.dateTimeInput}`}
                             />
                         </div>
                     </label>
@@ -980,12 +979,12 @@ const AuditLogsPage: React.FC = () => {
                         <span className={styles.fieldLabel}>To</span>
                         <div className={styles.inputWrapper}>
                             <FiCalendar className={styles.inputIcon} />
-                            <input
+                            <DateTimeField
                                 type="datetime-local"
                                 name="createdTo"
                                 value={draftFilters.createdTo}
                                 onChange={handleFilterChange}
-                                className={styles.textInput}
+                                className={`${styles.textInput} ${styles.dateTimeInput}`}
                             />
                         </div>
                     </label>
@@ -1081,20 +1080,18 @@ const AuditLogsPage: React.FC = () => {
 
                     <label className={styles.pageSizeControl}>
                         <span>Rows per page</span>
-                        <select
+                        <CustomSelect
                             value={pageSize}
-                            onChange={(event) => {
-                                setPageSize(Number(event.target.value));
+                            onChange={(value) => {
+                                setPageSize(Number(value));
                                 setCurrentPage(1);
                             }}
-                            className={styles.pageSizeSelect}
-                        >
-                            {PAGE_SIZE_OPTIONS.map((option) => (
-                                <option key={option} value={option}>
-                                    {option}
-                                </option>
-                            ))}
-                        </select>
+                            options={PAGE_SIZE_OPTIONS.map((option) => ({
+                                value: String(option),
+                                label: String(option),
+                            }))}
+                            ariaLabel="Audit rows per page"
+                        />
                     </label>
                 </div>
 

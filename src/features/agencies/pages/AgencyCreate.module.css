@@ -301,6 +301,101 @@ h1 {
     background: var(--primary-green-dark);
 }
 
+:global(html[data-theme='dark']) .container {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .backBtn,
+:global(html[data-theme='dark']) .container h1,
+:global(html[data-theme='dark']) .label,
+:global(html[data-theme='dark']) .uploadText {
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .card {
+    background: #111827;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+:global(html[data-theme='dark']) .textInput,
+:global(html[data-theme='dark']) .textArea,
+:global(html[data-theme='dark']) .selectInput,
+:global(html[data-theme='dark']) .phoneInputGroup {
+    background: #0f172a;
+    border-color: #334155;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .textInput::placeholder,
+:global(html[data-theme='dark']) .textArea::placeholder,
+:global(html[data-theme='dark']) .phoneNumberInput::placeholder {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .textInput:focus,
+:global(html[data-theme='dark']) .textArea:focus,
+:global(html[data-theme='dark']) .selectInput:focus,
+:global(html[data-theme='dark']) .phoneInputGroup:focus-within {
+    border-color: #22c55e;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.18);
+}
+
+:global(html[data-theme='dark']) .phoneCodeSelect,
+:global(html[data-theme='dark']) .phoneNumberInput {
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .selectInput option,
+:global(html[data-theme='dark']) .phoneCodeSelect option {
+    background: #111827;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .phoneDivider {
+    background: #334155;
+}
+
+:global(html[data-theme='dark']) .helperText,
+:global(html[data-theme='dark']) .uploadHint {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .uploadZone {
+    border-color: #334155;
+    background: #0f172a;
+}
+
+:global(html[data-theme='dark']) .uploadZone:hover {
+    background: #1e293b;
+}
+
+:global(html[data-theme='dark']) .uploadIcon {
+    color: #94a3b8;
+}
+
+:global(html[data-theme='dark']) .submitError {
+    background: #450a0a;
+    border-color: #991b1b;
+    color: #fecaca;
+}
+
+:global(html[data-theme='dark']) .error,
+:global(html[data-theme='dark']) .required {
+    color: #fca5a5;
+}
+
+:global(html[data-theme='dark']) .changeBtn,
+:global(html[data-theme='dark']) .cancelBtn {
+    background: #1f2937;
+    color: #e5e7eb;
+}
+
+:global(html[data-theme='dark']) .removeBtn {
+    background: #450a0a;
+    color: #fecaca;
+}
+
 @media (max-width: 700px) {
     .row {
         flex-direction: column;

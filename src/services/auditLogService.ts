@@ -416,6 +416,11 @@ interface CentralizedAuditLogsPage {
     hasNext: boolean;
 }
 
+interface FetchCentralizedAuditLogsOptions {
+    includeSummary?: boolean;
+    maxPages?: number;
+}
+
 const normalizePagination = (
     value: unknown,
     fallbackPage: number
@@ -511,18 +516,23 @@ const fetchCentralizedAuditLogsPage = async (
 };
 
 export const fetchCentralizedAuditLogs = async (
-    filters: AuditLogFilters
+    filters: AuditLogFilters,
+    options: FetchCentralizedAuditLogsOptions = {}
 ): Promise<FetchCentralizedAuditLogsResult> => {
     const requestFilters = resolveLatestRequestFilters(filters);
     const requestedServices = resolveRequestedServices(
         requestFilters.serviceName
     );
     const firstPageParams = buildRequestParams(requestFilters);
+    const summaryRequest =
+        options.includeSummary === false
+            ? Promise.resolve(null)
+            : apiClient.get<unknown>(LOGS_SUMMARY_ENDPOINT, {
+                  params: firstPageParams,
+              });
 
     const [summaryResult, centralizedResult] = await Promise.allSettled([
-        apiClient.get<unknown>(LOGS_SUMMARY_ENDPOINT, {
-            params: firstPageParams,
-        }),
+        summaryRequest,
         fetchCentralizedAuditLogsPage(requestFilters, 1),
     ]);
 
@@ -531,12 +541,19 @@ export const fetchCentralizedAuditLogs = async (
     }
 
     const centralizedPages = [centralizedResult.value];
+    const maxPages = Math.min(
+        Math.max(
+            Math.floor(options.maxPages ?? CENTRALIZED_AUDIT_LOGS_MAX_PAGES),
+            1
+        ),
+        CENTRALIZED_AUDIT_LOGS_MAX_PAGES
+    );
     let nextPage = 2;
 
     // Guard against a bad backend pagination response causing an endless client loop.
     while (
         centralizedPages[centralizedPages.length - 1].hasNext &&
-        centralizedPages.length < CENTRALIZED_AUDIT_LOGS_MAX_PAGES
+        centralizedPages.length < maxPages
     ) {
         centralizedPages.push(
             await fetchCentralizedAuditLogsPage(requestFilters, nextPage)
@@ -584,7 +601,7 @@ export const fetchCentralizedAuditLogs = async (
         firstCentralizedPage.rawValue
     );
     const summary =
-        summaryResult.status === 'fulfilled'
+        summaryResult.status === 'fulfilled' && summaryResult.value !== null
             ? normalizeAdminLogsSummary(
                   summaryResult.value.data,
                   fallbackSummary
@@ -594,7 +611,8 @@ export const fetchCentralizedAuditLogs = async (
         centralizedPayload.centralized_overview ?? centralizedPayload.overview
     );
     const reachedPageSafetyCap =
-        centralizedPages.length >= CENTRALIZED_AUDIT_LOGS_MAX_PAGES &&
+        centralizedPages.length >= maxPages &&
+        maxPages >= CENTRALIZED_AUDIT_LOGS_MAX_PAGES &&
         centralizedPages[centralizedPages.length - 1].hasNext;
 
     const unavailableServices = (

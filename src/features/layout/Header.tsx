@@ -52,13 +52,13 @@ const Header: React.FC<HeaderProps> = ({
                 <FiMenu size={24} />
             </button>
 
-            <div className="header__search">
+            {/* <div className="header__search">
                 <input
                     type="search"
                     placeholder="Search..."
                     aria-label="Search"
                 />
-            </div>
+            </div> */}
 
             <div className="header__user">
                 <ThemeToggle />

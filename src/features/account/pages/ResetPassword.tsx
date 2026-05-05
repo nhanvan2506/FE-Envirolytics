@@ -1,7 +1,8 @@
 import { Eye, EyeOff } from 'lucide-react';
 import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import full_logo from '../../../assets/full_logo.png';
+import full_logo from '../../../assets/full_logo-optimized.png';
+import ThemeToggle from '../../../components/ThemeToggle';
 import { confirmPasswordReset } from '../../../services/authService';
 import {
     getFirstFieldError,
@@ -229,6 +230,9 @@ function ResetPassword() {
 
     return (
         <div className="reset-password">
+            <div className="auth-theme-toggle">
+                <ThemeToggle />
+            </div>
             <div className="reset-password-wrapper">
                 <div className="reset-password-header">
                     <div className="reset-password-logo">

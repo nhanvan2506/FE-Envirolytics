@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from './Feedback.module.css';
 
+import CustomSelect from '../../../components/CustomSelect';
 import UserAvatar from '../../../components/UserAvatar';
 import {
     VIETNAM_PROVINCES,
@@ -289,7 +290,6 @@ const Feedback: React.FC = () => {
     const [newPostText, setNewPostText] = useState('');
     const [selectedCategory, setSelectedCategory] = useState<string>('Hazard');
     const [locationCode, setLocationCode] = useState<string>('');
-
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -298,13 +298,7 @@ const Feedback: React.FC = () => {
         typeof user?.region_id === 'number' && user.region_id > 0
             ? user.region_id.toString()
             : '';
-    const currentUserLocationName = defaultLocationCode
-        ? getProvinceName(defaultLocationCode)
-        : null;
-    const createFormLocationName = locationCode
-        ? getProvinceName(locationCode)
-        : currentUserLocationName;
-
+    const selectedLocationCode = locationCode || defaultLocationCode;
     const fetchPosts = useCallback(async () => {
         setLoading(true);
         try {
@@ -644,66 +638,27 @@ const Feedback: React.FC = () => {
                     />
 
                     <div
-                        className={styles.inputBox}
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '8px',
-                            flex: 1,
-                        }}
+                        className={`${styles.inputBox} ${styles.createInputStack}`}
                     >
                         <textarea
                             value={newPostText}
                             onChange={(e) => setNewPostText(e.target.value)}
                             placeholder={`What's on your mind, ${user?.first_name || 'there'}?`}
                             rows={3}
-                            style={{
-                                width: '100%',
-                                border: 'none',
-                                outline: 'none',
-                                resize: 'none',
-                                fontFamily: 'inherit',
-                                marginTop: '4px',
-                            }}
+                            className={styles.createTextarea}
                         />
 
-                        <div className={styles.locationInputWrapper}>
-                            <LocationOnOutlinedIcon
-                                style={{ fontSize: 18, color: '#d32f2f' }}
-                            />
-                            <select
-                                value={locationCode}
-                                onChange={(e) =>
-                                    setLocationCode(e.target.value)
-                                }
-                                className={styles.locationSelect}
-                                style={{
-                                    color: locationCode ? '#000' : '#888',
-                                }}
-                            >
-                                <option value="" disabled>
-                                    Select a province/city
-                                </option>
-                                {VIETNAM_PROVINCES.map((province) => (
-                                    <option
-                                        key={province.code}
-                                        value={province.code}
-                                        style={{ color: '#000' }}
-                                    >
-                                        {province.name}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
-
-                        {createFormLocationName ? (
-                            <div className={styles.locationHint}>
-                                Posting location: {createFormLocationName}
-                                {!locationCode && currentUserLocationName
-                                    ? ' (from your profile)'
-                                    : ''}
-                            </div>
-                        ) : null}
+                        <CustomSelect
+                            options={VIETNAM_PROVINCES.map((province) => ({
+                                value: String(province.code),
+                                label: province.name,
+                            }))}
+                            value={selectedLocationCode}
+                            onChange={setLocationCode}
+                            placeholder="Select a province/city"
+                            icon={<LocationOnOutlinedIcon fontSize="small" />}
+                            ariaLabel="Feedback location"
+                        />
 
                         {imagePreview && (
                             <div
@@ -740,7 +695,7 @@ const Feedback: React.FC = () => {
                 </div>
 
                 <div className={styles.createFooter}>
-                    <div className={styles.pillRow}>
+                    <div className={styles.toolbarGroup}>
                         <input
                             type="file"
                             accept="image/*"
@@ -748,28 +703,35 @@ const Feedback: React.FC = () => {
                             style={{ display: 'none' }}
                             onChange={handleImageChange}
                         />
-                        <ImageOutlinedIcon
-                            style={{ color: '#666', cursor: 'pointer' }}
+                        <button
+                            type="button"
+                            className={styles.iconAction}
+                            aria-label="Attach image"
                             onClick={() => fileInputRef.current?.click()}
-                        />
-                        <LocationOnOutlinedIcon
-                            style={{ color: '#1b7b4f' }}
-                            titleAccess="Feedback location"
-                        />
+                        >
+                            <ImageOutlinedIcon fontSize="small" />
+                        </button>
+                        {/* <button
+                            type="button"
+                            className={styles.iconAction}
+                            aria-label="Choose feedback location"
+                        >
+                            <LocationOnOutlinedIcon fontSize="small" />
+                        </button> */}
+                    </div>
 
-                        <div style={{ width: 8 }} />
-                        <div style={{ fontSize: 12, color: '#666' }}>
-                            Category
-                        </div>
+                    <div className={styles.categoryGroup}>
+                        <span className={styles.categoryLabel}>Category</span>
                         <div className={styles.pillRow}>
                             {['Hazard', 'UI/System', 'Forecast'].map((cat) => (
-                                <div
+                                <button
+                                    type="button"
                                     key={cat}
                                     onClick={() => setSelectedCategory(cat)}
                                     className={`${styles.pill} ${selectedCategory === cat ? styles.active : ''}`}
                                 >
                                     {cat}
-                                </div>
+                                </button>
                             ))}
                         </div>
                     </div>

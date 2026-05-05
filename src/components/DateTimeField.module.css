@@ -1,0 +1,429 @@
+.dateTimeField {
+    width: 100%;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    font-family: inherit;
+}
+
+.dateTimeField :global(.MuiInputBase-root),
+.dateTimeField :global(.MuiOutlinedInput-root),
+.dateTimeField :global(.MuiPickersInputBase-root) {
+    width: 100%;
+    min-height: 44px;
+    box-sizing: border-box;
+    border-radius: 14px !important;
+    background: #f9fafb !important;
+    color: #111827 !important;
+    font-family: inherit !important;
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        color 0.2s ease;
+}
+
+.dateTimeField :global(.MuiOutlinedInput-notchedOutline),
+.dateTimeField :global(.MuiPickersOutlinedInput-notchedOutline) {
+    border-width: 1px !important;
+    border-color: #dfe5eb !important;
+}
+
+.dateTimeField :global(.MuiInputBase-input),
+.dateTimeField :global(.MuiOutlinedInput-input),
+.dateTimeField :global(.MuiPickersInputBase-input) {
+    height: auto !important;
+    box-sizing: border-box;
+    padding: 11px 0 11px 14px !important;
+    color: #111827 !important;
+    -webkit-text-fill-color: #111827 !important;
+    font-family: inherit !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    line-height: 1.4 !important;
+    cursor: pointer;
+}
+
+.dateTimeField :global(.MuiInputBase-input::placeholder),
+.dateTimeField :global(.MuiOutlinedInput-input::placeholder),
+.dateTimeField :global(.MuiPickersInputBase-input::placeholder) {
+    color: #667085 !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #667085 !important;
+}
+
+.dateTimeField :global(.MuiIconButton-root),
+.dateTimeField :global(.MuiSvgIcon-root) {
+    color: #667085 !important;
+}
+
+.dateTimeField:hover :global(.MuiInputBase-root),
+.dateTimeField:hover :global(.MuiOutlinedInput-root),
+.dateTimeField:hover :global(.MuiPickersInputBase-root) {
+    background: #ffffff !important;
+}
+
+.dateTimeField:hover :global(.MuiOutlinedInput-notchedOutline),
+.dateTimeField:hover :global(.MuiPickersOutlinedInput-notchedOutline) {
+    border-color: #cbd5e1 !important;
+}
+
+.dateTimeField
+    :global(
+        .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline
+    ),
+.dateTimeField
+    :global(
+        .MuiPickersInputBase-root.Mui-focused
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
+    border-width: 1px !important;
+    border-color: #1b7b4f !important;
+    box-shadow: 0 0 0 3px rgba(27, 123, 79, 0.1);
+}
+
+.dateTimeField
+    :global(.MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline),
+.dateTimeField
+    :global(
+        .MuiPickersInputBase-root.Mui-error
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
+    border-color: #dc2626 !important;
+}
+
+.dateTimeField :global(.MuiInputBase-root.Mui-disabled),
+.dateTimeField :global(.MuiOutlinedInput-root.Mui-disabled),
+.dateTimeField :global(.MuiPickersInputBase-root.Mui-disabled) {
+    cursor: not-allowed;
+    opacity: 0.72;
+}
+
+.dateTimeField :global(.MuiInputBase-input.Mui-disabled),
+.dateTimeField :global(.MuiOutlinedInput-input.Mui-disabled),
+.dateTimeField :global(.MuiPickersInputBase-input.Mui-disabled) {
+    cursor: not-allowed;
+}
+
+.dateTimePickerPopper {
+    z-index: 1500;
+}
+
+.dateTimePickerPaper {
+    border: 1px solid #d7dee8 !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, 0.14) !important;
+}
+
+.dateTimePickerPaper :global(.MuiPickersLayout-root),
+.dateTimePickerPaper :global(.MuiDateCalendar-root),
+.dateTimePickerPaper :global(.MuiMultiSectionDigitalClock-root),
+.dateTimePickerPaper :global(.MuiTimeClock-root) {
+    background: #ffffff !important;
+    color: #111827 !important;
+}
+
+.dateTimePickerPaper :global(.MuiPickersCalendarHeader-label),
+.dateTimePickerPaper :global(.MuiDayCalendar-weekDayLabel),
+.dateTimePickerPaper :global(.MuiPickersYear-yearButton),
+.dateTimePickerPaper :global(.MuiPickersMonth-monthButton),
+.dateTimePickerPaper :global(.MuiPickersToolbar-root),
+.dateTimePickerPaper :global(.MuiPickersToolbarText-root),
+.dateTimePickerPaper :global(.MuiClockNumber-root),
+.dateTimePickerPaper :global(.MuiTypography-root),
+.dateTimePickerPaper :global(.MuiMenuItem-root) {
+    color: #344054 !important;
+}
+
+.dateTimePickerPaper :global(.MuiIconButton-root),
+.dateTimePickerPaper :global(.MuiSvgIcon-root) {
+    color: #667085 !important;
+}
+
+.dateTimePickerPaper :global(.MuiPickersDay-root),
+.dateTimePickerPaper :global(.MuiButtonBase-root.MuiPickersDay-root),
+.dateTimePickerPaper :global(.MuiMenuItem-root) {
+    border-radius: 10px !important;
+    color: #344054 !important;
+}
+
+.dateTimePickerPaper :global(.MuiPickersDay-root:hover),
+.dateTimePickerPaper :global(.MuiPickersYear-yearButton:hover),
+.dateTimePickerPaper :global(.MuiPickersMonth-monthButton:hover),
+.dateTimePickerPaper :global(.MuiMenuItem-root:hover),
+.dateTimePickerPaper :global(.MuiIconButton-root:hover) {
+    background: #ecfdf5 !important;
+    color: #065f46 !important;
+}
+
+.dateTimePickerPaper :global(.Mui-selected),
+.dateTimePickerPaper :global(.MuiPickersDay-root.Mui-selected),
+.dateTimePickerPaper :global(.MuiPickersYear-yearButton.Mui-selected),
+.dateTimePickerPaper :global(.MuiPickersMonth-monthButton.Mui-selected),
+.dateTimePickerPaper :global(.MuiMenuItem-root.Mui-selected) {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    font-weight: 700 !important;
+}
+
+.dateTimePickerPaper :global(.MuiPickersDay-today) {
+    border-color: #1b7b4f !important;
+}
+
+.dateTimePickerPaper :global(.Mui-disabled) {
+    color: #98a2b3 !important;
+}
+
+.dateTimePickerPaper :global(.MuiDialogActions-root),
+.dateTimePickerPaper :global(.MuiPickersActionBar-root) {
+    border-top: 1px solid #e5e7eb;
+}
+
+.dateTimePickerPaper :global(.MuiButton-root) {
+    color: #1b7b4f !important;
+    font-weight: 700 !important;
+}
+
+:global(html[data-theme='dark']) .dateTimeField :global(.MuiInputBase-root),
+:global(html[data-theme='dark']) .dateTimeField :global(.MuiOutlinedInput-root),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiPickersInputBase-root) {
+    background: #111827 !important;
+    color: #f9fafb !important;
+    color-scheme: dark;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiPickersOutlinedInput-notchedOutline) {
+    border-color: #4b5563 !important;
+}
+
+:global(html[data-theme='dark']) .dateTimeField :global(.MuiInputBase-input),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiOutlinedInput-input),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiPickersInputBase-input) {
+    color: #f9fafb !important;
+    caret-color: #f9fafb;
+    -webkit-text-fill-color: #f9fafb !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiInputBase-input::placeholder),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiOutlinedInput-input::placeholder),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiPickersInputBase-input::placeholder) {
+    color: #9ca3af !important;
+    opacity: 1 !important;
+    -webkit-text-fill-color: #9ca3af !important;
+}
+
+:global(html[data-theme='dark']) .dateTimeField :global(.MuiIconButton-root),
+:global(html[data-theme='dark']) .dateTimeField :global(.MuiSvgIcon-root) {
+    color: #d1d5db !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimeField:hover
+    :global(.MuiInputBase-root),
+:global(html[data-theme='dark'])
+    .dateTimeField:hover
+    :global(.MuiOutlinedInput-root),
+:global(html[data-theme='dark'])
+    .dateTimeField:hover
+    :global(.MuiPickersInputBase-root) {
+    background: #172033 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimeField:hover
+    :global(.MuiOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .dateTimeField:hover
+    :global(.MuiPickersOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(
+        .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline
+    ),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(
+        .MuiPickersInputBase-root.Mui-focused
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
+    border-color: #34d399 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(
+        .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline
+    ),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(
+        .MuiPickersInputBase-root.Mui-focused
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
+    box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.14);
+}
+
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(.MuiOutlinedInput-root.Mui-error .MuiOutlinedInput-notchedOutline),
+:global(html[data-theme='dark'])
+    .dateTimeField
+    :global(
+        .MuiPickersInputBase-root.Mui-error
+            .MuiPickersOutlinedInput-notchedOutline
+    ) {
+    border-color: #f87171 !important;
+}
+
+:global(html[data-theme='dark']) .dateTimePickerPaper {
+    border-color: #334155 !important;
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35) !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersLayout-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiDateCalendar-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiMultiSectionDigitalClock-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiTimeClock-root) {
+    background: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersCalendarHeader-label),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiDayCalendar-weekDayLabel),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersYear-yearButton),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersMonth-monthButton),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersToolbar-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersToolbarText-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiClockNumber-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiTypography-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiMenuItem-root) {
+    color: #e2e8f0 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiIconButton-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiSvgIcon-root) {
+    color: #cbd5e1 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersDay-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiButtonBase-root.MuiPickersDay-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiMenuItem-root) {
+    color: #e2e8f0 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersDay-root:hover),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersYear-yearButton:hover),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersMonth-monthButton:hover),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiMenuItem-root:hover),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiIconButton-root:hover) {
+    background: rgba(16, 185, 129, 0.16) !important;
+    color: #d1fae5 !important;
+}
+
+:global(html[data-theme='dark']) .dateTimePickerPaper :global(.Mui-selected),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersDay-root.Mui-selected),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersYear-yearButton.Mui-selected),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersMonth-monthButton.Mui-selected),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiMenuItem-root.Mui-selected) {
+    background: rgba(16, 185, 129, 0.24) !important;
+    color: #ecfdf5 !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersDay-today) {
+    border-color: #34d399 !important;
+}
+
+:global(html[data-theme='dark']) .dateTimePickerPaper :global(.Mui-disabled) {
+    color: #64748b !important;
+}
+
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiDialogActions-root),
+:global(html[data-theme='dark'])
+    .dateTimePickerPaper
+    :global(.MuiPickersActionBar-root) {
+    border-top-color: #334155;
+}
+
+:global(html[data-theme='dark']) .dateTimePickerPaper :global(.MuiButton-root) {
+    color: #34d399 !important;
+}

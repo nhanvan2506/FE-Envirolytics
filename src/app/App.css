@@ -5,72 +5,190 @@
    ============================================ */
 
 :root {
-  /* Light Theme (Default) */
-  --bg-primary: #f8f9fa;
-  --bg-card: #ffffff;
-  --bg-card-hover: #f0f0f0;
-  --text-primary: #1a202c;
-  --text-secondary: #718096;
-  --border-color: #e2e8f0;
-  --primary-color: #1b7b4f;
-  --primary-color-light: #efffec;
-  --primary-color-dark: #0d5a38;
+    /* Light Theme (Default) */
+    --bg-primary: #f8f9fa;
+    --bg-card: #ffffff;
+    --bg-card-hover: #f0f0f0;
+    --text-primary: #1a202c;
+    --text-secondary: #718096;
+    --border-color: #e2e8f0;
+    --primary-color: #1b7b4f;
+    --primary-color-light: #efffec;
+    --primary-color-dark: #0d5a38;
 }
 
-html[data-theme="dark"] {
-  /* Dark Theme */
-  --bg-primary: #111827;
-  --bg-card: #1f2937;
-  --bg-card-hover: #374151;
-  --text-primary: #f9fafb;
-  --text-secondary: #9ca3af;
-  --border-color: #374151;
-  --primary-color: #34d399;
-  --primary-color-light: #1f3a3a;
-  --primary-color-dark: #10b981;
+html[data-theme='dark'] {
+    /* Dark Theme */
+    --bg-primary: #111827;
+    --bg-card: #1f2937;
+    --bg-card-hover: #374151;
+    --text-primary: #f9fafb;
+    --text-secondary: #9ca3af;
+    --border-color: #374151;
+    --primary-color: #34d399;
+    --primary-color-light: #1f3a3a;
+    --primary-color-dark: #10b981;
 }
 
 /* 1. Set the global default here */
 body {
-  font-family: 'Poppins', sans-serif;
-  margin: 0; /* Removes default browser white space edges */
-  color: var(--text-primary);
-  background-color: var(--bg-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+    margin: 0; /* Removes default browser white space edges */
+    color: var(--text-primary);
+    background-color: var(--bg-primary);
+    transition:
+        background-color 0.3s ease,
+        color 0.3s ease;
 }
 
 /* 2. Now 'nav' automatically inherits Poppins */
 nav {
-  /* Removed font-family here because it inherits from body */
-  background-color: #EFFFEC;
-  padding: 1rem;
-  transition: background-color 0.3s ease;
+    /* Removed font-family here because it inherits from body */
+    background-color: #efffec;
+    padding: 1rem;
+    transition: background-color 0.3s ease;
 }
 
-html[data-theme="dark"] nav {
-  background-color: #111827;
+html[data-theme='dark'] nav {
+    background-color: #111827;
 }
 
 nav ul {
-  list-style: none;
-  display: flex;
-  gap: 2rem;
-  margin: 0;
-  padding: 0;
-  align-items: center;
+    list-style: none;
+    display: flex;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+    align-items: center;
 }
 
 nav a {
-  color: #1a4d2e;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.3s;
+    color: #1a4d2e;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
 }
 
-html[data-theme="dark"] nav a {
-  color: #34d399;
+html[data-theme='dark'] nav a {
+    color: #34d399;
 }
 
 nav a:hover {
-  color: #38cb6d;
+    color: #38cb6d;
+}
+
+.auth-theme-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 20;
+}
+
+.not-found-page {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 32px 20px;
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(27, 123, 79, 0.18),
+            transparent 34%
+        ),
+        var(--bg-primary);
+}
+
+.not-found-card {
+    width: min(100%, 560px);
+    padding: 48px 36px;
+    border: 1px solid var(--border-color);
+    border-radius: 28px;
+    background: var(--bg-card);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.16);
+    text-align: center;
+}
+
+.not-found-logo {
+    width: min(100%, 260px);
+    height: auto;
+    margin-bottom: 24px;
+}
+
+.not-found-eyebrow {
+    margin: 0 0 10px;
+    color: var(--primary-color);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.18em;
+}
+
+.not-found-title {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: clamp(32px, 6vw, 52px);
+    line-height: 1.1;
+}
+
+.not-found-message {
+    margin: 18px auto 0;
+    max-width: 420px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 32px;
+}
+
+.not-found-primary-link,
+.not-found-secondary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 132px;
+    min-height: 46px;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.not-found-primary-link {
+    border: 1px solid var(--primary-color-dark);
+    background: var(--primary-color-dark);
+    color: #ffffff;
+}
+
+.not-found-primary-link:hover {
+    transform: translateY(-2px);
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.not-found-secondary-link {
+    border: 1px solid var(--border-color);
+    background: transparent;
+    color: var(--text-primary);
+}
+
+.not-found-secondary-link:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+html[data-theme='dark'] .not-found-card {
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
 }

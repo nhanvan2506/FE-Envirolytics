@@ -323,57 +323,7 @@ html[data-theme="dark"] {
   pointer-events: none;
 }
 
-/* Location Dropdown */
-.locationDropdown {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  background-color: var(--accent-bg);
-  border: 1px solid var(--accent-border);
-  border-radius: 8px;
-  color: var(--accent-text);
-}
 
-.locationSelect {
-  appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background: transparent;
-  border: none;
-  outline: none;
-  font-family: "Poppins", sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--accent-text);
-  cursor: pointer;
-  flex: 1;
-  min-width: 0;
-}
-
-.locationSelect option {
-  background-color: var(--bg-card);
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.locationSelect:focus {
-  outline: none;
-}
-
-/* Location Input */
-.locationInput {
-  font-family: "Poppins", sans-serif;
-  padding: 10px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--text-tertiary);
-  background-color: var(--input-bg);
-  cursor: not-allowed;
-}
-
-/* Generate Button */
 .generateBtn {
   position: absolute;
   bottom: 24px;

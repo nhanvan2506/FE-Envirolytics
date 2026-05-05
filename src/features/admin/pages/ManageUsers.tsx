@@ -30,6 +30,7 @@ import {
     XAxis,
     YAxis,
 } from 'recharts';
+import CustomSelect from '../../../components/CustomSelect';
 import UserAvatar from '../../../components/UserAvatar';
 import {
     getProvinceName,
@@ -655,6 +656,10 @@ const ManageUsers: React.FC = () => {
     ): void => {
         const { name, value } = event.target;
 
+        setFormValue(name, value);
+    };
+
+    const setFormValue = (name: string, value: string): void => {
         setFormValues((previousValues) => ({
             ...previousValues,
             [name]: value,
@@ -929,17 +934,19 @@ const ManageUsers: React.FC = () => {
                 <div className={styles.headerActions}>
                     <button
                         type="button"
-                        className={styles.secondaryButton}
+                        className={styles.refreshButton}
                         onClick={() => {
                             void loadPageData();
                         }}
                         disabled={isRefreshing}
                     >
                         <FiRefreshCw
-                            className={isRefreshing ? styles.spinningIcon : ''}
+                            className={
+                                isRefreshing ? styles.spinningIcon : undefined
+                            }
                         />
                         <span>
-                            {isRefreshing ? 'Refreshing...' : 'Refresh Data'}
+                            {isRefreshing ? 'Refreshing...' : 'Refresh'}
                         </span>
                     </button>
                     {formMode !== 'create' ? (
@@ -1141,14 +1148,16 @@ const ManageUsers: React.FC = () => {
                                     {formatDateTime(summary.generated_at)}
                                 </span>
                             </div>
-                            <div className={styles.metricItem}>
-                                <span className={styles.metricLabel}>
-                                    Stale After
-                                </span>
-                                <span className={styles.metricValue}>
-                                    {formatDateTime(summary.stale_after)}
-                                </span>
-                            </div>
+                            {summary.stale_after ? (
+                                <div className={styles.metricItem}>
+                                    <span className={styles.metricLabel}>
+                                        Stale After
+                                    </span>
+                                    <span className={styles.metricValue}>
+                                        {formatDateTime(summary.stale_after)}
+                                    </span>
+                                </div>
+                            ) : null}
                             <div className={styles.metricItem}>
                                 <span className={styles.metricLabel}>
                                     Last Requested
@@ -1718,25 +1727,15 @@ const ManageUsers: React.FC = () => {
                                         <span className={styles.fieldLabel}>
                                             Province
                                         </span>
-                                        <select
+                                        <CustomSelect
                                             name="region_id"
                                             value={formValues.region_id}
-                                            onChange={handleFormChange}
-                                            className={styles.input}
-                                            aria-invalid={Boolean(regionError)}
-                                        >
-                                            <option value="">
-                                                Select a province
-                                            </option>
-                                            {provinceOptions.map((option) => (
-                                                <option
-                                                    key={option.value}
-                                                    value={option.value}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            onChange={(value) => setFormValue('region_id', value)}
+                                            placeholder="Select a province"
+                                            options={provinceOptions}
+                                            ariaLabel="User province"
+                                            invalid={Boolean(regionError)}
+                                        />
                                         {formMode === 'edit' ? (
                                             <span
                                                 className={
@@ -1763,22 +1762,17 @@ const ManageUsers: React.FC = () => {
                                         <span className={styles.fieldLabel}>
                                             Role
                                         </span>
-                                        <select
+                                        <CustomSelect
                                             name="role"
                                             value={formValues.role}
-                                            onChange={handleFormChange}
-                                            className={styles.input}
-                                            aria-invalid={Boolean(roleError)}
-                                        >
-                                            {USER_ROLE_OPTIONS.map((option) => (
-                                                <option
-                                                    key={option.value}
-                                                    value={option.value}
-                                                >
-                                                    {option.label}
-                                                </option>
-                                            ))}
-                                        </select>
+                                            onChange={(value) => setFormValue('role', value)}
+                                            options={USER_ROLE_OPTIONS.map((option) => ({
+                                                value: option.value,
+                                                label: option.label,
+                                            }))}
+                                            ariaLabel="User role"
+                                            invalid={Boolean(roleError)}
+                                        />
                                         {formMode === 'edit' ? (
                                             <span
                                                 className={
@@ -1803,30 +1797,18 @@ const ManageUsers: React.FC = () => {
                                         <span className={styles.fieldLabel}>
                                             Status
                                         </span>
-                                        <select
+                                        <CustomSelect
                                             name="status"
                                             value={formValues.status}
-                                            onChange={handleFormChange}
-                                            className={styles.input}
-                                            aria-invalid={Boolean(statusError)}
-                                        >
-                                            {formMode === 'edit' &&
-                                            !formValues.status ? (
-                                                <option value="" disabled>
-                                                    Select status
-                                                </option>
-                                            ) : null}
-                                            {USER_STATUS_OPTIONS.map(
-                                                (option) => (
-                                                    <option
-                                                        key={option.value}
-                                                        value={option.value}
-                                                    >
-                                                        {option.label}
-                                                    </option>
-                                                )
-                                            )}
-                                        </select>
+                                            onChange={(value) => setFormValue('status', value)}
+                                            placeholder="Select status"
+                                            options={USER_STATUS_OPTIONS.map((option) => ({
+                                                value: option.value,
+                                                label: option.label,
+                                            }))}
+                                            ariaLabel="User status"
+                                            invalid={Boolean(statusError)}
+                                        />
                                         {formMode === 'edit' ? (
                                             <span
                                                 className={
